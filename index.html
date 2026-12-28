@@ -1,0 +1,207 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Room Riot • Party arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e22;color:#fffaf0;font:600 17px/1.35 system-ui,sans-serif;--a:#dcff42;--pink:#ff66aa;--shadow:0 6px #050410;min-height:100svh;background-image:radial-gradient(ellipse at 95% 15%,#45257877,transparent 48%),radial-gradient(ellipse at 0 90%,#18487366,transparent 45%),radial-gradient(#ffffff0b 1px,transparent 1px);background-size:auto,auto,20px 20px}
+header,main,footer{width:min(1100px,92%);margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0}nav{flex-wrap:wrap;justify-content:center}main{text-align:center;min-height:calc(100svh - 162px);display:grid;align-content:center;gap:20px}footer{text-align:center;padding:22px;color:#b5b0cf;font-size:13px}
+h1,h2,h3,.brand,button,.big{font-family:Arial,sans-serif;font-weight:1000;letter-spacing:-.045em;margin:0;line-height:1.02}h1{font-size:clamp(44px,6.2vw,84px)}h2{font-size:clamp(29px,4vw,56px)}h3{font-size:26px}.brand{font-size:26px;transform:skew(-9deg);color:var(--a);cursor:pointer}.brand b{color:var(--pink)}em{color:var(--a);font-style:normal}p{color:#ccc7e0;margin:10px 0}small{font:bold 12px/1.4 system-ui;letter-spacing:.12em;text-transform:uppercase}button,input,select{font-size:19px;font-weight:850;min-width:0;border:2px solid #060515;border-radius:16px;padding:17px;background:#fffaf0;color:#110d24;box-shadow:var(--shadow);touch-action:manipulation}
+button{cursor:pointer;transition:transform .12s;user-select:none;-webkit-user-select:none}button:hover{transform:translateY(-2px)}button:active{transform:translateY(4px);box-shadow:none}button:disabled{opacity:.48;cursor:default}button.hot{background:var(--a)}.quiet{background:#29253e;color:white;padding:11px 14px;font-size:15px;border:1px solid #504a69;box-shadow:none}.link{color:inherit;background:none;box-shadow:none;border:none;padding:6px;font-size:14px}
+.grid,.pair{display:grid;grid-template-columns:1.25fr 1fr;gap:22px}.pair{grid-template-columns:1fr 1fr;gap:12px}.tile{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;background:#ac92ff;color:#100d20;padding:28px;text-align:left;box-shadow:0 7px #050410;display:grid;gap:12px;align-content:end;min-height:300px}.tile:first-child{background:#dcff42}.tile h2{font-size:clamp(32px,4.3vw,58px)}.tile p{color:inherit;font-size:16px;max-width:80%;margin:0}.tile button{background:#151126;color:white;justify-self:start;min-width:180px}.art{position:absolute;right:-4%;top:-9%;width:48%;z-index:-1;transform:rotate(14deg)}.tile:nth-child(2) .art{transform:rotate(-15deg)}.tile small{margin-bottom:47px}.panel,aside,dialog{border-radius:26px;background:#211e36;border:1px solid #494362;padding:24px;color:white;box-shadow:var(--shadow)}.stack{display:grid;gap:16px;align-content:center}.narrow{max-width:540px;width:100%;margin:auto}.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:center}.board{overflow:auto;max-height:39vh}.row{padding:11px 12px;margin:6px 0;border-radius:13px;background:#ffffff09;text-align:left;overflow-wrap:anywhere}.row b{margin-left:auto;color:var(--a);white-space:nowrap}#qr img,#qr canvas{width:144px;border:10px solid white;border-radius:12px;margin:auto}#qr img+img{display:none}.big{overflow-wrap:anywhere;font-size:clamp(54px,8vw,108px);color:var(--a)}.pad{min-height:36svh;font-size:60px;touch-action:none}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.choices button{min-height:72px}.odd{grid-template-columns:repeat(4,1fr);gap:7px}.odd button{padding:5px;font-size:30px;min-height:54px}.bar{height:8px;border-radius:10px;background:var(--a);transform-origin:left}.pop{animation:pop .32s ease-out}.flash{background:var(--a);color:#100d22;padding:36px 12px;border-radius:28px}.flash p{color:inherit}.flash .big{color:inherit}.error{background:#ffcfdf;color:black;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:14px;z-index:5;border-radius:14px;width:max-content;max-width:92%}dialog{max-width:min(490px,92%)}dialog::backdrop{background:#09071bcc}input,select{width:100%}#invite{font-size:13px;padding:10px}input{text-align:center}a{color:var(--a)}@keyframes pop{from{opacity:0;transform:scale(.9) rotate(-2deg)}}@media(max-width:760px){.grid,.stage{grid-template-columns:1fr}.tile{min-height:210px;padding:20px;gap:9px}.tile small{margin-bottom:16px}.tile p{font-size:14px}.art{width:43%}header{padding:14px 0}.brand{font-size:21px}.quiet{font-size:14px;padding:10px}main{gap:15px}.panel,aside{padding:16px}.tile button{padding:14px}.stage{gap:18px}.board{max-height:30vh}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<header><div class=brand onclick="home()">ROOM<b>RIOT</b>✷</div><nav><button class=quiet id=sound onclick="mute()">Sound on</button><button class=quiet onclick="home()" id=exitBtn hidden>Leave</button></nav></header>
+<main id=app></main><footer>Room Riot · Beta &nbsp; / &nbsp; <button class=link onclick="info.showModal()">Privacy & play rules</button></footer>
+<dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Live games use PeerJS Cloud to connect browsers. Network addresses may be visible to peers and connection services. GitHub Pages serves the site and jsDelivr provides scripts. These services may keep technical logs.</p><p>Names, answers and scores are held in browser memory during play. Results are shared in the room. Closing the host tab ends the game. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
+<script>
+const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let audioCtx,on=true,role='',peer,conn,state,mode='mix',code='',me='',links=new Map(),timer,beat,delay,toast
+function say(t){clearTimeout(toast);$('msg')?.remove();let d=document.createElement('div');d.id='msg';d.className='error';d.textContent=t;document.body.append(d);toast=setTimeout(()=>d.remove(),4500)}
+function home(){if(!role||confirm('Leave this game? Hosting ends the room.'))location.assign(location.href.split('?')[0])}
+function ping(f=520,v=10){if(v)navigator.vibrate?.(v);if(!on)return;try{audioCtx??=new AudioContext();audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audioCtx.destination);o.start();o.stop(t+.17)}catch{}}
+function mute(){on=!on;$('sound').textContent=on?'Sound on':'Muted';if(on)ping()}
+function face(i){return `<svg viewBox="0 0 220 200" class=art><path fill="#17112d" d="M105 5L132 45 178 20 174 66 217 72 187 110 216 147 162 146 156 194 113 165 74 195 64 151 9 157 32 112 0 79 52 68 46 19 88 48Z"/><g fill="${i?'#dcff42':'#ff70ae'}" stroke="#100d20" stroke-width="6"><rect x="51" y="52" width="119" height="105" rx="${i?52:26}"/><g fill="white"><ellipse cx="88" cy="91" rx="19" ry="23"/><ellipse cx="132" cy="91" rx="19" ry="23"/></g><path d="M82 122Q110 156 140 121" fill="none"/><path d="M94 86v12m44-12v12" stroke-width="13" stroke-linecap="round"/></g></svg>`}
+function landing(){app.innerHTML=`<div><small><em>✦ &nbsp; 2–20 friends · One shared screen &nbsp; ✦</em></small><h1 style="margin-top:10px">Who’s got <em>game?</em></h1></div>
+<div class=grid>${['Arcade shuffle','Rare dare'].map((t,i)=>`<article class="tile pop">${face(i)}<small>0${i+1} / ${i?'20 prompts':'10 games'}</small><h2>${t}</h2><p>${i?'Pick the answer nobody else will.':'Race, remember, outsmart your mates.'}</p><button onclick="setup('${i?'rare':'mix'}')">Host game ↗</button></article>`).join('')}</div>
+<nav><button class=hot onclick="joinForm()">Join with code →</button><button class=quiet onclick="practice()">▶ Solo practice</button></nav>`}
+const rare=`A Mumbai street snack|Vada pav|Pani puri|Bhel|Dabeli|Sev puri|Pav bhaji
+A colour of the rainbow|Red|Orange|Yellow|Green|Blue|Violet
+A pizza topping|Olives|Corn|Peppers|Onion|Paneer|Jalapeños
+A cricket shot|Sweep|Pull|Cut|Cover drive|Hook|Scoop
+A city in India|Mumbai|Delhi|Jaipur|Kochi|Pune|Surat
+A planet|Venus|Jupiter|Earth|Mars|Neptune|Mercury
+A familiar card game|Rummy|Poker|Bridge|Snap|Solitaire|Hearts
+A bag essential|Keys|Phone|Water|Wallet|Charger|Gum
+A beach activity|Swim|Read|Surf|Sunbathe|Volleyball|Build castles
+An ice cream flavour|Vanilla|Chocolate|Mango|Strawberry|Pistachio|Coffee
+An animal at the zoo|Tiger|Lion|Elephant|Zebra|Giraffe|Hippo
+A rainy day treat|Chai|Bhajias|Coffee|Noodles|Soup|Corn
+A board game|Chess|Ludo|Checkers|Carrom|Go|Backgammon
+A wedding dance move|Twirl|Bhangra|Moonwalk|Shimmy|Clap|Robot
+A musical instrument|Guitar|Flute|Drums|Piano|Violin|Tabla
+A place to lose your keys|Sofa|Bed|Car|Desk|Kitchen|Pocket
+A fruit in a smoothie|Banana|Apple|Berry|Mango|Kiwi|Papaya
+A superpower|Flight|Invisibility|Telepathy|Speed|Strength|Teleport
+A reason to run late|Traffic|Alarm|Rain|Train|Outfit|Parking
+A holiday destination|Bali|Goa|Dubai|Paris|Tokyo|London`.split('\n').map(s=>s.split('|'))
+const games=[
+['Tap storm','Tap as fast as you can for six seconds.',6,'#ff995f'],
+['Ink trick','Choose the ink colour. Ignore the word.',7,'#ff84ca'],
+['Odd squad','Spot the one different face.',9,'#61eaca'],
+['Green light','Tap when the signal turns green. Early taps lose.',8,'#caff54'],
+['Flash count','Count the stars before they disappear.',9,'#ffdd5e'],
+['Echo','Remember the four digits, then repeat them.',12,'#9fdfff'],
+['Near miss','Get closest to the answer.',14,'#ffd454'],
+['Fact check','True or false? Trust your gut.',8,'#95ffcd'],
+['Emoji decoder','Find the phrase behind the emoji.',10,'#ffa5cd'],
+['Target time','Tap when you think 5 seconds have passed. No clock!',10,'#c7a7ff'],
+['Rare dare','Unique picks earn 100. Shared picks split 100.',16,'#bc98ff']]
+const quiz=[
+[['Minutes in a week?',10080],['Squares on a chessboard, counting only single cells?',64],['Total pips on two standard dice?',42],['Seconds in three hours?',10800],['Balls in a full 20-over innings without extras?',120]],
+[['A square has four lines of symmetry.',1],['A leap year has 365 days.',0],['A kilogram is 100 grams.',0],['17 is a prime number.',1],['A cricket over has six legal balls.',1]],
+[['🌧️🐱🐶','Raining cats and dogs','Animal shelter','Dog days','Storm chasers'],['🧊🪓','Break the ice','Cold shoulder','Ice cream','Frozen lake'],['⏰🪰','Time flies','Alarm clock','Bed bugs','Fly away'],['🍰👌','Piece of cake','Bake off','Sweet tooth','Birthday party'],['🐝➡️🔙','Be right back','Honey bee','Back seat','Go left']]]
+let deck=[],players=[],n=0,q,results=[],phase='',startAt,answers=new Map(),round=0,serial=0,chosen=0
+function setup(m){mode=m;app.innerHTML=`<section class="panel stack narrow pop"><small>Host setup</small><h2>${m=='mix'?'Arcade shuffle':'Rare dare'}</h2><p>Keep this screen open on a laptop or TV. Everyone else joins on a phone.</p><label>Rounds<select id=num>${(m=='mix'?[3,5,10,15]:[5,10,20]).map(x=>'<option>'+x+'</option>').join('')}</select></label><button class=hot onclick="host()">Open lobby →</button><button class=quiet onclick="landing()">Back</button></section>`}
+function practice(){app.innerHTML=`<section class="stack narrow"><h2>Pick a practice run</h2><p>Play against two simulated rivals.</p><button class=hot onclick="solo(-1)">Shuffle 5 rounds</button><div class=pair>${games.map(([t],i)=>`<button onclick="solo(${i})">${t}</button>`).join('')}</div><button class=quiet onclick="landing()">Back</button></section>`}
+function solo(i){role='solo';me='You';players=['You','Nova','Pip'].map(name=>({name,score:0}));mode=i==10?'rare':'mix';n=i<0?5:1;chosen=i;ping();begin()}
+function joinForm(c=''){app.innerHTML=`<form class="stack narrow panel" onsubmit="event.preventDefault();join()"><small>Player entrance</small><h2>Get in the room</h2><input id=room placeholder="Room code" required maxlength=5 pattern="[A-Za-z0-9]{5}" style="text-transform:uppercase" value="${/^[A-Z0-9]{5}$/.test(c)?c:''}"><input id=nick placeholder="Nickname" required maxlength=14><button class=hot>Join →</button><button type=button class=quiet onclick="home()">Back</button></form>`}
+function load(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/'+src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+const prefix='roomriot-yb-v1-'
+async function connect(){
+$('exitBtn').hidden=false;app.innerHTML='<h2>Connecting…</h2>';ping()
+try{
+if(!window.Peer)await load('peerjs@1.5.5/dist/peerjs.min.js')
+peer=new Peer(role=='host'?prefix+code:undefined)
+peer.on('error',e=>{if(role=='host'&&phase)return say('Connection issue. Check your internet.');fail()})
+peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()})
+delay=setTimeout(()=>{if(!phase&&!state)fail()},18000)
+if(role=='host'){
+peer.on('open',()=>{if(!phase)lobby()})
+peer.on('connection',c=>{
+let name
+c.on('data',d=>{
+if(!d||typeof d!='object')return
+if(!name){
+if(d.type!='join'||typeof d.name!='string'||!valid(d.name)||!['lobby','results'].includes(phase)&&phase!='play'&&phase!='intro'||players.length>=20||players.some(p=>p.name.toLowerCase()==d.name.toLowerCase()))return c.send({error:'Name taken, full room or game over. Try again.'})
+name=d.name;links.set(name,c);players.push({name,score:0});ping(760);broadcast();return}
+if(d.id===serial&&d.type=='answer')record(name,d.value)
+})
+c.on('close',()=>{if(name&&links.get(name)==c){links.delete(name);players=players.filter(p=>p.name!=name);answers.delete(name);broadcast()}})
+})
+}else peer.on('open',()=>{if(conn)return;conn=peer.connect(prefix+code,{reliable:true});conn.on('open',()=>conn.send({type:'join',name:me}));conn.on('data',s=>{clearTimeout(delay);if(s.error)return fail(s.error);view(s)});conn.on('close',()=>{if(state?.phase!='final')fail('Room connection closed.')})})
+}catch{fail()}}
+function fail(msg='Couldn’t connect. Check the code and network, then retry.'){app.innerHTML='<h2>Connection interrupted</h2><p>'+msg+'</p><nav><button onclick="location.reload()">Try again</button></nav>'}
+function valid(s){return /^[\p{L}\p{N} _-]{1,14}$/u.test(s)&&!!s.trim()}
+function join(){me=$('nick').value.trim();if(!valid(me))return say('Use letters, digits, spaces or a dash.');code=$('room').value.toUpperCase();role='player';connect()}
+function host(){role='host';n=+$('num').value;code=Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');connect();load('qrcodejs@1.0.0/qrcode.min.js').then(qr).catch(()=>say('Use the room code to join.'))}
+function qr(){if(window.QRCode&&$('qr'))new QRCode($('qr'),{text:$('invite').value,width:256,height:256,correctLevel:QRCode.CorrectLevel.M})}
+function lobby(){phase='lobby';round=0;results=[];q=null;answers.clear();players.forEach(p=>p.score=0);broadcast()}
+function begin(){
+if(role=='host'&&players.length<2)return say('Waiting for 2 players.')
+round=0;deck=mode=='rare'?shuffle(rare).slice(0,n).map(r=>[10,r]):[...shuffle([...Array(10).keys()]),...shuffle([...Array(10).keys()])].slice(0,n).map(i=>[i])
+if(role=='solo'&&chosen>=0&&chosen!=10)deck=[[chosen]]
+next()}
+function next(){
+clearTimeout(timer);serial++;answers.clear();results=[]
+if(round>=n){phase='final';broadcast();return}
+let [i,r]=deck[round++],colors=['Red','Blue','Yellow','Green'],k=Math.floor(Math.random()*4),a=pick(quiz[i-6]||[[]])
+q={i,title:games[i][0],hint:games[i][1],sec:games[i][2],color:games[i][3]}
+switch(i){
+case 1:q.options=colors;q.key=colors[k];q.prompt=pick(colors.filter(c=>c!=q.key));q.ink=['#ff5364','#529aff','#ffdb35','#69fba5'][k];break
+case 2:q.options=Array(16).fill('😃');q.key=Math.floor(Math.random()*16);q.options[q.key]='😄';break
+case 3:q.wait=1800+Math.random()*3500;break
+case 4:q.key=7+Math.floor(Math.random()*11);q.stars=shuffle(Array.from({length:20},(_,j)=>j<q.key?'★':'·'));break
+case 5:q.key=1000+Math.floor(Math.random()*9000);break
+case 6:q.prompt=a[0];q.key=a[1];break
+case 7:q.prompt=a[0];q.options=['False','True'];q.key=q.options[a[1]];break
+case 8:q.prompt=a[0];q.options=shuffle(a.slice(1));q.key=a[1];break
+case 10:q.prompt=r[0];q.options=shuffle(r.slice(1));break}
+phase='intro';broadcast();timer=setTimeout(()=>{phase='play';startAt=Date.now();broadcast()
+if(role=='solo')for(let p of players.slice(1)){let v=[pick([29,41,52]),pick(q.options||[]),pick([q.key,3]),Math.round(q.wait+200+Math.random()*500),q.key+pick([0,1,-2]),pick([q.key,4216]),Math.round(q.key*(.75+Math.random()*.5)),pick(q.options||[]),pick(q.options||[]),Math.round(4300+Math.random()*1400),pick(q.options||[])][i];answers.set(p.name,v)}
+timer=setTimeout(finish,q.sec*1000+450)},3000)}
+function record(name,v){
+if(phase!='play'||answers.has(name))return
+if([1,7,8,10].includes(q.i)?!q.options.includes(v):!Number.isInteger(v)||v<0||v>999999)return
+if(q.i==0&&v>240)return
+answers.set(name,v)
+if(answers.size==players.length)finish();else broadcast()}
+function finish(){
+if(phase!='play')return
+clearTimeout(timer);phase='results'
+let vals=[...answers.values()],i=q.i
+results=players.map(p=>{let v=answers.get(p.name),points=0,label=v??'—'
+if(v!==undefined){
+points=v===q.key?100:0
+if(i==0)points=Math.min(v*2,100)
+if(i==2)label=points?'Found it':'Miss'
+if(i==3){let ms=Math.round(v-q.wait);label=ms<0?'Too early':ms+' ms';points=ms<0?0:Math.max(5,110-Math.round(ms/10))}
+if(i==6)points=Math.abs(v-q.key)==Math.min(...vals.map(x=>Math.abs(x-q.key)))?100:0
+if(i==9){label=(v/1000).toFixed(2)+'s';points=Math.max(0,100-Math.round(Math.abs(v-5000)/15))}
+if(i==10)points=Math.round(100/vals.filter(x=>x===v).length)}
+p.score+=points;return {name:p.name,label,points}}).sort((a,b)=>b.points-a.points)
+broadcast()}
+function broadcast(){
+let s={phase,round,n,code,q,players,results,id:serial,done:[...answers.keys()],elapsed:Date.now()-startAt}
+for(let c of links.values())if(c.open)c.send(s)
+view(s)}
+let epoch,locked=false,taps=0,timeout
+function board(s){return '<div class=board>'+[...s.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<div class=row><small>${i+1}</small> ${p.name}${p.name==me?' • You':''} ${s.phase=='play'&&s.done.includes(p.name)?'✓':''}<b>${p.score}</b></div>`).join('')+'</div>'}
+function view(s){
+let host=role=='host',same=state?.phase==s.phase&&state.id==s.id
+state=s;$('exitBtn').hidden=false
+if(same&&['intro','play'].includes(s.phase)){
+if($('status'))$('status').textContent=s.done.length+' / '+s.players.length+' locked in'
+if($('ranks'))$('ranks').innerHTML=board(s);return}
+clearInterval(beat);clearTimeout(timeout)
+let {phase:f,q:g,round:r,n:total}=s
+document.body.style.setProperty('--a',g?.color||'#dcff42')
+let invite=location.href.split('?')[0]+'?join='+code
+let side=host?`<aside class=stack><small>Scan to join · ${code}</small><div id=qr></div>${f=='lobby'?'<input onclick="this.select()" id=invite readonly value="'+invite+'">':'<input id=invite hidden value="'+invite+'">'}<div id=ranks>${board(s)}</div>${f=='play'||f=='intro'?'<button class=quiet onclick="next()">Skip round →</button>':''}</aside>`:''
+let part='',actions=''
+if(f=='lobby'){
+part=host?`<small>Host lobby / ${total} rounds</small><h1>Room <em>${code}</em></h1><h3>${s.players.length} / 20 players</h3><p>Scan the QR or enter this code on each phone.</p><button class=hot onclick="begin()" ${s.players.length<2?'disabled':''}>${s.players.length<2?'Waiting for players…':'Start the party →'}</button>`:`<h2>You’re in, <em>${me}</em>!</h2><p>Waiting for the host to start.</p>${board(s)}`
+}else if(f=='final'){
+let max=Math.max(...s.players.map(p=>p.score))
+part=`<small>Final standings</small><h1>🏆</h1><h2>${s.players.filter(p=>p.score==max).map(p=>p.name).join(' + ')||'Room empty'}</h2><h3><em>${Math.max(0,max)} points</em></h3>${host?'':board(s)}`
+actions=host?'<button class=hot onclick="lobby()">Back to lobby</button>':role=='solo'?'<button class=hot onclick="role=\'\';practice()">Play another →</button>':'<p>Waiting for the host</p>'
+;[520,660,780,1040].forEach((x,i)=>setTimeout(()=>ping(x),120*i))
+}else if(f=='results'){
+part=`<small>Round ${r} / ${total} · ${g.title}</small><h2>${g.i==10?'Who stood alone?':'Round results'}</h2>${[1,4,5,6,7,8].includes(g.i)?'<p>Answer · <em>'+g.key+'</em></p>':''}<div class=board>${s.results.map(p=>`<div class=row>${p.name} · ${p.label}<b>+${p.points}</b></div>`).join('')}</div>`
+actions=role=='player'?'<p>Waiting for the host…</p>':`<button class=hot onclick="next()">${r==total?'Final scores':'Next round'} →</button>`
+ping(810,40)
+}else if(f=='intro'){
+part=`<div class="flash stack"><small>${r==total?'Last round':'Round '+r+' / '+total}</small><h2>${g.title}</h2><p>${g.hint}</p><div class=big id=count>3</div></div>`
+let c=3;ping(420);beat=setInterval(()=>{if(--c>0){$('count').textContent=c;ping(420)}else clearInterval(beat)},1000)
+}else{
+locked=false;taps=0;epoch=performance.now()-(s.elapsed||0)
+part=`<div class=row><small>${r} / ${total} · ${g.title}</small><em id=clock></em></div><div class=bar id=bar></div><h3>${g.hint}</h3><div id=play class=stack></div><small id=status>${s.done.length} / ${s.players.length} locked in</small>`
+}
+app.innerHTML=`<div class="${host?'stage':'narrow'}"><section class="stack pop">${part}${actions}</section>${side}</div>`
+if(host)qr()
+if(f=='play')play(s.q,host)}
+function send(v){
+if(locked||state.phase!='play')return
+locked=true;clearInterval(beat);clearTimeout(timeout);ping(730,28)
+$('play').innerHTML='<h2><em>Locked in ✓</em></h2><p>Waiting for the reveal…</p>'
+if(role=='solo')record(me,v);else conn.send({type:'answer',id:state.id,value:v})}
+function elapsed(){return Math.round(performance.now()-epoch)}
+function tap(){if(elapsed()>6000||locked)return;$('mash').textContent=++taps;ping(320+taps*9,6)}
+function play(g,host){
+let i=g.i,el=$('play')
+ping(960,35)
+let h=g.prompt?`<h2 style="color:${g.ink||'inherit'}">${g.prompt}</h2>`:''
+if(host&&!g.prompt)h+='<div class=big>'+g.title+'</div>'
+else if(g.options)h+=`<div class="choices ${i==2?'odd':''}">${g.options.map((x,j)=>`<button onclick="send(${i==2?j:'state.q.options['+j+']'})">${x}</button>`).join('')}</div>`
+else if(i==0)h='<button class="pad hot" id=mash onpointerdown="tap()" onclick="if(!event.detail)tap()">TAP!</button>'
+else if(i==3||i==9)h=`<button class=pad id=signal onclick="send(elapsed())">${i==3?'Wait…':'STOP'}</button>`
+else{
+let form='<form class=stack onsubmit="event.preventDefault();send(Number($(\'guess\').value))"><input required inputmode=numeric pattern="[0-9]{1,6}" maxlength=6 id=guess placeholder="Your answer"><button class=hot>Lock in →</button></form>'
+if(i==6)h+=form
+else {h=i==4?'<div style="display:grid;grid-template-columns:repeat(5,1fr);font-size:36px;color:var(--a)">'+g.stars.map(x=>'<span>'+x+'</span>').join('')+'</div>':'<h2 class=big>'+g.key+'</h2>';timeout=setTimeout(()=>{el.innerHTML=form;$('guess')?.focus()},Math.max(0,2200-elapsed()))}}
+el.innerHTML=h
+let fired=false
+beat=setInterval(()=>{
+let left=Math.max(0,g.sec*1000-elapsed())
+if(i!=9){$('clock').textContent=(left/1000).toFixed(1)+'s';$('bar').style.transform='scaleX('+left/(g.sec*1000)+')'}else $('bar').hidden=true
+if(i==3&&!fired&&elapsed()>=g.wait){fired=true;ping(880);if(!host){$('signal').classList.add('hot');$('signal').textContent='GO!'}}
+if(left==0){clearInterval(beat);if(!host&&i==0)send(taps);else if(!host){locked=true;el.innerHTML='<h2>Time!</h2>'}}
+},25)}
+const joinCode=new URLSearchParams(location.search).get('join')
+joinCode?joinForm(joinCode):landing()
+</script></html>
