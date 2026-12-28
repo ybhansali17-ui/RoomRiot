@@ -186,7 +186,7 @@ function play(g,host){
 let i=g.i,el=$('play')
 ping(960,35)
 let h=g.prompt?`<h2 style="color:${g.ink||'inherit'}">${g.prompt}</h2>`:''
-if(host&&!g.prompt)h+='<div class=big>'+g.title+'</div>'
+if(host){if(!g.prompt)h+='<div class=big>'+g.title+'</div>'}
 else if(g.options)h+=`<div class="choices ${i==2?'odd':''}">${g.options.map((x,j)=>`<button onclick="send(${i==2?j:'state.q.options['+j+']'})">${x}</button>`).join('')}</div>`
 else if(i==0)h='<button class="pad hot" id=mash onpointerdown="tap()" onclick="if(!event.detail)tap()">TAP!</button>'
 else if(i==3||i==9)h=`<button class=pad id=signal onclick="send(elapsed())">${i==3?'Wait…':'STOP'}</button>`
