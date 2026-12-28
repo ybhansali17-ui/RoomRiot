@@ -122,7 +122,7 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 <main id=app></main><footer>Room Riot · Party arcade &nbsp; / &nbsp; <button class=link onclick="info.showModal()">Privacy & play rules</button></footer>
 <dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Supabase Realtime relays nicknames, drawings, replies, votes and scores. Names are hidden on voting cards, but the underlying messages include them. Anyone with the code can access room messages. Use this beta with trusted friends only. GitHub Pages serves the site, Google Fonts supplies typefaces and jsDelivr provides scripts. These services may keep technical logs.</p><p>The game keeps scores in browser memory and writes no game records to a database. Results are shared in the room. Closing the host tab ends the game. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
 <link rel="stylesheet" href="chairs.css?v=2">
-<script src="chairs.js?v=2"></script>
+<script src="chairs.js?v=3"></script>
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let audioCtx,on=true,role='',conn,state,mode='mix',code='',me='',timer,beat,delay,toast

@@ -134,7 +134,7 @@ function renderChairs(g,host){
  chairPending=-1;locked=!canPlay
  $('play').innerHTML='<div class="chair-meta"><span>🪑 '+n+' '+(n===1?'chair':'chairs')+'</span><span>👥 '+c.active.length+' still in</span></div><div id="chairArena" class="chair-arena" data-cue="dance"><div class="chair-lights"></div><div id="chairRing" class="chair-ring">'+c.claims.map((owner,j)=>{
   const a=j*2*Math.PI/n
-  return '<button class="chair-seat" id="seat'+j+'" type="button" aria-label="Chair '+(j+1)+'" '+(!canPlay?'disabled':'')+' style="left:'+(50+39.5*Math.sin(a))+'%;top:'+(50-39.5*Math.cos(a))+'%;--seat-size:'+Math.min(19,224/n)+'cqi" onclick="chairTap('+j+')"><span class="chair-emoji">🪑</span><small>'+(j+1)+'</small></button>'
+  return '<button class="chair-seat" id="seat'+j+'" type="button" aria-label="Chair '+(j+1)+'" '+(!canPlay?'disabled':'')+' style="left:'+(50+39.5*Math.sin(a))+'%;top:'+(50-39.5*Math.cos(a))+'%;--seat-size:'+Math.min(19,224/n)+'cqi" onpointerdown="if(event.isPrimary&amp;&amp;event.button===0)chairTap('+j+')" onclick="chairTap('+j+')"><span class="chair-emoji">🪑</span><small>'+(j+1)+'</small></button>'
  }).join('')+'</div><div class="chair-center"><div class="chair-dancer">💃</div><strong id="chairCue">DANCE</strong><small id="chairCueSub">Music is playing</small></div></div><div id="chairMessage" class="chair-message">'+(canPlay?'Wait for SIT! Then choose one chair.':'Watching the dance floor')+'</div><div class="chair-roster" id="chairRoster"></div>'
  syncChairView(state)
  startChairMusic(g);chairTick(g);beat=setInterval(()=>chairTick(g),25)
@@ -185,7 +185,7 @@ function chairTick(g){
  const angle=g.chair.angle+g.chair.direction*moving*.065
  ring.style.transform='rotate('+angle+'deg)';ring.style.setProperty('--counter',-angle+'deg')
  if(t>=g.wait&&arena.dataset.cue==='dance'){
-  arena.dataset.cue='sit';stopChairMusic();$('chairCue').textContent='SIT!';$('chairCueSub').textContent='Tap a chair'
+  arena.dataset.cue='sit';arena.dataset.music='stopped';stopChairMusic();$('chairCue').textContent='SIT!';$('chairCueSub').textContent='Tap a chair'
   if(navigator.vibrate)navigator.vibrate(45)
  }
  if($('clock'))$('clock').textContent=t<g.wait?'♫ LIVE':Math.max(0,(g.sec*1000-t)/1000).toFixed(1)+'s'
