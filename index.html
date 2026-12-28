@@ -8,10 +8,10 @@ button{cursor:pointer;transition:transform .12s;user-select:none;-webkit-user-se
 </style>
 <header><div class=brand onclick="home()">ROOM<b>RIOT</b>✷</div><nav><button class=quiet id=sound onclick="mute()">Sound on</button><button class=quiet onclick="home()" id=exitBtn hidden>Leave</button></nav></header>
 <main id=app></main><footer>Room Riot · Beta &nbsp; / &nbsp; <button class=link onclick="info.showModal()">Privacy & play rules</button></footer>
-<dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Live games use PeerJS Cloud to connect browsers. Network addresses may be visible to peers and connection services. GitHub Pages serves the site and jsDelivr provides scripts. These services may keep technical logs.</p><p>Names, answers and scores are held in browser memory during play. Results are shared in the room. Closing the host tab ends the game. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
+<dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Supabase Realtime relays nicknames, answers and scores. Anyone with the code can access room messages. Use this beta with trusted friends only. GitHub Pages serves the site and jsDelivr provides scripts. These services may keep technical logs.</p><p>The game keeps scores in browser memory and writes no game records to a database. Results are shared in the room. Closing the host tab ends the game. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let audioCtx,on=true,role='',peer,conn,state,mode='mix',code='',me='',links=new Map(),timer,beat,delay,toast
+let audioCtx,on=true,role='',conn,state,mode='mix',code='',me='',timer,beat,delay,toast
 function say(t){clearTimeout(toast);$('msg')?.remove();let d=document.createElement('div');d.id='msg';d.className='error';d.textContent=t;document.body.append(d);toast=setTimeout(()=>d.remove(),4500)}
 function home(){if(!role||confirm('Leave this game? Hosting ends the room.'))location.assign(location.href.split('?')[0])}
 function ping(f=520,v=10){if(v)navigator.vibrate?.(v);if(!on)return;try{audioCtx??=new AudioContext();audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audioCtx.destination);o.start();o.stop(t+.17)}catch{}}
@@ -62,29 +62,53 @@ function practice(){app.innerHTML=`<section class="stack narrow"><h2>Pick a prac
 function solo(i){role='solo';me='You';players=['You','Nova','Pip'].map(name=>({name,score:0}));mode=i==10?'rare':'mix';n=i<0?5:1;chosen=i;ping();begin()}
 function joinForm(c=''){app.innerHTML=`<form class="stack narrow panel" onsubmit="event.preventDefault();join()"><small>Player entrance</small><h2>Get in the room</h2><input id=room placeholder="Room code" required maxlength=5 pattern="[A-Za-z0-9]{5}" style="text-transform:uppercase" value="${/^[A-Z0-9]{5}$/.test(c)?c:''}"><input id=nick placeholder="Nickname" required maxlength=14><button class=hot>Join →</button><button type=button class=quiet onclick="home()">Back</button></form>`}
 function load(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/'+src;s.onload=ok;s.onerror=no;document.head.append(s)})}
-const prefix='roomriot-yb-v1-'
+const uid=crypto.randomUUID(), seats=new Map()
+let bus,online=false,last=Date.now()
+function clean(value){
+return JSON.parse(JSON.stringify(value),(k,v)=>typeof v=='string'?v.replace(/[<>&"']/g,'').slice(0,180):v)}
+function emit(event,payload){return bus.send({type:'broadcast',event,payload})}
+function receive({payload:d}){
+if(!d||typeof d.uid!='string'||!/^[a-f0-9-]{36}$/.test(d.uid))return
+let s=seats.get(d.uid)
+if(!s){
+ if(d.type!='join')return
+ if(typeof d.name!='string'||!valid(d.name)||players.length>=20||phase=='final'||players.some(p=>p.name.toLowerCase()==d.name.toLowerCase()))return emit('reject',{uid:d.uid})
+ s={name:d.name};seats.set(d.uid,s);players.push({name:s.name,score:0});ping(760)
+}
+s.last=Date.now()
+if(d.type=='leave'){seats.delete(d.uid);players=players.filter(p=>p.name!=s.name);answers.delete(s.name);broadcast()}
+if(d.type=='join')broadcast()
+if(d.type=='answer'&&d.id===serial)record(s.name,d.value)
+}
 async function connect(){
 $('exitBtn').hidden=false;app.innerHTML='<h2>Connecting…</h2>';ping()
 try{
-if(!window.Peer)await load('peerjs@1.5.5/dist/peerjs.min.js')
-peer=new Peer(role=='host'?prefix+code:undefined)
-peer.on('error',e=>{if(role=='host'&&phase)return say('Connection issue. Check your internet.');fail()})
-peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()})
-delay=setTimeout(()=>{if(!phase&&!state)fail()},18000)
+await load('@supabase/supabase-js@2.49.4/dist/umd/supabase.js')
+let client=window.supabase.createClient('https://ecyhgxzivmkodnsgwqbn.supabase.co','sb_publishable_vAQzhZjqZixn4YRcC1qzjg_5-H0lFaz',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})
+bus=client.channel('riot-v2-'+code)
+if(role=='host')bus.on('broadcast',{event:'input'},receive)
+else bus.on('broadcast',{event:'alive'},()=>last=Date.now()).on('broadcast',{event:'state'},({payload})=>{
+let d=clean(payload)
+if(!Array.isArray(d?.players)||!d.players.some(p=>p.name===me)||d.code!==code)return
+clearTimeout(delay);last=Date.now();view(d)
+}).on('broadcast',{event:'reject'},({payload})=>{if(payload.uid===uid){clearTimeout(delay);bus.unsubscribe();fail('Name taken, room full or match finished.')}})
+delay=setTimeout(()=>{if(!phase&&!state)fail()},16000)
+bus.subscribe(status=>{
+online=status==='SUBSCRIBED'
+if(online){
+if(role=='host'){if(!phase)lobby();else broadcast()}
+else {conn={send:data=>emit('input',{...data,uid})};conn.send({type:'join',name:me})}
+}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')say('Room connection interrupted. Reconnecting…')
+})
+addEventListener('pagehide',()=>{if(role==='player')conn?.send({type:'leave'})})
+setInterval(()=>{
+if(!online)return
 if(role=='host'){
-peer.on('open',()=>{if(!phase)lobby()})
-peer.on('connection',c=>{
-let name
-c.on('data',d=>{
-if(!d||typeof d!='object')return
-if(!name){
-if(d.type!='join'||typeof d.name!='string'||!valid(d.name)||!['lobby','results'].includes(phase)&&phase!='play'&&phase!='intro'||players.length>=20||players.some(p=>p.name.toLowerCase()==d.name.toLowerCase()))return c.send({error:'Name taken, full room or game over. Try again.'})
-name=d.name;links.set(name,c);players.push({name,score:0});ping(760);broadcast();return}
-if(d.id===serial&&d.type=='answer')record(name,d.value)
-})
-c.on('close',()=>{if(name&&links.get(name)==c){links.delete(name);players=players.filter(p=>p.name!=name);answers.delete(name);broadcast()}})
-})
-}else peer.on('open',()=>{if(conn)return;conn=peer.connect(prefix+code,{reliable:true});conn.on('open',()=>conn.send({type:'join',name:me}));conn.on('data',s=>{clearTimeout(delay);if(s.error)return fail(s.error);view(s)});conn.on('close',()=>{if(state?.phase!='final')fail('Room connection closed.')})})
+for(let [key,s] of seats)if(Date.now()-s.last>60000)receive({payload:{uid:key,type:'leave'}})
+emit('alive',{})
+}else if(state){conn.send({type:'heartbeat'});if(Date.now()-last>35000&&state.phase!='final')say('Host offline. Check the room.')}
+},10000)
+if(role=='player')last=Date.now()
 }catch{fail()}}
 function fail(msg='Couldn’t connect. Check the code and network, then retry.'){app.innerHTML='<h2>Connection interrupted</h2><p>'+msg+'</p><nav><button onclick="location.reload()">Try again</button></nav>'}
 function valid(s){return /^[\p{L}\p{N} _-]{1,14}$/u.test(s)&&!!s.trim()}
@@ -138,7 +162,7 @@ p.score+=points;return {name:p.name,label,points}}).sort((a,b)=>b.points-a.point
 broadcast()}
 function broadcast(){
 let s={phase,round,n,code,q,players,results,id:serial,done:[...answers.keys()],elapsed:Date.now()-startAt}
-for(let c of links.values())if(c.open)c.send(s)
+if(role=='host')emit('state',s)
 view(s)}
 let epoch,locked=false,taps=0,timeout
 function board(s){return '<div class=board>'+[...s.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<div class=row><small>${i+1}</small> ${p.name}${p.name==me?' • You':''} ${s.phase=='play'&&s.done.includes(p.name)?'✓':''}<b>${p.score}</b></div>`).join('')+'</div>'}
@@ -151,7 +175,7 @@ if($('ranks'))$('ranks').innerHTML=board(s);return}
 clearInterval(beat);clearTimeout(timeout)
 let {phase:f,q:g,round:r,n:total}=s
 document.body.style.setProperty('--a',g?.color||'#dcff42')
-let invite=location.href.split('?')[0]+'?join='+code
+let invite=location.href.split(/[?#]/)[0]+'?join='+code
 let side=host?`<aside class=stack><small>Scan to join · ${code}</small><div id=qr></div>${f=='lobby'?'<input onclick="this.select()" id=invite readonly value="'+invite+'">':'<input id=invite hidden value="'+invite+'">'}<div id=ranks>${board(s)}</div>${f=='play'||f=='intro'?'<button class=quiet onclick="next()">Skip round →</button>':''}</aside>`:''
 let part='',actions=''
 if(f=='lobby'){
