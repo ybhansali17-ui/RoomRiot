@@ -9,6 +9,17 @@ button{cursor:pointer;transition:transform .12s;user-select:none;-webkit-user-se
 .art{width:35%;top:-6%;right:-3%}.tile h2{font-size:clamp(32px,3.8vw,52px)}.tile p{max-width:87%}
 @media(max-width:760px){.art{width:min(33%,140px);top:-4%;right:-3%}.tile h2{font-size:clamp(29px,8.2vw,42px)}.tile p{max-width:95%}}
 @media(min-width:761px) and (max-width:990px){.art{width:36%}.tile h2{font-size:33px}}
+
+.disco{position:relative;container-type:inline-size;width:min(100%,46dvh,400px);aspect-ratio:1;margin:auto;touch-action:manipulation;border-radius:50%;background:radial-gradient(circle,#311853 25%,transparent 26% 38%,#ef92ff 38.6%,#542489 39%,#180c30 49%,#cc96ff 50%),repeating-conic-gradient(#532694 0deg 15deg,#7035b3 15deg 30deg);box-shadow:0 0 32px #bc55ff66;cursor:pointer;user-select:none}
+.disco span,.disco strong{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 2px #13092988);line-height:1.1}
+#dancer{font-size:15cqi}.disco strong{font-size:7cqi;color:white;text-align:center;animation:groove .43s infinite alternate}
+.disco.sit{background:radial-gradient(#082c32 24%,#00b69f 25%,#063432 41%,#73ffdc);box-shadow:0 0 40px #73ffdc88}.sit strong{animation:none;font-size:11cqi;color:#73ffdc}
+.memory{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:min(100%,50dvh,480px);margin:auto;container-type:inline-size}.memory b{display:grid;place-items:center;aspect-ratio:1;border-radius:22%;background:linear-gradient(145deg,#493571,#211938);box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 #100d20;font-size:10cqi;animation:arrive .2s ease-out}.digits{grid-template-columns:repeat(4,1fr)}.digits b{font-size:15cqi;color:#c2f5ff;background:linear-gradient(135deg,#224b66,#212045)}
+@keyframes groove{to{scale:1.08}}@keyframes arrive{from{opacity:0;transform:translateY(7px) scale(.94)}}
+.choices button,.pair button,.poster{transition:transform .16s,filter .16s}
+@media(hover:hover){.choices button:hover,.pair button:hover,.poster:hover{transform:translateY(-3px);filter:brightness(1.1)}}
+#play button:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){.memory b,.disco strong{animation:none}}
 </style>
 <link rel=stylesheet href="bolt.css"><link rel=stylesheet href="sheep.css"><link rel=stylesheet href="memes.css">
 <link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito:wght@600;800;900&display=swap">
@@ -105,6 +116,16 @@ button:active{transform:scale(.95) translateY(3px)!important}
 body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{align-items:start}body[data-phase=vote] section>.row{position:sticky;top:0;background:#18162b;z-index:3}
 @media(max-width:760px){body:has(#paper) h3{font:800 15px Nunito,system-ui}body:has(#paper) section.stack{gap:8px}.rank{font-size:15px;padding:8px}.rank b{font-size:18px}.duel{font-size:14px}.flash:has(.duel){padding:18px 8px;gap:9px}}
 @media(prefers-reduced-motion:reduce){body,body:before{animation:none;transition:none}}
+
+.disco{isolation:isolate;border:3px solid #d7b0ffb0;outline:5px solid #2a174b;box-shadow:0 0 0 8px #713daf72,0 18px 45px #070312a0,0 0 40px #b95dff55}
+.disco:before{content:"";position:absolute;inset:4%;border:2px dashed #ffffff45;border-radius:50%;pointer-events:none;animation:floor-glow 1.2s infinite alternate}
+.disco span{z-index:2}.disco #dancer{z-index:4;filter:drop-shadow(0 6px 3px #0b0929b0) drop-shadow(0 0 9px #f5adff)}
+.disco strong{z-index:3;font-family:"Archivo Black",system-ui;letter-spacing:-.04em;text-shadow:0 3px #27153d}
+.disco.sit{outline-color:#2a9f91;border-color:#adffe9;box-shadow:0 0 0 8px #73ffdc30,0 0 48px #73ffdc99}.disco.sit:before{animation:none;border-color:#d7fff6}.disco.sit strong{text-shadow:0 3px #004944}
+@keyframes floor-glow{from{opacity:.45}to{opacity:1}}
+.memory{gap:7px;padding:6px}.memory b{border:1px solid #ffffff30;box-shadow:inset 0 1px 0 #ffffff35,0 3px 0 #100d20,0 6px 12px #100d2040}
+@media(max-width:480px){.memory{gap:4px;padding:2px}.disco{width:min(94%,44svh,360px)}}
+@media(prefers-reduced-motion:reduce){.disco:before{animation:none}}
 </style>
 <header><div class=brand onclick="home()">ROOM<b>RIOT</b>✷</div><nav><button class=quiet id=sound onclick="mute()">Sound on</button><button class=quiet onclick="home()" id=exitBtn hidden>Leave</button></nav></header>
 <main id=app></main><footer>Room Riot · Party arcade &nbsp; / &nbsp; <button class=link onclick="info.showModal()">Privacy & play rules</button></footer>
@@ -117,23 +138,23 @@ function home(){if(!role||confirm('Leave this game? Hosting ends the room.'))loc
 function ping(f=520,v=10){if(v)navigator.vibrate?.(v);if(!on)return;try{audioCtx??=new AudioContext();audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='triangle';o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.035);g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audioCtx.destination);o.start();o.stop(t+.17)}catch{}}
 function mute(){on=!on;$('sound').textContent=on?'Sound on':'Muted';if(on)ping()}
 let lineup=[],pack='all',participate=true
-const icons=['⚡','🎨','🧐','🚦','⭐','🧠','🎯','🤔','🧩','⏱️','🐑','😂','🎬','🏏','🛺','🍿','🗳️','🔢','🔨','✊','🧮','👀','🎙️','🖍️']
+const icons=['⚡','🎨','🧐','🚦','🍒','🧠','🎯','🤔','🧩','⏱️','🐑','😂','🎬','🏏','🛺','🍿','🗳️','🔢','🔨','✊','🧮','👀','🎙️','🖍️','💃']
 const india=[11,12,13,14,15,16],arcade=icons.map((_,i)=>i).filter(i=>i!=10)
 function landing(){glow("#ff529d");
 document.body.style.setProperty('--a','#dcff42')
 app.innerHTML=`<div class="hero pop"><small>✦ &nbsp; Party arcade &nbsp; • &nbsp; 2–20 players &nbsp; ✦</small><h1>Pick your <em>chaos!</em></h1></div>
-<div class="cards">${['Arcade shuffle','Rare dare'].map((t,i)=>`<button class="poster" onclick="setup('${i?'rare':'mix'}')"><div class="scene ${i?'sheep':'bolt'}"><span>${i?'20 prompts':'23 games'}</span></div><div class=copy><h2>${t}</h2><p>${i?'Think differently. Score big when nobody copies your pick.':'Draw, duel, crack desi memes and vote for the funniest reply.'}</p><b>${i?'Set up Rare Dare':'Choose your rounds'} <span>→</span></b></div></button>`).join('')}</div>
+<div class="cards">${['Arcade shuffle','Rare dare'].map((t,i)=>`<button class="poster" onclick="setup('${i?'rare':'mix'}')"><div class="scene ${i?'sheep':'bolt'}"><span>${i?'20 prompts':'24 games'}</span></div><div class=copy><h2>${t}</h2><p>${i?'Think differently. Score big when nobody copies your pick.':'Draw, duel, crack desi memes and vote for the funniest reply.'}</p><b>${i?'Set up Rare Dare':'Choose your rounds'} <span>→</span></b></div></button>`).join('')}</div>
 <nav><button class=quiet onclick="joinForm()">Join with a code ↗</button><button class=quiet onclick="practice()">▶ Solo practice</button></nav>`}
 function setup(m){wash();
 mode=m;pack='all';participate=true;ping()
 app.innerHTML=`<div class="setup pop"><section class="panel stack"><small><em>01 / Your seat</em></small><h3>How are you hosting?</h3><div class=pair><button class=hot id=both onclick="seat(true)">🎮 Host & play</button><button id=screen onclick="seat(false)">📺 Host only</button></div><input id=hostName placeholder="Your nickname" maxlength=14 aria-label="Your nickname"><p id=tip>Play on this device and control the rounds. Friends join on their phones.</p>
-<div class=row><label for=num>Rounds</label><select id=num onchange="roll()">${(m=='mix'?[3,5,10,15,23]:[5,10,20]).map(x=>'<option '+(x===5?'selected':'')+'>'+x+'</option>').join('')}</select></div>
+<div class=row><label for=num>Rounds</label><select id=num onchange="roll()">${(m=='mix'?[3,5,10,15,24]:[5,10,20]).map(x=>'<option '+(x===5?'selected':'')+'>'+x+'</option>').join('')}</select></div>
 <button class=hot onclick="host()">Open lobby →</button><button class=link onclick="landing()">← Back to games</button></section>
 <section class="stack preview"><small><em>02 / ${m=='mix'?'Arcade shuffle':'Rare dare'}</em></small><h2>Tonight’s lineup</h2>
-${m=='mix'?'<nav><button class=quiet onclick="choosePack(\'all\')" id=all>All 23 games</button><button id=desi class=quiet onclick="choosePack(\'desi\')">🇮🇳 Desi mix</button><button id=social class=quiet onclick="choosePack(\'social\')">🎨 Party trio</button><button class=quiet onclick="roll()">↻ Shuffle</button></nav>':'<p>Choose one of six answers. The fewer people who pick yours, the more you score.</p>'}
+${m=='mix'?'<nav><button class=quiet onclick="choosePack(\'all\')" id=all>All 24 games</button><button id=desi class=quiet onclick="choosePack(\'desi\')">🇮🇳 Desi mix</button><button id=social class=quiet onclick="choosePack(\'social\')">🎨 Party trio</button><button class=quiet onclick="roll()">↻ Shuffle</button></nav>':'<p>Choose one of six answers. The fewer people who pick yours, the more you score.</p>'}
 <div id=list></div></section></div>`;roll()}
 function seat(b){participate=b;$('both').className=b?'hot':'';$('screen').className=b?'':'hot';$('hostName').hidden=!b;$('tip').textContent=b?'Play on this device and control the rounds. Friends join on their phones.':'Use this device as a shared scoreboard. At least two players must join.';ping()}
-function choosePack(v){pack=v;let num=$('num'),old=Number(num.value);num.innerHTML=(v=='all'?[3,5,10,15,23]:v=='social'?[3]:[3,5,6]).map(x=>'<option>'+x+'</option>').join('');num.value=Array.from(num.options).some(o=>+o.value===old)?old:v=='social'?3:5;roll()}
+function choosePack(v){pack=v;let num=$('num'),old=Number(num.value);num.innerHTML=(v=='all'?[3,5,10,15,24]:v=='social'?[3]:[3,5,6]).map(x=>'<option>'+x+'</option>').join('');num.value=Array.from(num.options).some(o=>+o.value===old)?old:v=='social'?3:5;roll()}
 function roll(){
 let size=+$('num').value
 if(mode=='mix'){
@@ -141,7 +162,7 @@ if(mode=='mix'){
  $('social').className=pack=='social'?'hot':'quiet'
  let pool=pack=='all'?arcade:pack=='social'?[19,22,23]:india
  glow(pack=='social'?'#ff54a8':pack=='all'?'#b08dff':'#ff993d')
- let first=pack=='all'?[pick([0,2,3,17,18,21]),pick(india),pick([19,22,23])]:[]
+ let first=pack=='all'?[pick([0,2,3,17,18,21,24]),pick(india),pick([19,22,23])]:[]
  lineup=shuffle(first.concat(shuffle(pool.filter(i=>!first.includes(i))).slice(0,size-first.length)))
 }else lineup=shuffle(rare).slice(0,size)
 $('list').innerHTML=lineup.map((i,j)=>`<div class="line" style="--delay:${Math.min(j,6)*45}ms"><b>${j+1}</b><span>${mode=='mix'?icons[i]:'🐑'}</span><div>${mode=='mix'?games[i][0]:i[0]}<p>${mode=='mix'?games[i][1]:'Try to pick the least popular answer.'}</p></div></div>`).join('');ping(630,6)}
@@ -170,8 +191,8 @@ const games=[
 ['Ink trick','Choose the colour of the letters. If RED appears in blue ink, tap Blue.',8,'#ff84ca'],
 ['Odd squad','One emoji is different from the others. Tap it before time runs out.',9,'#61eaca'],
 ['Green light','Wait for the button to turn green, then tap it fast. An early tap scores zero.',8,'#caff54'],
-['Flash count','Count the stars before they vanish. Type how many you saw and lock in your answer.',11,'#ffdd5e'],
-['Echo','Remember the four digits. Once they disappear, type them in the same order.',12,'#9fdfff'],
+['Flash count','Count the target emoji before they vanish. Type how many you saw and lock in your answer.',11,'#ffdd5e'],
+['Echo','Remember the eight digits. Once they disappear, type them in the same order.',16,'#9fdfff'],
 ['Near miss','Enter a number. The closest guess earns 100 points, even if nobody is exactly right.',16,'#ffd454'],
 ['Fact check','Read the statement. Choose True if it is correct or False if it is wrong.',10,'#95ffcd'],
 ['Emoji decoder','Which English phrase do the emojis represent? Tap your answer.',12,'#ffa5cd'],
@@ -189,7 +210,7 @@ const games=[
 ['Quick maths','Solve the sum and tap the correct number.',10,'#a3edff'],
 ['Missing piece','Remember the five objects. When four return, tap the object that went missing.',13,'#fded67'],
 ['Punchline club','Write a funny reply, then vote for the best one. Names appear after voting.',35,'#ff80bc'],
-['Sketch battle','Draw your table’s word on your own board. Vote for the best drawing at each table.',55,'#64f3cf']]
+['Sketch battle','Draw your table’s word on your own board. Vote for the best drawing at each table.',55,'#64f3cf'],['Musical Chairs','Wait for the music to stop. Tap the dance floor when SIT appears. One fewer seat than players. Fastest taps win. Early taps are out.',10,'#73ffdc']]
 const bank={
 11:[
 ['Eww, brother, eww!','Paisa hi paisa hoga','Jaldi bol, kal subah Panvel nikalna hai','All is well','Aayein?','Moye moye'],
@@ -462,37 +483,40 @@ switch(i){
 case 1:q.options=colors;q.key=colors[k];q.prompt=pick(colors.filter(c=>c!=q.key));q.ink=['#ff5364','#529aff','#ffdb35','#69fba5'][k];break
 case 2:{let [x,y]=pick([['😃','😄'],['😜','😝'],['😶','😐'],['🌝','🌞'],['🙃','🙂']]);q.options=Array(16).fill(x);q.key=Math.floor(Math.random()*16);q.options[q.key]=y;break}
 case 3:q.wait=1800+Math.random()*3500;break
-case 4:q.key=7+Math.floor(Math.random()*11);q.stars=shuffle(Array.from({length:20},(_,j)=>j<q.key?'★':'·'));break
-case 5:q.key=1000+Math.floor(Math.random()*9000);break
+case 4:{let [target,...other]=pick([['🍓','🍒','🍉','🍑'],['🐯','🦊','🦁','🐱'],['🏀','⚽','🏐','🏈'],['🦋','🐝','🐞','🌸'],['🍕','🍔','🍟','🌮'],['💎','🔮','💫','🪩']]);q.key=5+Math.floor(Math.random()*8);q.hint='Count only '+target+' before the tiles vanish.';q.stars=shuffle(Array.from({length:24},(_,j)=>j<q.key?target:pick(other)));break}
+case 24:q.wait=3200+Math.floor(Math.random()*3700);break
+case 5:q.key=10000000+Math.floor(Math.random()*90000000);break
 case 6:q.prompt=a[0];q.key=a[1];break
 case 7:q.prompt=a[0];q.options=['False','True'];q.key=q.options[a[1]];break
 case 8:q.prompt=a[0];q.options=shuffle(a.slice(1));q.key=a[1];break
 case 10:q.prompt='Which will the fewest people pick? • '+r[0];q.options=shuffle(r.slice(1));break
 default:more(i)}
 phase='intro';broadcast();timer=setTimeout(()=>{phase='play';startAt=Date.now();broadcast()
-if(role=='solo')for(let p of players.slice(1)){let v=[pick([29,41,52]),pick(q.options||[]),pick([q.key,3]),Math.round(q.wait+200+Math.random()*500),q.key+pick([0,1,-2]),pick([q.key,4216]),Math.round(q.key*(.75+Math.random()*.5)),pick(q.options||[]),pick(q.options||[]),Math.round(4300+Math.random()*1400),pick(q.options||[])][i];if(i==22)v=p.name=='Pip'?'Ask me after my second chai.':'My CA told me to say nothing.';else if(i==23)v=botArt(p.name);else if(i>10)v=q.options?pick(q.options):pick([40,66,88,100]);answers.set(p.name,v)}
+if(role=='solo')for(let p of players.slice(1)){let v=[pick([29,41,52]),pick(q.options||[]),pick([q.key,3]),Math.round(q.wait+200+Math.random()*500),q.key+pick([0,1,-2]),pick([q.key,q.key-1]),Math.round(q.key*(.75+Math.random()*.5)),pick(q.options||[]),pick(q.options||[]),Math.round(4300+Math.random()*1400),pick(q.options||[])][i];if(i==22)v=p.name=='Pip'?'Ask me after my second chai.':'My CA told me to say nothing.';else if(i==23)v=botArt(p.name);else if(i==24)v=q.wait+Math.round(300+Math.random()*650);else if(i>10)v=q.options?pick(q.options):pick([40,66,88,100]);answers.set(p.name,v)}
 timer=setTimeout(finish,q.sec*1000+1500)},5000)}
 function record(name,v){
 if(!['play','vote'].includes(phase)||answers.has(name))return
 if(phase=='vote'){if(!validVote(name,v))return}
 else if(q.i==22){if(typeof v!='string'||!v.trim()||v.length>100)return;v=v.trim().replace(/[<>&]/g,c=>({'<':'‹','>':'›','&':'＆'})[c])}
 else if(q.i==23){if(!artwork(v))return}
-else if(q.options&&q.i!=2?!q.options.includes(v):!Number.isInteger(v)||v<0||v>999999)return
+else if(q.options&&q.i!=2?!q.options.includes(v):!Number.isInteger(v)||v<0||v>(q.i==5?99999999:q.i==24?10000:999999))return
 if(q.i==0&&v>240||[17,18].includes(q.i)&&v>100)return
 answers.set(name,v)
 if(answers.size==players.length)finish();else refresh()}
 function finish(){
 if(!['play','vote'].includes(phase))return
 clearTimeout(timer)
-if(q.i>=22){if(phase=='play')return voting();tally();phase='results';broadcast();return}
+if([22,23].includes(q.i)){if(phase=='play')return voting();tally();phase='results';broadcast();return}
 phase='results'
 let vals=[...answers.values()],i=q.i
+let seated=i==24?[...answers].filter(([,v])=>v>=q.wait).sort((a,b)=>a[1]-b[1]).slice(0,players.length-1).map(a=>a[0]):[]
 results=players.map(p=>{let v=answers.get(p.name),points=0,label=v??'—'
 if(v!==undefined){
 points=v===q.key?100:0
 if(i==0)points=Math.min(v*2,100)
 if(i==2)label=points?'Found it':'Miss'
 if(i==3){let ms=Math.round(v-q.wait);label=ms<0?'Too early':ms+' ms';points=ms<0?0:Math.max(5,110-Math.round(ms/10))}
+if(i==24){let place=seated.indexOf(p.name);points=place<0?0:Math.max(50,100-place*5);label=v<q.wait?'Too early':(place<0?'No seat':'🪑 #'+(place+1))+' · '+(v-q.wait)+' ms'}
 if(i==6)points=Math.abs(v-q.key)==Math.min(...vals.map(x=>Math.abs(x-q.key)))?100:0
 if(i==9){label=(v/1000).toFixed(2)+'s';points=Math.max(0,100-Math.round(Math.abs(v-5000)/15))}
 if(i==10)points=Math.round(100/vals.filter(x=>x===v).length)}
@@ -566,6 +590,18 @@ if(role!='player')record(me,v);else{
 }}
 function elapsed(){return Math.round(performance.now()-epoch)}
 function tap(){if(elapsed()>6000||locked)return;$('mash').textContent=++taps;$('mash').animate?.([{transform:'scale(.95)'},{transform:'scale(1)'}],100);ping(320+taps*9,6)}
+function disco(g,host){
+let seats=state.players.length-1
+return '<div class="disco" id="floor" '+(host?'':'role="button" tabindex="0" aria-label="Claim a seat" onclick="send(this.classList.contains(\'sit\')?elapsed():0)" onkeydown="if(event.key===\'Enter\'||event.key===\' \')send(this.classList.contains(\'sit\')?elapsed():0)"')+'>'+Array.from({length:seats},(_,j)=>{let a=j*2*Math.PI/seats;return '<span style="left:'+(50+31*Math.sin(a))+'%;top:'+(50-31*Math.cos(a))+'%;font-size:'+Math.min(13,165/seats)+'cqi">🪑</span>'}).join('')+'<span id="dancer">💃</span><strong id="cue">♫<br>Dance</strong></div><small>'+seats+' seat'+(seats==1?'':'s')+' · '+state.players.length+' players</small>'
+}
+let note=-1
+function spin(g){
+let floor=$('floor');if(!floor)return
+let t=elapsed(),a=Math.min(t,g.wait)*.0027
+$('dancer').style.transform='translate(-50%,-50%) translate('+44*Math.sin(a)+'cqi,'+(-44*Math.cos(a))+'cqi) rotate('+12*Math.sin(a*8)+'deg)'
+if(t>=g.wait){if(!floor.classList.contains('sit')){floor.classList.add('sit');$('cue').textContent='SIT!';navigator.vibrate?.(45)}return}
+let k=Math.floor(t/215);if(note!=k&&g.wait-t>100){note=k;ping([294,440,587,440,349,523,659,523][k%8],0)}
+}
 function play(g,host){
 let i=g.i,el=$('play')
 ping(960,35)
@@ -575,21 +611,23 @@ if(state.phase=='vote')h=gallery(g,host)
 else if(i==23&&!host)draw(el,g)
 else if(i==22&&!host)h+='<form class=stack onsubmit="event.preventDefault();if(this.reply.value.trim())send(this.reply.value.trim())"><input name=reply id=reply required maxlength=100 placeholder="Your funniest reply" autocomplete=off><button class=hot>Submit reply →</button></form>'
 else if((i==17||i==18)&&!host)challenge(g,el,host)
+else if(i==24){note=-1;h=disco(g,host)}
 else if(host){if(!g.prompt)h+='<div class=mascot>'+icons[i]+'</div><h2>'+g.title+'</h2>'}
 else if(i==21){el.innerHTML='<h2>'+g.objects.join(' ')+'</h2>';timeout=setTimeout(()=>{el.innerHTML='<h2>'+g.objects.filter(x=>!g.options.includes(x)).join(' ')+'</h2><div class=choices>'+g.options.map((x,j)=>'<button onclick="send(state.q.options['+j+'])">'+x+'</button>').join('')+'</div>'},Math.max(0,3000-elapsed()))}
 else if(g.options)h+=`<div class="choices ${i==2?'odd':''}">${g.options.map((x,j)=>`<button onclick="send(${i==2?j:'state.q.options['+j+']'})">${x}</button>`).join('')}</div>`
 else if(i==0)h='<button class="pad hot" id=mash onpointerdown="tap()" onclick="if(!event.detail)tap()">⚡ TAP!</button>'
 else if(i==3||i==9)h=`<button class=pad id=signal onclick="send(elapsed())">${i==3?'Wait…':'STOP'}</button>`
 else{
-let form='<form class=stack onsubmit="event.preventDefault();send(Number($(\'guess\').value))"><input required inputmode=numeric pattern="[0-9]{1,6}" maxlength=6 id=guess placeholder="Your answer"><button class=hot>Lock in →</button></form>'
+let form='<form class=stack onsubmit="event.preventDefault();send(Number($(\'guess\').value))"><input required inputmode=numeric pattern="[0-9]{1,8}" maxlength=8 id=guess placeholder="Your answer"><button class=hot>Lock in →</button></form>'
 if(i==6)h+=form
-else {h=i==4?'<div style="display:grid;grid-template-columns:repeat(5,1fr);font-size:36px;color:var(--a)">'+g.stars.map(x=>'<span>'+x+'</span>').join('')+'</div>':'<h2 class=big>'+g.key+'</h2>';timeout=setTimeout(()=>{el.innerHTML=form;$('guess')?.focus()},Math.max(0,2200-elapsed()))}}
+else {h='<div class="memory '+(i==5?'digits':'')+'">'+(i==4?g.stars:String(g.key).split('')).map(x=>'<b>'+x+'</b>').join('')+'</div>';timeout=setTimeout(()=>{el.innerHTML=form;$('guess')?.focus()},Math.max(0,(i==5?5000:3200)-elapsed()))}}
 if(host||![17,18,21,23].includes(i)||state.phase=='vote')el.innerHTML=(state.phase=='play'?vs(g):'')+h
 let tick=4
 let fired=false
 beat=setInterval(()=>{
 let left=Math.max(0,g.sec*1000-elapsed())
-if(i!=9&&left>0&&Math.ceil(left/1000)<tick){tick=Math.ceil(left/1000);$('clock').className='urgent';ping(250+tick*65,8)}
+if(i==24)spin(g)
+if(i!=9&&i!=24&&left>0&&Math.ceil(left/1000)<tick){tick=Math.ceil(left/1000);$('clock').className='urgent';ping(250+tick*65,8)}
 if(i!=9){$('clock').textContent=(left/1000).toFixed(1)+'s';$('bar').style.transform='scaleX('+left/(g.sec*1000)+')'}else $('bar').hidden=true
 if(i==3&&!fired&&elapsed()>=g.wait){fired=true;ping(880);if(!host){$('signal').classList.add('hot');$('signal').textContent='GO!'}}
 if(left==0){clearInterval(beat);if(!host&&state.phase=='vote')send(ballot);else if(!host&&i==23)submitArt();else if(!host&&i==22&&$('reply').value.trim())send($('reply').value.trim());else if(!host&&[0,17,18].includes(i))send(taps);else if(!host){locked=true;el.innerHTML='<h2>Time!</h2>'}}
@@ -597,3 +635,4 @@ if(left==0){clearInterval(beat);if(!host&&state.phase=='vote')send(ballot);else 
 const joinCode=new URLSearchParams(location.search).get('join')
 joinCode?joinForm(joinCode):landing()
 </script></html>
+
