@@ -189,6 +189,9 @@ function solo(i){role='solo';me='You';players=['You','Nova','Pip'].map(name=>({n
 function joinForm(c=''){app.innerHTML=`<form class="stack narrow panel" onsubmit="event.preventDefault();join()"><small>Player entrance</small><h2>Get in the room</h2><input id=room placeholder="Room code" required maxlength=5 pattern="[A-Za-z0-9]{5}" style="text-transform:uppercase" value="${/^[A-Z0-9]{5}$/.test(c)?c:''}"><input id=nick placeholder="Nickname" required maxlength=14><button class=hot>Join →</button><button type=button class=quiet onclick="home()">Back</button></form>`}
 function load(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/'+src;s.onload=ok;s.onerror=no;document.head.append(s)})}
 const uid=crypto.randomUUID(), seats=new Map()
+function newClient(){return window.supabase.createClient('https://ecyhgxzivmkodnsgwqbn.supabase.co','sb_publishable_vAQzhZjqZixn4YRcC1qzjg_5-H0lFaz',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}
+let inbox,batch
+function refresh(){if(!batch)batch=setTimeout(()=>{batch=null;broadcast()},360)}
 let bus,online=false,last=Date.now()
 function clean(value){
 return JSON.parse(JSON.stringify(value),(k,v)=>typeof v=='string'?v.replace(/[<>&"']/g,'').slice(0,180):v)}
@@ -203,16 +206,16 @@ if(!s){
 }
 s.last=Date.now()
 if(d.type=='leave'){seats.delete(d.uid);players=players.filter(p=>p.name!=s.name);answers.delete(s.name);broadcast()}
-if(d.type=='join')broadcast()
+if(d.type=='join')refresh()
 if(d.type=='answer'&&d.id===serial)record(s.name,d.value)
 }
 async function connect(){
 $('exitBtn').hidden=false;app.innerHTML='<h2>Connecting…</h2>';ping()
 try{
 await load('@supabase/supabase-js@2.49.4/dist/umd/supabase.js')
-let client=window.supabase.createClient('https://ecyhgxzivmkodnsgwqbn.supabase.co','sb_publishable_vAQzhZjqZixn4YRcC1qzjg_5-H0lFaz',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})
-bus=client.channel('riot-v3-'+code)
-if(role=='host')bus.on('broadcast',{event:'input'},receive)
+let client=newClient();inbox=client.channel('in-'+code)
+bus=client.channel('riot-v4-'+code)
+if(role=='host')await new Promise((ok,no)=>inbox.on('broadcast',{event:'input'},receive).subscribe(s=>s=='SUBSCRIBED'?ok():s=='CHANNEL_ERROR'||s=='TIMED_OUT'?no():0))
 else bus.on('broadcast',{event:'alive'},()=>last=Date.now()).on('broadcast',{event:'state'},({payload})=>{
 let d=clean(payload)
 if(!Array.isArray(d?.players)||!d.players.some(p=>p.name===me)||d.code!==code)return
@@ -223,7 +226,7 @@ bus.subscribe(status=>{
 online=status==='SUBSCRIBED'
 if(online){
 if(role=='host'){if(!phase)lobby();else broadcast()}
-else {conn={send:data=>emit('input',{...data,uid})};conn.send({type:'join',name:me})}
+else {conn={send:data=>inbox.send({type:'broadcast',event:'input',payload:{...data,uid}})};conn.send({type:'join',name:me})}
 }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')say('Room connection interrupted. Reconnecting…')
 })
 addEventListener('pagehide',()=>{if(role==='player')conn?.send({type:'leave'})})
@@ -270,13 +273,13 @@ case 10:q.prompt='Which will the fewest people pick? • '+r[0];q.options=shuffl
 default:more(i)}
 phase='intro';broadcast();timer=setTimeout(()=>{phase='play';startAt=Date.now();broadcast()
 if(role=='solo')for(let p of players.slice(1)){let v=[pick([29,41,52]),pick(q.options||[]),pick([q.key,3]),Math.round(q.wait+200+Math.random()*500),q.key+pick([0,1,-2]),pick([q.key,4216]),Math.round(q.key*(.75+Math.random()*.5)),pick(q.options||[]),pick(q.options||[]),Math.round(4300+Math.random()*1400),pick(q.options||[])][i];if(i>10)v=q.options?pick(q.options):pick([40,66,88,100]);answers.set(p.name,v)}
-timer=setTimeout(finish,q.sec*1000+450)},5000)}
+timer=setTimeout(finish,q.sec*1000+1500)},5000)}
 function record(name,v){
 if(phase!='play'||answers.has(name))return
 if(q.options&&q.i!=2?!q.options.includes(v):!Number.isInteger(v)||v<0||v>999999)return
 if(q.i==0&&v>240||[17,18].includes(q.i)&&v>100)return
 answers.set(name,v)
-if(answers.size==players.length)finish();else broadcast()}
+if(answers.size==players.length)finish();else refresh()}
 function finish(){
 if(phase!='play')return
 clearTimeout(timer);phase='results'
@@ -297,9 +300,9 @@ if(i==19){let others=vals.slice();others.splice(others.indexOf(v),1);points=othe
 }
 p.score+=points;return {name:p.name,label,points}}).sort((a,b)=>b.points-a.points)
 broadcast()}
-function broadcast(){
+function broadcast(){clearTimeout(batch);batch=null;
 let s={phase,round,n,code,q,players,results,id:serial,done:[...answers.keys()],elapsed:Date.now()-startAt}
-if(role=='host')emit('state',{...s,q:q&&phase!='results'?{...q,key:undefined}:q})
+if(role=='host')emit('state',{...s,q:q&&phase!='results'?{...q,key:q.i==5?q.key:undefined}:q})
 view(s)}
 let epoch,locked=false,taps=0,timeout
 function board(s){return '<div class=board>'+[...s.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<div class=row><small>${i+1}</small> ${p.name}${p.name==me&&role!='solo'?' • You':''} ${s.phase=='play'&&s.done.includes(p.name)?'✓':''}<b>${p.score}</b></div>`).join('')+'</div>'}
@@ -373,4 +376,38 @@ if(left==0){clearInterval(beat);if(!host&&[0,17,18].includes(i))send(taps);else 
 },25)}
 const joinCode=new URLSearchParams(location.search).get('join')
 joinCode?joinForm(joinCode):landing()
+async function bench(btn){
+btn.disabled=true
+let out=$('report'),log=t=>out.innerText+=t+'\n'
+await load('@supabase/supabase-js@2.49.4/dist/umd/supabase.js')
+for(let count of [10,12,15,20]){
+let clients=[],key=crypto.randomUUID(),now=()=>performance.now(),wait=t=>new Promise(r=>setTimeout(r,t)),joins=new Set,inputs=new Set,starts=[],ends=[],lags=[]
+function client(){let c=newClient();clients.push(c);return c}
+function sub(ch){return new Promise((ok,no)=>ch.subscribe(s=>s=='SUBSCRIBED'?ok():s.includes('ERROR')||s=='TIMED_OUT'?no(Error(s)):0))}
+async function until(fn){let end=now()+14000;while(!fn()&&now()<end)await wait(25);if(!fn())throw Error('timeout')}
+try{
+let host=client(),down=host.channel('riot-v4-'+key),up=host.channel('in-'+key).on('broadcast',{event:'input'},({payload:p})=>{if(p.type=='join')joins.add(p.id);else if(!inputs.has(p.id)){inputs.add(p.id);lags.push(now()-p.at)}})
+await Promise.all([sub(up),sub(down)])
+log(count+' players · connecting')
+let start=now()
+await Promise.all(Array.from({length:count},async(_,id)=>{
+let c=client(),u=c.channel('in-'+key),post=type=>u.send({type:'broadcast',event:'input',payload:{id,type,at:now(),value:'Paper'}})
+await sub(c.channel('riot-v4-'+key).on('broadcast',{event:'state'},({payload})=>{if(payload.phase=='play'){starts.push(now());post('answer')}else ends.push(now())}))
+await post('join')
+}))
+await until(()=>joins.size==count)
+let join=now()-start,players=Array.from(joins,name=>({name:'Player '+name,score:0}))
+await wait(1100)
+let sent=now()
+await down.send({type:'broadcast',event:'state',payload:{phase:'play',players,groups:players}})
+await until(()=>inputs.size==count)
+await down.send({type:'broadcast',event:'state',payload:{phase:'results',players,results:players}})
+await until(()=>ends.length>=count)
+log('Joined '+Math.round(join)+' ms · starts '+Math.round(Math.min(...starts)-sent)+'–'+Math.round(Math.max(...starts)-sent)+' ms · input median/max '+Math.round(lags.sort((a,b)=>a-b)[count>>1])+'/'+Math.round(Math.max(...lags))+' ms · last result '+Math.round(Math.max(...ends)-sent)+' ms')
+}catch(e){log(e.message+' · joins '+joins.size+' starts '+starts.length+' inputs '+inputs.size+' results '+ends.length)}
+finally{await Promise.allSettled(clients.map(c=>c.removeAllChannels()));clients.forEach(c=>c.realtime.disconnect());await wait(1800)}
+}
+log('Done')
+}
+if(location.search=='?roomtest')app.innerHTML='<button onclick="bench(this)">Run room test</button><p id=report></p>'
 </script></html>
