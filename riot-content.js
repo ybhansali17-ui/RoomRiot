@@ -381,13 +381,40 @@ Arrange the numbers from largest to smallest.|900|250|42|3
 Arrange these steps in order.|Choose a book|Open the book|Read the chapters|Finish the book
 Arrange these stages of a race.|Warm up|Starting line|Run|Cross finish
 `)
-let riotUsed=new Map()
+let riotUsed=new Map(),riotRecent=null
+const RIOT_RECENT_KEY='roomriot-content-history-v2',RIOT_RECENT_MAX=1800
+function promptFingerprint(key,row){
+ // Generic instructions such as "Pick the false statement" must include the actual cards.
+ if(Array.isArray(row)){
+  if(key==='memes')return 'memes|'+row.join('|')
+  let first=String(row[0]).trim().toLowerCase()
+  if(['lie','compare','timeline','category'].includes(key)||/^(pick the false statement|which (duration|mass|number|fraction|value|length|temperature|money total|liquid volume)|arrange |order )/.test(first))return first+'|'+row.slice(1).map(x=>String(x).toLowerCase()).sort().join('|')
+  return first
+ }
+ return key+'|'+String(row).trim().toLowerCase()
+}
+function recentPrompts(){
+ if(riotRecent)return riotRecent
+ try{riotRecent=JSON.parse(localStorage.getItem(RIOT_RECENT_KEY)||'[]');if(!Array.isArray(riotRecent))riotRecent=[]}catch{riotRecent=[]}
+ return riotRecent
+}
+function rememberPrompt(key,row){
+ const id=promptFingerprint(key,row),recent=recentPrompts()
+ const pos=recent.indexOf(id);if(pos>=0)recent.splice(pos,1);recent.push(id)
+ if(recent.length>RIOT_RECENT_MAX)recent.splice(0,recent.length-RIOT_RECENT_MAX)
+ try{localStorage.setItem(RIOT_RECENT_KEY,JSON.stringify(recent))}catch{}
+ return row
+}
 function uniquePrompt(key,entries){
  if(!entries.length)return null
- let used=riotUsed.get(key)||new Set()
- let indices=entries.map((_,i)=>i).filter(i=>!used.has(i))
- if(!indices.length){used=new Set();indices=entries.map((_,i)=>i)}
- let i=pick(indices);used.add(i);riotUsed.set(key,used);return entries[i]
+ const recent=recentPrompts(),seen=new Set(recent),used=riotUsed.get(key)||new Set(),map=new Map()
+ for(let row of entries){let id=promptFingerprint(key,row);if(!map.has(id))map.set(id,row)}
+ let ids=[...map.keys()],available=ids.filter(id=>!used.has(id)&&!seen.has(id))
+ if(!available.length)available=ids.filter(id=>!used.has(id))
+ if(!available.length){used.clear();available=ids}
+ // When a bank is exhausted, cycle through least-recently seen content first.
+ let unseen=available.filter(id=>!seen.has(id)),pool=unseen.length?unseen:available.sort((a,b)=>recent.indexOf(a)-recent.indexOf(b)).slice(0,Math.max(1,Math.ceil(available.length/5)))
+ let id=pick(pool),row=map.get(id);used.add(id);riotUsed.set(key,used);return rememberPrompt(key,row)
 }
 function resetRiotPrompts(){riotUsed.clear()}
 function riotBank(i){

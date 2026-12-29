@@ -127,7 +127,7 @@ function finishChairGame(){
 }
 function chairStageIntro(g){
  const c=g.chair
- return '<div class="chair-break"><div class="chair-hero">'+(c.replaying?'🔁':'🪑')+'</div><small>Stage '+c.stage+' complete</small><h2>'+(c.replaying?'Nobody sat!':c.nextActive.length+' advance')+'</h2><p>'+(c.replaying?'One replay. The same players have another chance.':'Next stage · '+(c.nextActive.length-1)+' chairs for '+c.nextActive.length+' players')+'</p><div class="chair-outcomes">'+c.outcomes.map(o=>'<div class="chair-outcome '+(o.status==='safe'?'safe':'out')+'"><span>'+(o.status==='safe'?'✓':'×')+'</span><div><b>'+safeText(o.name)+'</b><small>'+safeText(chairReason(o))+'</small></div></div>').join('')+'</div><p class="chair-next">Next stage starts automatically…</p></div>'
+ return '<div class="chair-break"><div class="chair-hero">'+(c.replaying?'🔁':'🪑')+'</div><small>Stage '+c.stage+' complete</small><h2>'+(c.replaying?'Nobody sat!':c.nextActive.length+' advance')+'</h2><p>'+(c.replaying?'One replay. The same players have another chance.':'Next stage · '+(c.nextActive.length-1)+' chairs for '+c.nextActive.length+' players')+'</p><div class="chair-outcomes">'+c.outcomes.map(o=>'<div class="chair-outcome '+(o.status==='safe'?'safe':'out')+'"><span>'+(o.status==='safe'?'✓':'×')+'</span><div><b>'+safeText(o.name)+'</b><small>'+safeText(chairReason(o))+'</small></div></div>').join('')+'</div><p class="chair-next">Next stage starts in <strong id=chairBreakClock>3</strong></p></div>'
 }
 function renderChairs(g,host){
  const c=g.chair,n=c.claims.length,canPlay=!host&&c.active.includes(me)
@@ -195,3 +195,5 @@ function chairTick(g){
   if(!locked){locked=true;$('chairMessage').textContent='Time! Waiting for results…'}
  }
 }
+
+function startChairBreakUI(s){let origin=performance.now()-(s.elapsed||0),last=-1,duration=s.q.chair.replaying?3200:3400;function tick(){let e=$('chairBreakClock');if(!e)return;let n=Math.max(0,Math.ceil((duration-(performance.now()-origin))/1000));e.textContent=n>0?n:'Starting…';if(n!==last&&n>0&&n<=3)riotFx('count',n);last=n}tick();beat=setInterval(tick,80)}
