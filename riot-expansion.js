@@ -148,11 +148,11 @@ addRows(riotQuestionBank[12],`
 `)
 addRows(riotQuestionBank[14],`
 Which Punjabi dish features chickpeas with deep-fried bread?|Chole bhature|Aloo paratha|Dhokla|Idli
-Which Gujarati snack is made from gram flour batter shaped into thin rolls?|Khandvi|Fafda|Dabeli|Ganthiya
+Which Gujarati snack uses a cooked gram-flour batter rolled into thin spirals?|Khandvi|Fafda|Dabeli|Ganthiya
 Which sweet is commonly paired with fafda at Gujarati festivals?|Jalebi|Rasgulla|Kheer|Peda
 Which dish is commonly made with sprouted moth beans and pav?|Misal pav|Vada pav|Dabeli|Pav bhaji
 Which ingredient gives traditional shrikhand its base?|Hung curd|Rice flour|Potato|Semolina
-Which drink is commonly made with spiced buttermilk?|Chaas|Kheer|Jaljeera|Kokum syrup
+Which drink is traditionally spiced buttermilk?|Chaas|Kheer|Jaljeera|Kokum syrup
 Which dessert is made from grated carrots, milk and sugar?|Gajar halwa|Rabri|Peda|Basundi
 What is traditionally the main grain in bajra roti?|Pearl millet|Rice|Oats|Wheat
 What is ragi also called?|Finger millet|Pearl millet|Rice|Barley
@@ -162,13 +162,13 @@ Which ingredient is the main component of aloo gobi besides potato?|Cauliflower|
 Which snack is typically a deep-fried ring of lentil batter?|Medu vada|Jalebi|Dhokla|Khandvi
 Which spice gives many dishes a yellow colour?|Turmeric|Cumin|Clove|Cardamom
 Which fragrant spice pod is often used in chai?|Cardamom|Mustard|Sesame|Fenugreek
-Which ingredient is commonly ground into green chutney?|Coriander|Rice|Cocoa|Saffron
+Which fresh green herb is commonly ground into green chutney?|Coriander|Rice|Cocoa|Saffron
 Which ingredient is commonly used in coconut chutney?|Coconut|Potato|Wheat|Chickpea
 Which lentil is frequently used in dal makhani?|Whole black urad|Red lentil|Split yellow moong|Chana dal
 Which ingredient is the base of paneer?|Milk|Rice|Coconut water|Wheat
 Which fruit is dried to make traditional amchur powder?|Mango|Apple|Grapes|Banana
 Which is a Kashmiri spiced tea often containing saffron and nuts?|Kahwa|Chaas|Lassi|Nimbu pani
-Which sweet is made from strained milk curds and soaked in syrup?|Rasgulla|Thepla|Fafda|Pani puri
+Which sweet consists of round chhena balls cooked in sugar syrup?|Rasgulla|Thepla|Fafda|Pani puri
 Which fruit is associated with the Alphonso variety?|Mango|Apple|Banana|Guava
 Which flatbread is named after its layered preparation?|Lachha paratha|Idli|Kheer|Sambar
 Which dish uses okra as its main vegetable?|Bhindi masala|Aloo gobi|Palak paneer|Dum aloo
@@ -178,27 +178,27 @@ What typically gives masala papad its crunchy base?|Papad|Roti|Idli|Pav
 Which snack contains a potato filling pressed into a bun and sweet-spicy chutneys?|Dabeli|Idli|Jalebi|Khandvi
 `)
 addRows(riotQuestionBank[15],`
-A man and his friends plan a fake kidnapping after getting a wrong-number phone call.|Hera Pheri|Welcome|Dhamaal|Golmaal
-A radio jockey keeps a life-changing secret from her family.|Tumhari Sulu|Piku|English Vinglish|Queen
+Three flatmates receive a kidnapping ransom call meant for someone else and plot to profit from the mix-up.|Hera Pheri|Welcome|Dhamaal|Golmaal
+A housewife becomes a late-night radio jockey, changing her family's routine.|Tumhari Sulu|Piku|English Vinglish|Queen
 A young woman goes on a solo honeymoon after being left before her wedding.|Queen|Cocktail|Tamasha|Piku
 A group of friends reunite around their passion for rock music.|Rock On!!|Fukrey|Dhamaal|Welcome
-A man in a small town discovers that his mother is pregnant.|Badhaai Ho|Piku|Stree|Bareilly Ki Barfi
+A young Delhi man discovers that his mother is pregnant.|Badhaai Ho|Piku|Stree|Bareilly Ki Barfi
 A young woman searches for the author of a book that seems to describe her life.|Bareilly Ki Barfi|Queen|Piku|English Vinglish
 A woman with Tourette syndrome becomes a teacher and helps a class of overlooked students.|Hichki|Black|Taare Zameen Par|Queen
-A boy befriends an alien who was left behind on Earth.|Koi Mil Gaya|PK|Ra.One|Robot
+A young man befriends an alien who was left behind on Earth.|Koi Mil Gaya|PK|Ra.One|Robot
 A video-game villain escapes into the real world.|Ra.One|Krrish|PK|Koi Mil Gaya
 An honest police officer confronts a powerful politician in Goa.|Singham|Sultan|Swades|Dangal
 A child with a vision and hearing impairment learns with the help of a dedicated teacher.|Black|Hichki|English Vinglish|Piku
 A group of men race to find buried treasure with chaotic results.|Dhamaal|Dangal|Gold|3 Idiots
 An army officer goes undercover as a college student to protect a general's daughter.|Main Hoon Na|War|Baby|Raazi
 A woman is forced to defend herself in court after an encounter with powerful men.|Pink|Raazi|Kahaani|Queen
-A man tells stories of his college days to inspire his son after a setback.|Chhichhore|3 Idiots|Gully Boy|Rock On!!
+A father and his old college friends recall their student days to inspire his son after a setback.|Chhichhore|3 Idiots|Gully Boy|Rock On!!
 A young man with a talent for cricket receives guidance from a former player.|Iqbal|83|Lagaan|Dangal
 A former hockey player's dream culminates in independent India's Olympic gold medal.|Gold|83|Chak De! India|Lagaan
-A bride is caught between family expectations and love while travelling across Europe.|Dilwale Dulhania Le Jayenge|Queen|Piku|Hichki
+Raj and Simran fall in love during a European trip, then he visits her family in Punjab.|Dilwale Dulhania Le Jayenge|Queen|Piku|Hichki
 Three close friends reunite after their lives take different paths, including one in Australia.|Dil Chahta Hai|Dangal|Gold|PK
 A woman on a highway discovers freedom after being kidnapped.|Highway|Queen|Piku|English Vinglish
-Three young adults share an apartment in London and a complicated love triangle develops.|Cocktail|Piku|Queen|Raazi
+In London, Gautam, Veronica and Meera become caught in a love triangle.|Cocktail|Piku|Queen|Raazi
 A couple tries to deal with a mix-up involving assisted reproduction.|Good Newwz|Badhaai Ho|Piku|Queen
 `)
 addRows(riotQuestionBank[16],`
@@ -252,7 +252,7 @@ Something in a wallet|Cash|Card|Receipt|Photo|Coupon|Coin
 A shape|Circle|Square|Triangle|Star|Heart|Hexagon
 A thing at a train station|Ticket|Bench|Clock|Platform|Board|Trolley
 A thing in a cricket kit|Bat|Ball|Helmet|Gloves|Pads|Cap
-A room in a house|Kitchen|Bedroom|Living room|Bathroom|Study|Balcony
+A space in or attached to a house|Kitchen|Bedroom|Living room|Bathroom|Study|Balcony
 A mode of transport|Auto|Train|Bus|Taxi|Metro|Ferry
 A cafe order|Coffee|Tea|Muffin|Sandwich|Juice|Cookie
 A thing that rolls|Wheel|Marble|Ball|Dice|Orange|Bottle
@@ -262,7 +262,7 @@ A thing with buttons|Remote|Shirt|Keyboard|Calculator|Phone|Lift
 A sound you hear in Mumbai|Horn|Rain|Train|Dhol|Bell|Waves
 A place to take a selfie|Beach|Airport|Cafe|Stadium|Mirror|Rooftop
 A game night emoji|🔥|⚡|🎲|👑|😎|🏆
-A colour of a traffic vehicle|Black|White|Yellow|Red|Blue|Green
+A possible car colour|Black|White|Yellow|Red|Blue|Green
 A vegetarian pizza topping|Olive|Corn|Paneer|Onion|Tomato|Capsicum
 A word for a rainy day|Cloudy|Wet|Cozy|Stormy|Windy|Chilly
 A thing you can fold|Paper|Shirt|Napkin|Map|Blanket|Umbrella
@@ -527,7 +527,7 @@ const oddCategories=[
 ['Sports',['Cricket','Football','Basketball','Badminton','Tennis','Volleyball','Hockey','Squash']],
 ['Instruments',['Piano','Guitar','Violin','Flute','Tabla','Trumpet','Harp','Cello']],
 ['Colours',['Purple','Red','Blue','Green','Teal','Pink','Yellow','Brown']],
-['Animals',['Tiger','Elephant','Zebra','Lion','Horse','Dog','Cat','Bear']],
+['Mammals',['Tiger','Elephant','Zebra','Lion','Horse','Dog','Cat','Bear']],
 ['Cities',['Mumbai','Delhi','Pune','Jaipur','London','Paris','Tokyo','Rome']],
 ['Shapes',['Triangle','Circle','Square','Pentagon','Hexagon','Octagon','Oval','Rhombus']],
 ['Vehicles',['Bicycle','Bus','Car','Train','Scooter','Taxi','Tram','Truck']],
@@ -575,7 +575,7 @@ Which is the next letter? A, C, E, G, …|I|H|J|K
 Which number is missing? 2, 4, __, 8, 10|6|5|7|12
 Which has the same meaning as twice 15?|30|25|20|45
 A dozen eggs minus three leaves how many?|9|8|10|12
-A rectangle is 6 cm wide and 8 cm long. Its perimeter?|28 cm|48 cm|14 cm|24 cm
+A rectangle is 6 cm wide and 8 cm long. What is the total perimeter (distance around all four sides)?|28 cm|48 cm|14 cm|24 cm
 A cube has how many edges?|12|6|8|10
 A 50% discount on ₹600 saves how much?|₹300|₹250|₹150|₹400
 Which is the largest fraction?|3/4|1/2|2/3|1/3
@@ -586,7 +586,7 @@ A shop opens at 10 AM and closes at 7 PM. How many hours?|9|7|8|10
 Two pairs of socks contain how many socks?|4|2|6|8
 If one notebook costs ₹25, what do 6 notebooks cost?|₹150|₹125|₹100|₹175
 You travel 60 km in 2 hours. Average speed?|30 km/h|60 km/h|120 km/h|15 km/h
-A rectangle has two dimensions of 7 cm and 5 cm. Area?|35 sq cm|24 sq cm|12 sq cm|70 sq cm
+A rectangle is 7 cm long and 5 cm wide. What is its area?|35 sq cm|24 sq cm|12 sq cm|70 sq cm
 Which comes next? 1, 4, 9, 16, …|25|20|32|24
 A bag contains only red and blue balls. If all 10 are red, how many blue?|0|10|5|1
 If you can buy three tickets for ₹300, what does one cost?|₹100|₹30|₹150|₹90
@@ -603,7 +603,7 @@ Which value is greater?|75%|2/3
 Which mass is heavier?|1 tonne|900 kg
 Which duration is longer?|25 hours|1 day
 Which number is larger?|One crore|Nine lakh
-Which has more sides?|Octagon|Hexagon
+Which polygon has more sides?|Octagon|Hexagon
 Which is farther?|1 mile|1 kilometre
 Which liquid volume is greater?|2.5 litres|2400 millilitres
 Which duration is shorter?|45 minutes|3000 seconds
@@ -622,16 +622,16 @@ Which length is shorter?|1 metre|120 centimetres
 // Avoid identical prompt fingerprints by including the actual options for these two mechanics.
 const riotContentStats=()=>({facts:riotFacts.length,emoji:riotEmoji.length,filmi:riotQuestionBank[12].length,cricket:riotQuestionBank[13].length+generatedCricket.length,food:riotQuestionBank[14].length,bollywood:riotQuestionBank[15].length,votes:riotQuestionBank[16].length,rare:riotRare.length,social:riotSocial.length,punchlines:riotPunchlines.length,drawing:riotDrawing.length,spy:riotSpyPairs.length,geography:globeRows.length,lie:lieRows.length,logic:logicRows.length+generatedLogic.length,higher:compareRows.length+generatedCompare.length,near:riotNear.length+generatedNear.length,scramble:scrambleWords.length})
 const generatedOrders=[]
-for(let h=1;h<=18;h++)generatedOrders.push(['Arrange from earliest to latest.',...Array.from({length:4},(_,j)=>String(h+j).padStart(2,'0')+':'+String((h*7+j*13)%60).padStart(2,'0'))])
+for(let h=1;h<=18;h++)generatedOrders.push(['Arrange these 24-hour clock times from earliest to latest.',...Array.from({length:4},(_,j)=>String(h+j).padStart(2,'0')+':'+String((h*7+j*13)%60).padStart(2,'0'))])
 for(let a=3;a<=24;a++)generatedOrders.push(['Arrange from smallest to largest.',...Array.from({length:4},(_,j)=>String(a+j*(a%5+1)))])
 addRows(riotTimeline,`
 Order the months in a year.|February|May|September|November
-Order these stages of cooking rice.|Measure rice|Rinse rice|Cook rice|Serve rice
+Order this specific rice recipe from start to finish.|Measure rice|Rinse rice|Cook rice|Serve rice
 Order the numbers from smallest to largest.|-8|-3|0|12
 Order from least to greatest value.|₹2|₹20|₹100|₹2000
 Order the durations from shortest to longest.|10 minutes|30 minutes|2 hours|1 week
 Order the lengths from shortest to longest.|5 mm|2 cm|1 m|1 km
-Order these birthdays from youngest to oldest.|3 years|9 years|15 years|30 years
+Order these ages from youngest to oldest.|3 years|9 years|15 years|30 years
 Order these measurements from lightest to heaviest.|10 grams|100 grams|2 kilograms|1 tonne
 Order the phases of a trip.|Pack bags|Leave home|Reach hotel|Unpack bags
 Order these letters alphabetically.|C|H|M|T

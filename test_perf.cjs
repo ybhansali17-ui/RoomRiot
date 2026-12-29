@@ -2,7 +2,7 @@
  * in perf-baseline/ provides before/after comparison. No live room is modified. */
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{performance}=require('node:perf_hooks')
 const read=(file,base='')=>fs.readFileSync(base&&fs.existsSync(base+file)?base+file:file,'utf8')
-const modules=['chairs.js','riot-content.js','riot-expansion.js','riot-social-fun.js','riot-show.js','riot-fx.js','riot-arcade.js','riot-party.js','riot-spy.js','riot-guide.js','riot-memes.js']
+const modules=['chairs.js','riot-content.js','riot-expansion.js','riot-social-fun.js','riot-show.js','riot-fx.js','riot-arcade.js','riot-party.js','riot-spy.js','riot-upgrade.js','riot-guide.js','riot-memes.js']
 function engine(base=''){
  let now=100000,timers=new Map(),timerId=0,storage=new Map(),objects=new Map(),writes=0
  function element(id){if(!objects.has(id))objects.set(id,{id,textContent:'',innerHTML:'',style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},remove(){},prepend(){},disabled:false});return objects.get(id)}

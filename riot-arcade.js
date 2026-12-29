@@ -1,5 +1,5 @@
 /* Host-authoritative short challenge series. Every game contributes up to 100 points. */
-const MINI_GAMES=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40])
+const MINI_GAMES=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,48,49,50])
 const MINI_OBJECTS=['🎸','🧁','🌵','🏀','🚀','💎','🎩','🎈','🌻','⚽','🍉','🦋','🎧','🧸','🧊','🪁','🍩','🎒','🦄','🏆','🧩','🛵','🪴','🪩','🦊','🐳','🍒','🌙','🎯','🧃','🛴','📷','🔑','🍿','🌺','🥝','🦚','🦉','🍪','🪘','🥁','🧭','🧤','🔔','📚','🚕','🥨','🍎','🤖','🎮','🕶️','🧳']
 const MINI_THEMES=[['🍓','🍒','🍉','🍑'],['🐯','🦊','🦁','🐱'],['🏀','⚽','🏐','🏈'],['🦋','🐝','🐞','🌸'],['🍕','🍔','🍟','🌮'],['💎','🔮','💫','🪩'],['🚕','🚙','🚌','🚗'],['🎧','🎵','🎸','🎺'],['🧁','🍰','🍩','🍪'],['🦜','🦚','🦩','🐦'],['🥭','🍋','🍑','🍍'],['🍎','🍏','🍐','🍊'],['🐶','🐱','🐭','🐹'],['🦕','🦖','🐊','🦎'],['🚀','🛸','🛰️','🌍'],['🪁','🎈','🎉','🎁'],['📕','📘','📗','📙'],['🎳','🎯','🎲','🧩'],['🍄','🌵','🌻','🌷'],['🌞','🌝','⭐','🌈']]
 const MINI_COLOURS=['Red','Blue','Yellow','Green','Pink','Purple']
@@ -17,13 +17,13 @@ function miniCount(i){
 }
 function initMini(i,entry){
  q.arc={stage:0,total:miniCount(i),history:[],stageDetails:[],stageRows:[],challenge:null,buzzer:null,entry:entry||null,settings:riotSettings.difficulty}
- if(i===19||i===29)q.groups=groups(players.map(p=>p.name))
+ if(i===19||i===29||i===45)q.groups=groups(players.map(p=>p.name))
 }
 function miniChoices(item,type='quiz',sec=8){
- return {type,prompt:item[0],options:shuffle(item.slice(1)),key:item[1],sec}
+ return {type,prompt:item[0],options:shuffle(item.slice(1)),key:item[1],explain:questionExplanation(item),sec}
 }
 function makeMini(i,stage,diff){
- const level=Math.min(2,diff+Math.floor((stage-1)/2))
+ const level=Math.min(2,diff+Math.floor((stage-1)/2));if(i>=41){let c=newMini(i,stage,diff);if(c)return c}
  if(i===0)return {type:'tap',prompt:'Tap the glowing lightning tile. Keep the combo alive!',size:9,goal:12+level*4,sec:5+level}
  if(i===1){const cols=MINI_COLOURS.slice(0,level===2?6:4),ink=Math.floor(Math.random()*cols.length);return {type:'ink',prompt:pick(cols.filter(x=>x!==cols[ink])).toUpperCase(),options:shuffle(cols),key:cols[ink],ink:MINI_INKS[ink],sec:5.5}}
  if(i===2){let pairs=[['😃','😄'],['😜','😝'],['😶','😐'],['🌝','🌞'],['🙃','🙂'],['🍋','🍊'],['🐈','🐈‍⬛'],['🦊','🐱'],['📗','📘'],['🕚','🕙'],['🐵','🙊'],['🚗','🚕'],['🧁','🍰'],['🌚','🌝'],['🥭','🍑'],['🟪','🟦'],['🦆','🐤'],['🧦','🧤'],['🔵','🟣'],['📕','📙'],['🏀','🟠'],['🦉','🦅'],['🧊','💎'],['🔍','🔎'],['🔺','🔻'],['🧩','🟩'],['💙','💜'],['🎩','🧢'],['🐰','🐭'],['🌷','🌸']];let [x,y]=uniquePrompt('odd',pairs);let size=[16,25,36][level],key=Math.floor(Math.random()*size),options=Array(size).fill(x);options[key]=y;return {type:'odd',prompt:'Find the one different tile',options,key,cols:Math.sqrt(size),sec:6.5}}
@@ -35,9 +35,9 @@ function makeMini(i,stage,diff){
  if(i===8)return miniChoices(uniquePrompt('emoji',riotEmoji),'quiz',8)
  if(i===9){let target=uniquePrompt('target-time',[3000,4000,5000,6000,7000,8000]);return {type:'target',prompt:'Tap after exactly '+(target/1000)+' seconds',target,sec:target/1000+4}}
  if(i===10){let row=stage===1&&q.arc.entry?rememberPrompt('rare',q.arc.entry):funPrompt('rare','rare',[...rare,...riotRare]);return {type:'rare',prompt:row[0],options:shuffle(row.slice(1)),sec:14}}
- if(i===11){let [id,variant]=uniquePrompt('memes',Array.from({length:riotMemes.length*riotMemes[0].length},(_,j)=>[j%riotMemes.length,Math.floor(j/riotMemes.length)]));let key=riotMemes[id][variant],other=shuffle(riotMemes.map((v,j)=>({v,j})).filter(x=>x.j!==id)).slice(0,3).map(x=>x.v[variant]);return {type:'meme',prompt:'Which moment matches this reaction?',portrait:id,options:shuffle([key,...other]),key,sec:11}}
+ if(i===11)return reactionQuestion()
  if(i===13)return miniChoices(mixedContent('bank13',riotBank(13),generatedCricket),'quiz',12)
- if([12,14,15].includes(i))return miniChoices(uniquePrompt('bank'+i,riotBank(i)),'quiz',11)
+ if(i===12)return filmiQuestion();if([14,15].includes(i))return miniChoices(uniquePrompt('bank'+i,riotBank(i)),'quiz',11)
  if(i===16){let row=funPrompt('crowd','vote',riotBank(i));return {type:'crowd',prompt:row[0],options:shuffle(row.slice(1)),sec:14}}
  if(i===17){let size=[9,12,16][level];return {type:'number',prompt:'Tap the numbers in order',display:shuffle(Array.from({length:size},(_,j)=>j+1)),size,sec:9+level*2}}
  if(i===18)return {type:'mango',prompt:'🥭 +10 · ✨ Golden mango +20 · 🌶️ −8',size:9,goal:60+level*20,sec:7+level}
@@ -48,20 +48,20 @@ function makeMini(i,stage,diff){
   let x=Math.floor(Math.random()*[18,42,75][level])+8,y=Math.floor(Math.random()*[8,16,25][level])+3,op=pick(level===0?['+','−']:['+','−','×','÷']),v
   if(op==='−'){if(y>x)[x,y]=[y,x];v=x-y}else if(op==='×'){x=x%12+2;y=y%10+2;v=x*y}else if(op==='÷'){y=y%9+2;v=x%13+2;x=v*y}else v=x+y
   const opts=shuffle([v,...shuffle([-10,-4,-2,1,3,5,8,12]).map(z=>v+z).filter(z=>z>=0).slice(0,3)]).map(String)
-  return {type:i===31?'buzzer':'quiz',prompt:x+' '+op+' '+y+' = ?',options:opts,key:String(v),sec:i===31?12:7}
+  return {type:i===31?'buzzer':'quiz',prompt:x+' '+op+' '+y+' = ?',options:opts,key:String(v),explain:x+' '+op+' '+y+' = '+v,sec:i===31?12:7}
  }
  if(i===21){let size=[7,9,11][level],all=shuffle(MINI_OBJECTS),display=all.slice(0,size),key=pick(display);return {type:'missing',prompt:'Which object disappeared?',display,remaining:shuffle(display.filter(x=>x!==key)),options:shuffle([key,...all.slice(size,size+3)]),key,reveal:3500+level*300,sec:10}}
  if(i===26){if(stage%2===0||stage>=3)return randomRoom();let scene=uniquePrompt('scene',riotScenes.map((_,i)=>i)),questions=shuffle(riotScenes[scene].questions).slice(0,3).map(row=>miniChoices(row));return {type:'scene',prompt:'Study '+riotScenes[scene].name,scene,sceneName:riotScenes[scene].name,questions,key:questions.map(x=>x.key),reveal:9000,sec:25}}
  if(i===27){let size=[6,9,12][level],pool=shuffle(Array.from({length:12},(_,j)=>j)),duplicate=pool[0],display=shuffle(pool.slice(0,size-1).concat(duplicate)),key=display.flatMap((v,j)=>v===duplicate?[j]:[]);return {type:'double',prompt:'Tap BOTH portraits of the same person',display,key,cols:size===6?3:3,sec:9}}
  if(i===28){let item=mixedContent('risk',[
-  ['Which number comes next? 2, 6, 18, 54, …','162','108','216','81'],['If 5 friends split ₹850 equally, each pays…','170','150','175','185'],['What number comes next? 1, 4, 9, 16, …','25','20','24','32'],['Which has the most seconds?','2 hours','100 minutes','5000 seconds','1.5 hours'],['Three 20% discounts on three separate ₹100 items save…','₹60','₹20','₹30','₹80'],['A box has 4 red and 6 blue balls. Red fraction?','2/5','3/5','1/4','1/6'],['A clock shows 3:00. Angle between hands?','90°','60°','120°','180°'],['What is 15% of 240?','36','24','48','30'],['Sequence: 3, 5, 9, 17, …','33','25','27','31'],['A train covers 90 km in 90 minutes. Average speed?','60 km/h','90 km/h','45 km/h','30 km/h'],['What is 12 × 13?','156','144','146','166'],['A square has perimeter 36. Area?','81','72','36','18'],['3.5 hours is how many minutes?','210','180','230','350'],...logicRows],generatedLogic);return {...miniChoices(item,'risk',12),prompt:item[0]}
+  ['Which number comes next? 2, 6, 18, 54, …','162','108','216','81'],['If 5 friends split ₹850 equally, each pays…','170','150','175','185'],['What number comes next? 1, 4, 9, 16, …','25','20','24','32'],['Which has the most seconds?','2 hours','100 minutes','5000 seconds','1.5 hours'],['Three 20% discounts on three separate ₹100 items save…','₹60','₹20','₹30','₹80'],['A box has 4 red and 6 blue balls. Red fraction?','2/5','3/5','1/4','1/6'],['A clock shows 3:00. Angle between hands?','90°','60°','120°','180°'],['What is 15% of 240?','36','24','48','30'],['Sequence: 3, 5, 9, 17, …','33','25','27','31'],['A train covers 90 km in 90 minutes. Average speed?','60 km/h','90 km/h','45 km/h','30 km/h'],['What is 12 × 13?','156','144','146','166'],['A square has a perimeter of 36 cm. What is its area?','81 cm²','72 cm²','36 cm²','18 cm²'],['3.5 hours is how many minutes?','210','180','230','350'],...logicRows],generatedLogic);return {...miniChoices(item,'risk',12),prompt:item[0]}
  }
  if(i===29){let item=funPrompt('mind','mind',riotSocial);return {type:'mind',prompt:item[0],options:shuffle(item.slice(1)),sec:14}}
  if(i===30){let item=mixedContent('timeline',riotTimeline,generatedOrders);return {type:'timeline',prompt:item[0],options:shuffle(item.slice(1)),key:item.slice(1),sec:12}}
  if(i===32||i===33){let opts=['🔴','🟦','🟡','🟩','🟣','🔶'],size=[5,6,8][level],display=Array.from({length:size},()=>pick(opts));return {type:'pattern',prompt:i===33?'Remember, then reverse the sequence':'Memorise the colour sequence',display,options:opts,key:i===33?[...display].reverse():display.slice(),reverse:i===33,reveal:[4400,5000,5800][level],sec:17}}
  if(i===34){let word=uniquePrompt('scramble',scrambleWords.filter(w=>w.length<=9)),mixed=shuffle(word.split('')).join('');if(mixed===word)mixed=word.slice(1)+word[0];let possible=shuffle(scrambleWords.filter(w=>w!==word&&w.split('').sort().join('')!==word.split('').sort().join(''))),similar=w=>20*(w.length===word.length)+[...w].filter(ch=>word.includes(ch)).length;let distract=possible.sort((a,b)=>similar(b)-similar(a)).slice(0,3);return {type:'quiz',prompt:'Unscramble: '+mixed.split('').join(' '),key:word,options:shuffle([word,...distract]),sec:11}}
  if(i===35)return miniChoices(mixedContent('compare',compareRows,generatedCompare),'quiz',10)
- if(i===36){let cat=pick(oddCategories),foreign=pick(oddCategories.filter(x=>x!==cat&&!(cat[0]==='Animals'&&x[0]==='Birds')&&!(cat[0]==='Birds'&&x[0]==='Animals')&&!(cat[0]==='Fruit'&&x[0]==='Colours')&&!(cat[0]==='Colours'&&x[0]==='Fruit'))),correct=pick(foreign[1].filter(x=>!cat[1].includes(x))),opts=shuffle(cat[1]).slice(0,3);return {type:'quiz',prompt:'Which does NOT belong? ('+cat[0]+')',options:shuffle([correct,...opts]),key:correct,sec:9}}
+ if(i===36){let cat=pick(oddCategories),foreign=pick(oddCategories.filter(x=>x!==cat&&!(cat[0]==='Mammals'&&x[0]==='Birds')&&!(cat[0]==='Birds'&&x[0]==='Mammals')&&!(cat[0]==='Fruit'&&x[0]==='Colours')&&!(cat[0]==='Colours'&&x[0]==='Fruit'))),correct=pick(foreign[1].filter(x=>!cat[1].includes(x))),opts=shuffle(cat[1]).slice(0,3);return {type:'quiz',prompt:'Which does NOT belong? ('+cat[0]+')',options:shuffle([correct,...opts]),key:correct,sec:9}}
  if(i===37)return miniChoices(mixedContent('logic',logicRows,generatedLogic),'quiz',12)
  if(i===38)return miniChoices(uniquePrompt('globe',globeRows),'quiz',12)
  if(i===39)return miniChoices(uniquePrompt('lie',lieRows),'quiz',14)
@@ -91,7 +91,7 @@ function launchMiniStage(){
  }
 }
 function botMiniValue(c){
- const correct=Math.random()<.72
+ const correct=Math.random()<.72;if(c.type==='liar-entry')return {story:'A funny story about missing the bus.',truth:pick(['True','Invented'])};if(c.type==='confess')return 'I always pack extra snacks.';
  if(['tap','number','mango'].includes(c.type))return 35+Math.floor(Math.random()*66)
  if(c.type==='reaction')return Math.random()<.13?c.wait-100:c.wait+220+Math.floor(Math.random()*700)
  if(c.type==='target')return Math.round(c.target+(Math.random()-.5)*2500)
@@ -110,6 +110,7 @@ function botMiniValue(c){
 }
 function miniValid(c,v){
  const t=c.type
+ if(isStoryEntry(c))return storyValue(c,v)
  if(['tap','number','mango'].includes(t))return Number.isInteger(v)&&v>=0&&v<=100
  if(['reaction','target','near'].includes(t))return Number.isInteger(v)&&v>=0&&v<=99999999
  if(['echo','count'].includes(t))return typeof v==='string'&&/^[A-Z0-9]{1,14}$/i.test(v)
@@ -123,7 +124,7 @@ function miniValid(c,v){
  return c.options?.includes(v)
 }
 function recordMini(name,data){
- if(phase!=='play'||!q?.arc||!players.some(p=>p.name===name)||answers.has(name)||!data||typeof data!=='object')return
+ if(phase!=='play'||!q?.arc||!players.some(p=>p.name===name&&p.online!==false)||answers.has(name)||!data||typeof data!=='object')return
  const a=q.arc,c=a.challenge,now=Date.now()-startAt
  if(!Number.isFinite(data.ms)||data.ms<0||data.ms>q.sec*1000+500||now>q.sec*1000+650)return
  if(c.type==='buzzer'&&data.kind==='buzz'){
@@ -133,8 +134,8 @@ function recordMini(name,data){
  if(c.type==='buzzer'&&name!==a.buzzer)return
  if(!miniValid(c,data.v))return
  if(c.type==='target'&&(data.v>c.sec*1000+400||data.v>data.ms+250))return
- let meta=data.meta&&typeof data.meta==='object'?Object.fromEntries(['hits','combo','misses','step','raw'].filter(k=>Number.isFinite(data.meta[k])).map(k=>[k,Math.max(0,Math.min(1000,Math.round(data.meta[k])))])):null;answers.set(name,{v:data.v,ms:Math.round(data.ms),meta})
- if(c.type==='buzzer'||players.every(p=>answers.has(p.name)))finishMiniStage();else answerProgress()
+ if(isStoryEntry(c))data.v=c.type==='liar-entry'?{story:cleanStory(data.v.story),truth:data.v.truth}:cleanStory(data.v);let meta=data.meta&&typeof data.meta==='object'?Object.fromEntries(['hits','combo','misses','step','raw'].filter(k=>Number.isFinite(data.meta[k])).map(k=>[k,Math.max(0,Math.min(1000,Math.round(data.meta[k])))])):null;answers.set(name,{v:data.v,ms:Math.round(data.ms),meta})
+ if(c.type==='buzzer'||players.filter(p=>p.online!==false).every(p=>answers.has(p.name)))finishMiniStage();else answerProgress()
 }
 function miniStageScores(c,people=players,ans=answers){
  const vals=[...ans.values()].map(x=>x.v),t=c.type
@@ -145,7 +146,7 @@ function miniStageScores(c,people=players,ans=answers){
  const meterBest=t==='meter'&&vals.length>1?Math.min(...[...ans].map(([name,x])=>Math.abs(x.v.guess-otherMedian(name)))):Infinity
  return {median,distribution:Object.entries(dist),rows:people.map(p=>{
   const entry=ans.get(p.name);let pts=0,label='No answer',correct=0,attempt=0,reaction=null
-  if(entry){const v=entry.v,ms=entry.ms;attempt=1;const speed=()=>Math.round(75+25*Math.max(0,1-Math.max(0,ms-(c.reveal||0))/Math.max(1500,c.sec*1000-(c.reveal||0))))
+  if(t==='story-guess'&&p.name===c.author)return {name:p.name,points:0,label:'Your story · not scored',detail:'Your story · not scored',correct:0,attempt:0,reaction:null,eligible:false};if(entry){const v=entry.v,ms=entry.ms;attempt=1;const speed=()=>Math.round(75+25*Math.max(0,1-Math.max(0,ms-(c.reveal||0))/Math.max(1500,c.sec*1000-(c.reveal||0))))
    if(['tap','number','mango'].includes(t)){pts=v;label=v+' / 100';correct=v>=70?1:0}
    else if(t==='reaction'){reaction=v-c.wait;pts=reaction<0?0:Math.max(0,100-Math.round(reaction/13));label=reaction<0?'Too early':reaction+' ms';if(reaction<0)reaction=null;correct=pts>0?1:0}
    else if(t==='target'){pts=Math.max(0,100-Math.round(Math.abs(v-c.target)/18));label=(v/1000).toFixed(2)+'s';correct=pts>=70?1:0}
@@ -166,8 +167,8 @@ function miniStageScores(c,people=players,ans=answers){
 function finishMiniStage(){
  if(phase!=='play'||!q?.arc)return
  clearTimeout(timer)
- const a=q.arc,c=a.challenge,sc=miniStageScores(c)
- a.stageRows=sc.rows;a.distribution=sc.distribution;a.history.push(sc.rows);a.stageDetails??=[];let key=c.key,answer=c.type==='scene'?c.questions.map((x,i)=>(i+1)+'. '+x.key).join(' · '):c.type==='odd'?'Tile '+(key+1):c.type==='double'?'Portraits '+key.map(x=>x+1).join(' & '):Array.isArray(key)?key.join(' → '):key==null?(c.type==='target'?c.target/1000+'s':c.type==='meter'&&sc.median!=null?'Room median: '+sc.median:''):String(key);a.stageDetails.push({type:c.type,prompt:c.prompt,answer,distribution:sc.distribution,buzzer:a.buzzer,buzzAt:a.buzzAt})
+ const a=q.arc,c=a.challenge;if(isStoryEntry(c))return launchStoryGuess();const sc=miniStageScores(c)
+ a.stageRows=sc.rows;a.distribution=sc.distribution;a.history.push(sc.rows);a.stageDetails??=[];let key=c.key,answer=c.type==='scene'?c.questions.map((x,i)=>(i+1)+'. '+x.key).join(' · '):c.type==='odd'?'Tile '+(key+1):c.type==='double'?'Portraits '+key.map(x=>x+1).join(' & '):Array.isArray(key)?key.join(' → '):key==null?(c.type==='target'?c.target/1000+'s':c.type==='meter'&&sc.median!=null?'Room median: '+sc.median:''):String(key);a.stageDetails.push({type:c.type,prompt:c.prompt,answer,explain:c.explain||'',distribution:sc.distribution,buzzer:a.buzzer,buzzAt:a.buzzAt})
  if(a.stage>=a.total)return finishMiniGame()
  phase='mini-break';startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='mini-break')startMiniStage()},MINI_BREAK_MS)
 }
@@ -175,14 +176,14 @@ function finishMiniGame(){
  clearTimeout(timer);phase='results'
  const a=q.arc
  results=players.map(p=>{
-  const records=a.history.map(rows=>rows.find(r=>r.name===p.name)).filter(Boolean),pts=Math.round(records.reduce((n,r)=>n+r.points,0)/Math.max(1,a.total)),correct=records.reduce((n,r)=>n+r.correct,0),attempt=records.reduce((n,r)=>n+r.attempt,0),react=records.map(r=>r.reaction).filter(v=>v!==null)
+  const records=a.history.map(rows=>rows.find(r=>r.name===p.name)).filter(Boolean),pts=Math.round(records.reduce((n,r)=>n+r.points,0)/Math.max(1,records.filter(r=>r.eligible!==false).length)),correct=records.reduce((n,r)=>n+r.correct,0),attempt=records.reduce((n,r)=>n+r.attempt,0),react=records.map(r=>r.reaction).filter(v=>v!==null)
   p.score+=pts;return {name:p.name,points:pts,label:records.map(r=>r.points).join(' · ')+' pts',correct,attempt,reaction:react.length?Math.min(...react):null}
  }).sort((a,b)=>b.points-a.points)
  broadcast()
 }
 function miniBreak(g){
  const a=g.arc,own=a.stageRows.find(x=>x.name===me),best=a.stageRows[0],dist=a.distribution||[],c=a.challenge
- return '<div class="mini-reveal"><div class="mini-stars">✷</div><small>Challenge '+a.stage+' / '+a.total+' complete</small><h2>'+safeText(own?own.label:(best?.name||'No answer'))+'</h2><div class="mini-points">'+(own?own.points:best?.points||0)+'<small> / 100</small></div>'+(dist.length?'<div class="vote-distribution">'+dist.map(([label,count])=>'<div><span>'+safeText(label)+'</span><i><b style="width:'+100*count/Math.max(1,...dist.map(x=>x[1]))+'%"></b></i><strong>'+count+'</strong></div>').join('')+'</div>':'')+(c.type==='target'?'<p>Target: <em>'+c.target/1000+'s</em></p>':c.key!==undefined&&!['odd','double','scene','timeline'].includes(c.type)?'<p>Answer: <em>'+safeText(c.key)+'</em></p>':'')+'<p>Next challenge in a moment…</p></div>'
+ return '<div class="mini-reveal"><div class="mini-stars">✷</div><small>Challenge '+a.stage+' / '+a.total+' complete</small><h2>'+safeText(own?own.label:(best?.name||'No answer'))+'</h2><div class="mini-points">'+(own?own.points:best?.points||0)+'<small> / 100</small></div>'+(dist.length?'<div class="vote-distribution">'+dist.map(([label,count])=>'<div><span>'+safeText(label)+'</span><i><b style="width:'+100*count/Math.max(1,...dist.map(x=>x[1]))+'%"></b></i><strong>'+count+'</strong></div>').join('')+'</div>':'')+(c.type==='target'?'<p>Target: <em>'+c.target/1000+'s</em></p>':c.key!==undefined&&!['odd','double','scene','timeline'].includes(c.type)?'<p>Answer: <em>'+safeText(c.key)+'</em></p>'+(c.explain?'<p class=answer-explain>'+safeText(c.explain)+'</p>':''):'')+'<p>Next challenge in a moment…</p></div>'
 }
 function miniSubmit(v){
  if(locked||miniLocal?.watch||state?.phase!=='play')return
@@ -219,7 +220,7 @@ function miniRenderBody(){
  const g=state.q,a=g.arc,c=a.challenge,m=miniLocal,t=c.type,el=$('play')
  if(!el)return
  let prompt='<h2 class="mini-question">'+safeText(c.prompt)+'</h2>',body=''
- if(t==='tap'||t==='mango'||t==='number'){el.innerHTML='<div class="mini-action-header"><strong id=miniScore>0</strong><small>'+(t==='number'?'NEXT NUMBER':'SCORE')+'</small><span id=miniCombo></span></div>'+prompt+'<div id=miniPads class="mini-pads"></div>';miniDrawPads();return}
+ if(isStoryEntry(c)){el.innerHTML=prompt+storyEntryMarkup(c,m.watch);return}if(t==='tap'||t==='mango'||t==='number'){el.innerHTML='<div class="mini-action-header"><strong id=miniScore>0</strong><small>'+(t==='number'?'NEXT NUMBER':'SCORE')+'</small><span id=miniCombo></span></div>'+prompt+'<div id=miniPads class="mini-pads"></div>';miniDrawPads();return}
  if(t==='ink')body='<div class="ink-word" style="color:'+c.ink+'">'+safeText(c.prompt)+'</div>'+miniButtons(c.options),prompt='<h2 class="mini-question">Choose the INK colour</h2>'
  else if(t==='odd')body=miniButtons(c.options,'odd-grid cols-'+c.cols)
  else if(t==='reaction')body='<button id=miniSignal class="reaction-pad" '+(m.watch?'disabled':'')+' onpointerdown="if(event.isPrimary&&event.button===0)miniSignalTap()" onclick="miniSignalTap()">WAIT…</button>'

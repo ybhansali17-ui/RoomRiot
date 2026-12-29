@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
 const ctx={console,assert,Math,Date,Map,Set,Array,Number,document:{getElementById:()=>null},setTimeout(){return 1},clearTimeout(){},on:true,role:'host',safeText:s=>String(s).replaceAll('<','&lt;'),state:null}
-vm.createContext(ctx);vm.runInContext(fs.readFileSync('riot-memes.js','utf8'),ctx)
+vm.createContext(ctx);vm.runInContext('function isWritingGame(i){return i===22||i===44}function isDrawingGame(i){return i===23||i===47}function isCreativeGame(i){return isWritingGame(i)||isDrawingGame(i)}',ctx);vm.runInContext(fs.readFileSync('riot-memes.js','utf8'),ctx)
 const run=s=>vm.runInContext(s,ctx)
 run(`
 let names=['A','B','C','D','E'],

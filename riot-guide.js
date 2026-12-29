@@ -11,7 +11,7 @@ const RIOT_GUIDES=[
  ['Decode the emoji clue.','Look at the emoji combination.','Think of the familiar phrase represented by it.','Choose the closest matching answer.','Correct answers earn up to 100.','⏰ 🪰 → Time flies'],
  ['Estimate a hidden stopwatch.','Read the target (for example, 8 seconds).','Wait for 3–2–1 and the green GO; count silently from GO.','Tap STOP when you think the target time has elapsed.','Closer to the target earns more; either early or late costs points.','8s target → GO → count eight seconds → STOP'],
  ['Choose what others won’t pick.','Read the category and choices.','Pick the answer you think nobody else will choose.','Lock your choice.','A unique pick earns 100; matching players split 100.','2 people pick Mango → 50 each.'],
- ['Match the reaction to the situation.','Look closely at the illustrated face.','Read the situations and find the best fit for its expression.','Pick the intended match.','Correct selections score up to 100.','A shocked face → a surprising bill.'],
+ ['Spot the matching reaction description.','Look closely at the illustrated face and clothing.','Read the four descriptions and compare their visible details.','Pick the description that uniquely matches the picture.','Correct selections score up to 100.','A person holding a long receipt → the worried bill reaction.'],
  ['Guess the Hindi movie from emojis.','Read the emojis as clues to characters, objects or plot.','Think of a Bollywood film that fits.','Select its title.','A correct, faster answer scores more.','🏏 🌾 🇬🇧 → Lagaan'],
  ['Think like a cricketer.','Read the match situation or cricket question.','Assume a standard six-legal-ball over.','Pick the correct rule, calculation or cricket term.','Correct answers earn up to 100.','Two fours and a six = 14 runs.'],
  ['Identify the Indian food.','Read the dish, ingredient or cooking clue.','Pick the dish or ingredient that matches.','Lock your choice within the time.','Correct answers earn up to 100.','Fried potato patty inside pav → Vada pav'],
@@ -25,7 +25,7 @@ const RIOT_GUIDES=[
  ['Write the funniest reply.','Read the prompt and write a short original reply.','When voting opens, read everyone’s submitted replies.','Vote for your favourite; in rooms of 3+ you cannot vote for yourself.','Most votes earn 100; others scale by vote count.','Prompt → funny answer → anonymous vote.'],
  ['Draw, then vote.','Draw the word assigned to your table on the canvas.','Use the colours, brush, undo and eraser; submit your picture.','During voting, choose your favourite entry per table (no self-vote in rooms of 3+).','Votes determine points; the top vote count earns 100.','Word: Dancing mango → quick sketch.'],
  ['Be the last player with a chair.','While the music plays, wait as the chairs rotate.','When the music stops and SIT appears, tap one chair.','First to claim each chair advances; early taps, late claims or a taken chair eliminate you.','One fewer chair than active players each stage; last player standing earns 100.','5 players → 4 chairs → 3 chairs → 2 → 1'],
- ['Find the disguised player.','Read your private word. Most players receive one word; the undercover gets a related word.','Write a clue without revealing the word itself.','Read the clues and vote for the most suspicious player.','Catch the undercover for points; an uncaught undercover scores 100. Two players include a mystery guest.','Words: Chai / Coffee. Clue: “Hot drink”.'],
+ ['Find the disguised player.','Read your private word. Most players receive one word; the undercover gets a related word.','Write a clue without revealing the word itself.','Read the clues and vote for the most suspicious player.','Catch the undercover for points; an uncaught undercover scores 100. At least three real players are required.','Words: Chai / Coffee. Clue: “Hot drink”.'],
  ['Remember the room’s details.','Study the illustrated scene or object board during WATCH.','The image disappears, and three detail questions follow.','Answer each question using only your memory.','Points reflect the number of details remembered correctly.','What colour was the bag?'],
  ['Spot the duplicate portrait.','Study the grid of different people.','Find both copies of the same portrait.','Select both, then tap Lock pair.','Both correct score up to 100; one correct earns partial credit.','👤 A 👤 B 👤 A → tap 1 and 3'],
  ['Decide whether to risk your points.','Choose guaranteed points or take the risk.','If you risk it, solve the question that appears.','Lock your answer before the timer ends.','Safe = 50; risky correct = 100; risky incorrect = 0.','Bank 50 or gamble on a puzzle.'],
@@ -42,11 +42,11 @@ const RIOT_GUIDES=[
  ['Find the one false statement.','Read all three statements.','Two are true; one is false.','Tap ONLY the false statement.','Choosing the lie earns up to 100.','The Sun is a planet → false.'],
  ['Predict the room’s typical answer.','First enter your own honest numeric answer.','Then guess the median (middle value) of the other players’ answers.','Lock both numbers; the room’s actual answers decide the result.','Closest prediction earns 100. Other guesses score by accuracy.','Others answer 4, 7, 12 → median 7.']
 ]
-function guideFor(i){return RIOT_GUIDES[i]||['Read the challenge.','Read the prompt.','Choose an answer.','Lock it.','Scores are shown after the game.','']}
+RIOT_GUIDES.push(...RIOT_NEW_GUIDES);function guideFor(i){return RIOT_GUIDES[i]||['Read the challenge.','Read the prompt.','Choose an answer.','Lock it.','Scores are shown after the game.','']}
 function guideMarkup(i,{compact=false,example=true}={}){
  const g=guideFor(i);return '<div class="rules-card '+(compact?'compact-rules':'')+'"><strong class=rules-goal>'+safeText(g[0])+'</strong><ol class=rules-steps>'+g.slice(1,4).map((x,j)=>'<li><b>'+ (j+1)+'</b><span>'+safeText(x)+'</span></li>').join('')+'</ol><div class=rules-score><span>🏆</span><div><strong>How to score</strong><p>'+safeText(g[4])+'</p></div></div>'+(example&&g[5]?'<div class=rules-example><strong>Example</strong><span>'+safeText(g[5])+'</span></div>':'')+'</div>'
 }
-function guideStageCount(i){if(i===24)return 'Elimination stages';if(i===25)return 'Clue + vote';if([22,23].includes(i))return 'Create + vote';return 'Multiple challenges'}
+function guideStageCount(i){if(i===24)return 'Elimination stages';if(i===25)return 'Clue + vote';if(isCreativeGame(i))return 'Create + vote';return 'Multiple challenges'}
 let libraryQuery='',libraryCategory='All',guideDialog=null
 function gameLibrary(){
  if(role==='solo'&&state?.phase==='final')role=''
@@ -71,7 +71,7 @@ function openGameGuide(i,context='library'){
 }
 function playRule(s){
  const i=s.q.i,c=s.q.arc?.challenge,t=c?.type,g=guideFor(i)
- if(s.phase==='vote'||s.phase==='spy-vote')return i===25?'Read the clues, then vote for the undercover.':i===23?'Pick one favourite drawing per table, then lock votes.':'Vote for the funniest reply, then lock your vote.'
+ if(s.phase==='vote'||s.phase==='spy-vote')return i===25?'Read the clues, then vote for the undercover.':isDrawingGame(i)?'Pick one favourite drawing per table, then lock votes.':'Vote for the funniest reply, then lock your vote.'
  if(i===24)return 'Wait for SIT, then claim one chair. Early or taken-chair taps eliminate you.'
  if(i===25)return 'Read your private word. Write a clue without revealing it.'
  if(t==='target')return 'Count from the green GO cue. Tap STOP at the target.'

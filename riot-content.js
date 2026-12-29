@@ -59,7 +59,7 @@ Five legal dot balls and a six in an over give how many runs?|6|5|11|10
 Which snack is made with puffed rice, chutneys and sev?|Bhel puri|Idli|Dabeli|Jalebi
 Which dish combines a spicy mashed vegetable curry with buttery buns?|Pav bhaji|Dal baati|Khandvi|Dosa
 Which is a thin fermented rice-and-lentil crepe?|Dosa|Thepla|Bhakri|Idli
-Which steamed Gujarati snack is a fluffy yellow cake?|Dhokla|Khandvi|Samosa|Jalebi
+Which steamed Gujarati snack can be made by fermenting rice-and-lentil batter?|Dhokla|Khandvi|Samosa|Jalebi
 What is rolled into thin yellow strips with mustard seeds?|Khandvi|Kachori|Pakora|Modak
 Which dessert is associated with sweetened reduced milk and rice?|Kheer|Sev puri|Misal|Thepla
 Which snack is a triangular pastry with a savory filling?|Samosa|Jalebi|Idli|Rasgulla
@@ -92,7 +92,7 @@ An alien searches for a lost device and questions religious customs.|PK|Koi Mil 
 An athlete's life story follows a runner nicknamed the Flying Sikh.|Bhaag Milkha Bhaag|83|Gold|Dangal
 A coach trains India's women's hockey team.|Chak De! India|Mary Kom|Sultan|Dangal
 A kind man helps a lost young girl return to Pakistan.|Bajrangi Bhaijaan|Veer-Zaara|Raazi|Swades
-A lunchbox meant for a husband is delivered to a retired-accountant-to-be instead.|The Lunchbox|Piku|Chef|Dear Zindagi
+A lunchbox meant for a husband is mistakenly delivered to an unrelated office worker.|The Lunchbox|Piku|Chef|Dear Zindagi
 A pianist gets caught up in a mystery involving a murder.|Andhadhun|Talaash|Kahaani|Drishyam
 A woman joins an English-speaking class in New York.|English Vinglish|Queen|Jab We Met|Piku
 An eccentric father travels with his daughter from Delhi to Kolkata.|Piku|Tamasha|Highway|Queen
@@ -185,7 +185,7 @@ const riotEmoji=lines(`
 👀🏆|Eyes on the prize|Lucky draw|Winner takes all|Golden eyes
 🛋️🥔|Couch potato|Potato chips|Living room|Lazy Sunday
 📖🪱|Bookworm|Open book|Page turner|Reading glasses
-💔🩹|Heartbreak|Heart of gold|Cold heart|Love letter
+💔|Broken heart|Heart of gold|Cold heart|Love letter
 🧠❄️|Brain freeze|Cold weather|Ice breaker|Snow day
 🐎🔒|Hold your horses|Stable door|Horse race|Ride home
 🎵🎧|Music to my ears|Sound check|Sing along|Dance floor
@@ -195,8 +195,8 @@ const riotEmoji=lines(`
 🦶🥶|Cold feet|Toothache|Ice cream|Chilly night
 🧂🤏|Take it with a grain of salt|Sweet tooth|Spice rack|Salt shaker
 🔥💺|Hot seat|Warm blanket|Fire drill|Red chair
-🐟🌊|Fish out of water|Deep sea|Swimming pool|Fishing rod
-🏠🎈|Up|Home alone|Balloon party|Sky house
+🐟🏜️|Fish out of water|Deep sea|Swimming pool|Fishing rod
+🪙🗣️|Money talks|Quiet as a mouse|Golden ticket|Silver lining
 ⛅9️⃣|On cloud nine|Rainy day|High five|Ninth floor
 🐢🏁|Slow and steady|Turtle shell|Fast track|Finish line
 💰🌳|Money doesn't grow on trees|Tree house|Cash cow|Green leaves
@@ -216,7 +216,7 @@ How many centimetres in 3 metres?|300
 How many seconds in 2 hours?|7200
 How many minutes in 3 days?|4320
 How many cards in four standard decks without jokers?|208
-How many legal balls in 7.4 cricket overs?|46
+How many legal deliveries have been bowled after 7 overs and 4 balls?|46
 A 200-seat hall is 65% full. How many people?|130
 How many days in April, June and July combined?|91
 How many minutes in 4.5 hours?|270
@@ -317,7 +317,7 @@ Which symbol was on the wall behind the desk?|Green cross|Red heart|Blue star|Ye
 `)},
 {name:'Supermarket',questions:lines(`
 What colour was the shopping trolley?|Green|Red|Blue|Orange
-Which fruit appeared in the foreground beside red apples?|Bananas|Kiwi|Strawberries|Grapes
+Which yellow fruit was displayed in bunches at the lower left?|Bananas|Kiwi|Strawberries|Grapes
 What picture was on the sign above the produce section?|Apple|Pineapple|Watermelon|Mango
 What was on the sign above the right shelves?|Cheese|Milk jug|Bread|Fish
 What item was being bought at the counter?|Eggs|Pizza|Potatoes|Bananas
@@ -363,7 +363,7 @@ Airplane|Helicopter
 `)
 const riotTimeline=lines(`
 Arrange the numbers from smallest to largest.|7|24|53|91
-Arrange the steps of making chai.|Boil water|Add tea leaves|Add milk|Strain and serve
+Arrange these steps from the recipe: boil water, add tea and milk, then serve.|Boil water|Add tea leaves|Add milk|Strain and serve
 Arrange a cricket innings by over number.|1st over|5th over|10th over|20th over
 Arrange a train journey.|Book ticket|Reach station|Board train|Arrive at destination
 Arrange the seasons in the usual order starting with spring.|Spring|Summer|Autumn|Winter
@@ -376,7 +376,7 @@ Arrange the units from shortest to longest.|Millimetre|Centimetre|Metre|Kilometr
 Arrange these stages of a party.|Send invitations|Prepare snacks|Welcome guests|Say goodbye
 Arrange alphabetically.|Badminton|Cricket|Football|Tennis
 Arrange by number of sides.|Triangle|Square|Pentagon|Hexagon
-Arrange the Indian months in calendar order.|January|April|August|December
+Arrange the months in calendar order.|January|April|August|December
 Arrange the numbers from largest to smallest.|900|250|42|3
 Arrange these steps in order.|Choose a book|Open the book|Read the chapters|Finish the book
 Arrange these stages of a race.|Warm up|Starting line|Run|Cross finish

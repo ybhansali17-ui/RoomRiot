@@ -27,7 +27,7 @@ let riotMemeState={session:'',events:[],event:null},memeSeen=new Set(),memeTimer
 const memeBuffers=new Map(),memeLoads=new Map(),memeQueue=[],memeRetryAt=new Map()
 let memeLoading=0,memeWarmRequested=false
 const MEME_LOAD_LIMIT=2,MEME_LATE_MS=800
-function memeWarmIdle(){return !state||!['play','vote','spy-vote','tie-play','intro','mini-ready','tie-intro'].includes(state.phase)}
+function memeWarmIdle(){return !state||!['play','vote','spy-vote','tie-play','intro','mini-ready','tie-intro','chaos-duel'].includes(state.phase)}
 function pumpMemeQueue(){
  if(!audioCtx||!on)return
  while(memeLoading<MEME_LOAD_LIMIT&&memeQueue.length){
@@ -95,8 +95,8 @@ function chooseMeme(s,m=riotMemeState,at=Date.now()){
   const eliminated=(g.chair.history||[]).filter(x=>x.stage===g.chair.stage&&['taken','early','missed'].includes(x.status)&&active(x.name))
   if(eliminated.length===1){const e=eliminated[0],clips=e.status==='early'?['uthale','khatam']:['khatam','uthale'];for(const clip of clips)add(clip,e.name,'Final chair eliminated','The last seat went to '+g.chair.winner,'tease')}
  }
- if(g.i===22&&uniqueTop&&top.votes>=2&&top.entry)add('laugh',top.name,'Comedy crown',top.votes+' votes for the winning reply!')
- if(g.i===23&&uniqueTop&&top.votes>=2&&top.entry)add('beautiful',top.name,'Drawing masterpiece',top.votes+' votes for the winning sketch!')
+ if(isWritingGame(g.i)&&uniqueTop&&top.votes>=2&&top.entry)add('laugh',top.name,'Comedy crown',top.votes+' votes for the winning reply!')
+ if(isDrawingGame(g.i)&&uniqueTop&&top.votes>=2&&top.entry)add('beautiful',top.name,'Drawing masterpiece',top.votes+' votes for the winning sketch!')
  // A perfect Risk It round requires risking and winning every challenge.
  if(g.i===28&&uniqueTop&&g.arc?.total>=3){
   const history=(g.arc.history||[]).map(stage=>stage.find(p=>p.name===top.name))
@@ -106,7 +106,7 @@ function chooseMeme(s,m=riotMemeState,at=Date.now()){
  }
  // Use a creative reaction only on a clear outcome with several actual entries.
  const entries=rows.filter(r=>r.entry)
- if([22,23].includes(g.i)&&entries.length>=4&&uniqueBottom&&bottom.entry&&bottom.votes===0&&top.votes>=3)add('eww',bottom.name,'The room was not convinced','A tough creative vote!','tease')
+ if(isCreativeGame(g.i)&&entries.length>=4&&uniqueBottom&&bottom.entry&&bottom.votes===0&&top.votes>=3)add('eww',bottom.name,'The room was not convinced','A tough creative vote!','tease')
  // True rank movement, not arbitrary last place. No missed/away-player roasts.
  if(prev&&uniqueTop&&old(top.name)&&now(top.name)&&old(top.name).rank-now(top.name).rank>=3){
   const jump=old(top.name).rank-now(top.name).rank
@@ -150,7 +150,7 @@ function memeContext(s,c){
  }
  if(s.q?.i===24&&['khatam','uthale'].includes(c.clip)){ctx.type='chair';ctx.status='OUT';ctx.game='Musical Chairs';ctx.winner=s.q.chair?.winner;return ctx}
  if(s.q?.i===25&&c.clip==='fbi'){ctx.type='undercover';ctx.status='CAUGHT';ctx.game='Undercover';ctx.votes=s.q.spy?.votes?.find(x=>x.name===c.name)?.count;return ctx}
- if(['laugh','beautiful','eww'].includes(c.clip)&&[22,23].includes(s.q?.i)){ctx.type='creative';return ctx}
+ if(['laugh','beautiful','eww'].includes(c.clip)&&isCreativeGame(s.q?.i)){ctx.type='creative';return ctx}
  if(c.title==='What a comeback!'||c.title==='Lead lost!'||c.title==='A brutal round'){ctx.type='rank';ctx.focus='overall';return ctx}
  if(c.clip==='baigan'){ctx.type='swing';return ctx}
  ctx.type='round'
@@ -166,7 +166,7 @@ function scheduleMemeEvent(s,at=Date.now()){
  if(m.event)return m.event
  const check=s.phase+':'+s.id;if(m.checked===check||m.events.some(e=>e.id===s.id&&e.phase===s.phase))return null;m.checked=check
  const c=chooseMeme(s,m,at);if(!c)return null
- const ev={...c,context:memeContext(s,c),id:s.id,phase:s.phase,round:s.round,key:s.session+':'+s.id+':'+c.clip,at,delay:MEME_DELAY}
+ const ev={...c,context:memeContext(s,c),id:s.id,phase:s.phase,round:s.round,key:s.session+':'+s.id+':'+c.clip,at,delay:s.phase==='final'&&s.settings?.finalExperience?finaleDelay(s)+450:MEME_DELAY}
  m.events.push(ev);m.event=ev;return ev
 }
 function stopMemeAudio(){memeToken++;try{memeAudio?.stop()}catch{}memeAudio=null;memeAudioPreview=false}
