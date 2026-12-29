@@ -3,7 +3,7 @@
 body:not([data-phase]),body[data-phase][data-phase]{background-image:radial-gradient(ellipse at 82% 0,#41218166,transparent 54%),radial-gradient(ellipse at 0 94%,#36195455,transparent 52%);background-attachment:fixed}
 body:has(.rr-home){background-image:radial-gradient(ellipse 48% 500px at 72% 315px,#38156288,transparent),linear-gradient(#100b25,#120c28 700px,#100b25);background-attachment:scroll}
 body:has(.rr-home):before{display:none}
-body header .brand,body[data-phase] header .brand{color:#fffaf4;font-family:var(--display);letter-spacing:-.065em;transform:skew(-9deg);text-shadow:0 3px #533693;white-space:nowrap}
+body header .brand,body[data-phase] header .brand{color:#fffaf4;font-family:var(--display);letter-spacing:-.042em;font-weight:400;transform:skew(-9deg);text-shadow:0 3px #533693;white-space:nowrap}
 body header .brand b,body[data-phase] header .brand b{color:var(--lime)}
 .brand i{display:inline-block;color:#ff74b8;font-style:normal;transform:rotate(13deg);margin-left:5px}
 header .homeNav{display:none}
@@ -13,8 +13,8 @@ header #sound:before{content:'♫';margin-right:8px;color:var(--lime)}
 .rr-home .rr-hero{grid-template-columns:44% 56%;gap:0;align-items:center;padding:clamp(24px,4vw,70px) 0 clamp(42px,5vw,76px)}
 .rr-home .rr-hero-content{position:relative;z-index:1;padding:0}
 .rr-home .rr-hero-kicker{font-size:12px;color:#e0d6ff;letter-spacing:.14em}
-.rr-home .rr-hero h1{font-size:clamp(51px,6.45vw,91px);font-weight:900;letter-spacing:-.078em;line-height:.98;margin:20px 0 22px;white-space:nowrap;text-shadow:0 .055em #4c3388}
-.rr-home .rr-hero h1 em{display:inline-block;transform:rotate(-3deg);color:var(--lime);text-shadow:0 .055em #497321}
+.rr-home .rr-hero h1{font-size:clamp(48px,6.05vw,83px);font-weight:400;letter-spacing:-.047em;line-height:1.06;margin:20px 0 22px;white-space:nowrap;text-shadow:0 .055em #4c3388}
+.rr-home .rr-hero h1 em{display:inline-block;transform:rotate(-2deg);font-weight:400;color:var(--lime);text-shadow:0 .055em #497321}
 .rr-home .rr-hero-copy{font-size:clamp(15px,1.35vw,19px);line-height:1.45;color:#e0d7f6}
 .rr-home .rr-hero-image{background:none;border:none;overflow:visible;border-radius:0;min-height:0;aspect-ratio:1.5;width:108%;margin-left:-4%;pointer-events:none;animation:crewFloat 5s ease-in-out infinite}
 .rr-home .rr-hero-image:after{display:none}
@@ -30,7 +30,7 @@ header #sound:before{content:'♫';margin-right:8px;color:var(--lime)}
 .rr-player-form #nick{letter-spacing:0}
 .rr-home #rr-home-code::placeholder{color:#c4b6dc}
 .rr-home .rr-join-button{background:#bfa3ff;box-shadow:0 4px #7651bf;border-radius:15px;min-height:54px;margin-bottom:4px;font-size:18px;padding-inline:22px}
-.rr-home .rr-join-card small{font-size:13px}
+.rr-home .rr-join-card small{font-size:13px;letter-spacing:normal;text-transform:none}
 .rr-home .rr-text-action{color:#ddccff}
 .rr-home .rr-section-title h2{font-family:var(--display);letter-spacing:-.05em;color:#fff9f0}
 .rr-home .rr-steps article,.rr-home .rr-more button,.rr-player-form{border:1px solid #4a396d;background:linear-gradient(130deg,#292047,#1c1535);border-radius:22px;box-shadow:inset 0 1px #ffffff0e}
@@ -78,7 +78,7 @@ body .final-hero{background:radial-gradient(ellipse at top,#7340d655,transparent
  .rr-home .rr-hero-image{order:-1;width:min(100%,37svh,382px);margin:0}
  .rr-home .rr-hero-content{width:100%;text-align:center}
  .rr-home .rr-hero-kicker{justify-content:center;font-size:10px}
- .rr-home .rr-hero h1{text-align:center;font-size:clamp(40px,min(13.4vw,7.3svh),68px);margin:12px auto 14px}
+ .rr-home .rr-hero h1{text-align:center;font-size:clamp(40px,min(12.8vw,7.1svh),68px);margin:12px auto 14px}
  .rr-home .rr-hero-copy{text-align:center;font-size:15px;max-width:310px;margin:auto}
  .rr-home .rr-entry{margin:15px auto 4px;gap:16px}
  .rr-home .rr-create{min-height:54px;padding:8px 16px}
