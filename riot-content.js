@@ -386,7 +386,7 @@ const RIOT_RECENT_KEY='roomriot-content-history-v2',RIOT_RECENT_MAX=1800
 function promptFingerprint(key,row){
  // Generic instructions such as "Pick the false statement" must include the actual cards.
  if(Array.isArray(row)){
-  if(key==='memes')return 'memes|'+row.join('|')
+  if(key==='memes'||key==='portraitClues')return key+'|'+row.join('|')
   let first=String(row[0]).trim().toLowerCase()
   if(['lie','compare','timeline','category'].includes(key)||/^(pick the false statement|which (duration|mass|number|fraction|value|length|temperature|money total|liquid volume)|arrange |order )/.test(first))return first+'|'+row.slice(1).map(x=>String(x).toLowerCase()).sort().join('|')
   return first
