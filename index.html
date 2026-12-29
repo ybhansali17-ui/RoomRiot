@@ -122,17 +122,18 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 <main id=app></main><footer>Room Riot · Party arcade &nbsp; / &nbsp; <button class=link onclick="info.showModal()">Privacy & play rules</button></footer>
 <dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Supabase Realtime relays nicknames, drawings, replies, votes and scores. Names are hidden on voting cards, but the underlying messages include them. Anyone with the code can access room messages. Use this beta with trusted friends only. GitHub Pages serves the site, Google Fonts supplies typefaces and jsDelivr provides scripts. These services may keep technical logs.</p><p>The game keeps scores in your current browser tab’s session storage and writes no game records to a database. Completed party summaries are saved locally on this device in Party history. Results are shared in the room. Use Resume room after an accidental refresh. Closing your host session may end the game. Undercover secret messages are intended for each player, but room members could inspect the underlying messages. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
 <link rel="stylesheet" href="chairs.css?v=2">
-<script src="chairs.js?v=8"></script>
+<script src="chairs.js?v=12"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
 <link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-social-fun.js?v=11"></script><script src="riot-show.js?v=11"></script><script src="riot-fx.js?v=8"></script><script src="riot-arcade.js?v=11"></script><script src="riot-party.js?v=11"></script><script src="riot-spy.js?v=11"></script><script src="riot-guide.js?v=9"></script><script src="riot-memes.js?v=11"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=10">
+<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-social-fun.js?v=11"></script><script src="riot-show.js?v=12"></script><script src="riot-fx.js?v=12"></script><script src="riot-arcade.js?v=12"></script><script src="riot-party.js?v=12"></script><script src="riot-spy.js?v=12"></script><script src="riot-guide.js?v=9"></script><script src="riot-memes.js?v=12"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=10">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setRoomText(el,value){if(el&&el.textContent!==String(value))el.textContent=String(value)}
 let audioCtx,on=true,role='',conn,state,mode='mix',code='',me='',timer,beat,delay,toast
 function say(t){clearTimeout(toast);$('msg')?.remove();let d=document.createElement('div');d.id='msg';d.className='error';d.textContent=t;document.body.append(d);toast=setTimeout(()=>d.remove(),4500)}
 function home(){if(!role||confirm('Leave this game? Your seat will be released.')){clearMemeMoment();if(role==='player')conn?.send({type:'leave'});role='';riotForget();setTimeout(()=>location.assign(location.href.split('?')[0]),150)}}
-function ping(f=520,v=10){if(v)navigator.vibrate?.(v);if(!on)return;try{audioCtx??=new AudioContext();audioCtx.resume();prepareRiotFx();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='triangle';o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.035);g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audioCtx.destination);o.start();o.stop(t+.17)}catch{}}
-function mute(){on=!on;$('sound').textContent=on?'Sound on':'Muted';if(on){ping();prepareChairMusic();if(state?.phase==='play'&&state.q?.i===24)startChairMusic(state.q)}else {stopChairMusic();stopInterlude();stopRiotFx();stopMemeAudio()}if(on&&state)playInterlude(state.phase)}
+function ping(f=520,v=10){if(v)navigator.vibrate?.(v);if(!on)return;try{audioCtx??=new AudioContext();if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='triangle';o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.035);g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audioCtx.destination);o.onended=()=>{o.disconnect?.();g.disconnect?.()};o.start();o.stop(t+.17)}catch{}}
+function mute(){on=!on;$('sound').textContent=on?'Sound on':'Muted';if(on){ping();prepareChairMusic();resumeMemeWarm();if(state?.phase==='play'&&state.q?.i===24)startChairMusic(state.q)}else {stopChairMusic();stopInterlude();stopRiotFx();stopMemeAudio()}if(on&&state&&!memeAudio)playInterlude(state.phase)}
 let riotRevision=0,resyncTimer,lastSyncRequest=0,pendingTimer,pendingAnswer;let lineup=[],pack='all',participate=true
 const icons=['⚡','🎨','🧐','🚦','🍒','🧠','🎯','🤔','🧩','⏱️','🐑','😂','🎬','🏏','🛺','🍿','🗳️','🔢','🔨','✊','🧮','👀','🎙️','🖍️','💃','🕵️','🖼️','👥','🎲','🤝','🔄','⚡','🔐','🔁','🔤','⚖️','🧺','🧠','🌍','🤥','📏']
 const india=[11,12,13,14,15,16],arcade=icons.map((_,i)=>i).filter(i=>i!=10)
@@ -253,11 +254,12 @@ let originals=new Map(),ballot=[],submitArt
 function artwork(v){return typeof v=='string'&&v.length<10000&&/^data:image\/(webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v)}
 function safeText(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
 function exportPic(c){
+ const small=document.createElement('canvas')
  for(let size of [480,360,280,200,144,100,72]){
- let small=document.createElement('canvas');small.width=size;small.height=size*2/3
+ small.width=size;small.height=size*2/3
  small.getContext('2d').drawImage(c,0,0,size,small.height)
  let v=small.toDataURL('image/webp',.78)
- if(!artwork(v))v=small.toDataURL('image/jpeg',.65)
+ if(!v.startsWith('data:image/webp'))v=small.toDataURL('image/jpeg',.65)
  if(artwork(v))return v
  }}
 function botArt(name){
@@ -267,7 +269,7 @@ function botArt(name){
 }
 function draw(el,g){
  el.innerHTML='<h2>Draw <em>'+mine(g).word+'</em></h2><canvas id=paper width=720 height=480 aria-label="Drawing board"></canvas><nav id=inks></nav><nav class=tools><label>Size <input type=range id=size min=2 max=38 value=7></label><button class=quiet id=rub>Eraser</button><button class=quiet id=undo>Undo</button><button class=quiet id=wipe>Clear</button></nav><button class=hot id=submitPic>Submit drawing →</button>'
- let c=$('paper'),x=c.getContext('2d'),colour='#17132c',history=[],active=null,dirty=false
+ let c=$('paper'),x=c.getContext('2d',{willReadFrequently:true}),colour='#17132c',history=[],active=null,dirty=false
  function clear(){x.fillStyle='white';x.fillRect(0,0,720,480);dirty=false}
  clear()
  function save(){if(history.length>=16)history.shift();history.push([x.getImageData(0,0,720,480),dirty])}
@@ -277,11 +279,11 @@ function draw(el,g){
  function select(b,v){colour=v;el.querySelectorAll('[aria-pressed]').forEach(k=>k.setAttribute('aria-pressed',k===b))}
  inks.forEach((v,j)=>{let b=document.createElement('button');b.style.background=v;b.setAttribute('aria-label',['Black','Red','Orange','Yellow','Green','Blue','Purple','Pink','Brown'][j]);b.setAttribute('aria-pressed',!j);b.onclick=()=>select(b,v);$('inks').append(b)})
  $('rub').setAttribute('aria-pressed',false);$('rub').onclick=()=>select($('rub'),'white')
- function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*480/r.height]}
+ let drawBounds;function pos(e){let r=drawBounds||c.getBoundingClientRect();return [(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*480/r.height]}
  let prev
- c.onpointerdown=e=>{if(active!==null)return;active=e.pointerId;c.setPointerCapture(active);save();prev=pos(e);x.strokeStyle=colour;x.lineCap='round';x.lineWidth=+$('size').value;c.onpointermove(e)}
+ c.onpointerdown=e=>{if(active!==null)return;active=e.pointerId;c.setPointerCapture(active);drawBounds=c.getBoundingClientRect();save();prev=pos(e);x.strokeStyle=colour;x.lineCap='round';x.lineWidth=+$('size').value;c.onpointermove(e)}
  c.onpointermove=e=>{if(e.pointerId!==active)return;dirty=true;x.beginPath();x.moveTo(...prev);prev=pos(e);x.lineTo(...prev);x.stroke()}
- c.onlostpointercapture=e=>{if(e.pointerId===active)active=null}
+ c.onlostpointercapture=e=>{if(e.pointerId===active){active=null;drawBounds=null}}
  submitArt=()=>{if(!dirty){if(elapsed()>=g.sec*1000){locked=true;el.innerHTML='<h2>Time!</h2>';return}return say('Draw something first.')};let pic=exportPic(c);if(pic)send(pic)}
  $('submitPic').onclick=submitArt
 }
@@ -349,13 +351,13 @@ function wash(){
  let v=document.createElement('div');v.className='wipe';document.body.append(v);v.onanimationend=()=>v.remove();swoop()
 }
 addEventListener('pointerover',e=>{
- let b=e.target.closest('button');if(!b||b.disabled||b.contains(e.relatedTarget)||e.pointerType!='mouse')return
+ let b=e.target.closest('button');if(!b||b.disabled||b.contains(e.relatedTarget)||e.pointerType!='mouse'||b.closest('.mini-pads,.chair-ring,#play'))return
  let c=b.matches('.poster')?getComputedStyle(b).getPropertyValue('--t'):b.closest('#play')?getComputedStyle(b).backgroundColor:b.id=='desi'?'#ff8b4e':b.id=='social'?'#fa65cf':'var(--a)'
  glow(c)
  if(audioCtx&&b.matches('.poster,.preview button,.pair button'))ping(440,0)
 })
 addEventListener('pointerdown',e=>{
- let b=e.target.closest('button');if(!b||b.disabled||b.closest('.mini-pads'))return
+ let b=e.target.closest('button');if(!b||b.disabled||b.closest('.mini-pads,.chair-ring')||['play','vote','spy-vote','tie-play'].includes(state?.phase))return
  if(!b.matches('#mash,.nine button,#sound'))ping(510+Math.round(e.clientX/innerWidth*240),7)
  let c=b.matches('.poster')?getComputedStyle(b).getPropertyValue('--t'):getComputedStyle(b).backgroundColor
  glow(c)
@@ -398,16 +400,31 @@ const quiz=[
 [['🌧️🐱🐶','Raining cats and dogs','Animal shelter','Dog days','Storm chasers'],['🧊🪓','Break the ice','Cold shoulder','Ice cream','Frozen lake'],['⏰🪰','Time flies','Alarm clock','Bed bugs','Fly away'],['🍰👌','Piece of cake','Bake off','Sweet tooth','Birthday party'],['🐝➡️🔙','Be right back','Honey bee','Back seat','Go left']]]
 let deck=[],players=[],n=0,q,results=[],phase='',startAt,answers=new Map(),round=0,serial=0,chosen=0
 function practice(){riotSettings.vibe='mixed';riotSettings.difficulty='normal';stopChairMusic();stopInterlude();clearAuto();wash();state=null;document.body.removeAttribute('data-phase');document.body.style.setProperty('--a','#dcff42');app.innerHTML='<section class="stack practice-panel"><h2>Solo practice</h2><p>Play against simulated rivals, with the full round mechanics.</p><label class=setting>Difficulty <select id=practiceDiff onchange="riotSettings.difficulty=this.value"><option value=easy>Chill</option><option value=normal selected>Party</option><option value=hard>Chaos</option></select></label><label class=setting>Question vibe <select aria-label="Question vibe" onchange="riotSettings.vibe=this.value"><option value=mixed>Everyone</option><option value=friends>Friends</option><option value=family>Family</option><option value=cousins>Cousins</option></select></label><button class=hot onclick="solo(-1)">Shuffle 5 rounds</button>'+riotCategories.map(([cat,ids])=>'<div class=picker-category><small>'+cat+'</small><div class=party-picker>'+ids.map(i=>'<button onclick="openGameGuide('+i+',\'practice\')">'+icons[i]+' '+games[i][0]+'</button>').join('')+'</div></div>').join('')+'<button class=quiet onclick="landing()">Back</button></section>';document.getElementById('practiceDiff').value=riotSettings.difficulty}
-function solo(i){role='solo';me='You';riotSettings.teamCount=0;players=([24,25,-1].includes(i)?['You','Nova','Pip','Ziggy','Mochi']:['You','Nova','Pip']).map(name=>({name,score:0}));mode=i==10?'rare':'mix';n=i<0?5:1;chosen=i;ping();prepareChairMusic();prepareInterlude();if(memePartyMode(riotSettings)!=='off')prepareMemeClips();begin()}
+function solo(i){role='solo';me='You';riotSettings.teamCount=0;players=([24,25,-1].includes(i)?['You','Nova','Pip','Ziggy','Mochi']:['You','Nova','Pip']).map(name=>({name,score:0}));mode=i==10?'rare':'mix';n=i<0?5:1;chosen=i;ping();if(i===24||i<0)prepareChairMusic();prepareInterlude();prepareRiotFx();begin()}
 function joinForm(c=''){wash();app.innerHTML=`<form class="stack narrow panel" onsubmit="event.preventDefault();join()"><small>Player entrance</small><h2>Get in the room</h2><input id=room placeholder="Room code" required maxlength=5 pattern="[A-Za-z0-9]{5}" style="text-transform:uppercase" value="${/^[A-Z0-9]{5}$/.test(c)?c:''}"><input id=nick placeholder="Nickname" required maxlength=14><button class=hot>Join →</button><button type=button class=quiet onclick="home()">Back</button></form>`;let saved=riotStored();if(saved?.role==='player'&&saved.code===c){$('nick').value=saved.me;let btn=document.createElement('button');btn.className='hot';btn.textContent='Resume your seat';btn.onclick=resumeRiot;app.append(btn)}}
 function load(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/'+src;s.onload=ok;s.onerror=no;document.head.append(s)})}
 let uid=crypto.randomUUID();const seats=new Map()
 function newClient(){return window.supabase.createClient('https://ecyhgxzivmkodnsgwqbn.supabase.co','sb_publishable_vAQzhZjqZixn4YRcC1qzjg_5-H0lFaz',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}
-let inbox,batch
-function refresh(){if(phase=='vote'){if(!batch)batch=setTimeout(()=>{batch=null;let data={id:serial,rev:++riotRevision,done:[...answers.keys()]};if(role=='host')emit('progress',data);progress(data)},550);return}if(!batch)batch=setTimeout(()=>{batch=null;broadcast()},phase=='lobby'?360:650)}
+let inbox,batch,batchKind=null
+function queueRoomUpdate(kind='full',ms=180){
+ if(!['host','solo'].includes(role))return
+ if(batch){if(kind==='full')batchKind='full';return}
+ batchKind=kind
+ batch=setTimeout(()=>{const next=batchKind;batch=null;batchKind=null;if(next==='full')broadcast();else{
+  const data={id:serial,rev:++riotRevision,done:[...answers.keys()]}
+  if(role==='host'){requestRiotBackup();emit('progress',data)}
+  progress(data)
+ }},ms)
+}
+function refresh(){queueRoomUpdate('full',phase==='lobby'?200:180)}
+function answerProgress(){queueRoomUpdate('progress',180)}
 let bus,online=false,last=Date.now()
 function clean(value){
-return JSON.parse(JSON.stringify(value),(k,v)=>typeof v=='string'?artwork(v)?v:v.replace(/[<>&]/g,'').slice(0,240):v)}
+// The transport already parsed this JSON. Sanitize once, without serializing
+// and parsing every drawing or room snapshot a second time.
+if(typeof value==='string')return value.startsWith('data:image/')&&artwork(value)?value:value.replace(/[<>&]/g,'').slice(0,240)
+if(value&&typeof value==='object')for(const k of Object.keys(value))value[k]=clean(value[k])
+return value}
 function emit(event,payload){return bus.send({type:'broadcast',event,payload})}
 function receive({payload:d}){
 if(!d||typeof d.uid!='string'||!/^[a-f0-9-]{36}$/.test(d.uid))return
@@ -419,27 +436,27 @@ if(!s){
 }
 s.last=Date.now();let p=players.find(x=>x.name===s.name);if(p&&p.online===false){p.online=true;refresh()}
 if(d.type=='leave'){seats.delete(d.uid);players=players.filter(p=>p.name!=s.name);answers.delete(s.name);if(chairLeave(s.name))return;if(q?.i===25&&['play','spy-vote'].includes(phase)){if(q.spy.undercover===s.name||players.length<2)return skipActiveRound('A player left the undercover round');q.spy.names=q.spy.names.filter(x=>x!==s.name);delete q.spy.assigned[s.name];q.spy.clues=q.spy.clues.filter(x=>x.name!==s.name);for(let [name,v] of answers)if(phase==='spy-vote'&&v===s.name)answers.delete(name)}if(phase==='ready'&&players.length>=2&&readyPeople().every(x=>q.ready.includes(x)))startCountdown();else if(['play','vote','spy-vote'].includes(phase)&&answers.size==players.length)finish();else refresh()}
-if(d.type==='sync'){if(!resyncTimer)resyncTimer=setTimeout(()=>{resyncTimer=null;broadcast()},300);return}
-if(d.type=='join')broadcast();if(d.type==='react'&&d.id===serial)recordReaction(s.name,d.emoji)
+if(d.type==='sync'){emitSpyWords(d.uid);if(!resyncTimer)resyncTimer=setTimeout(()=>{resyncTimer=null;broadcast()},300);return}
+if(d.type=='join'){emitSpyWords(d.uid);refresh()}if(d.type==='react'&&d.id===serial)recordReaction(s.name,d.emoji)
 if(d.type==='ready'&&d.id===serial)recordReady(s.name);if(d.type=='answer'&&d.id===serial){if(phase==='tie-play')recordTie(s.name,d.value);else record(s.name,d.value)}
 }
 async function connect(){
-$('exitBtn').hidden=false;app.innerHTML='<h2>Connecting…</h2>';ping();prepareChairMusic();if(role==='host'&&memePartyMode(riotSettings)!=='off')prepareMemeClips()
+$('exitBtn').hidden=false;app.innerHTML='<h2>Connecting…</h2>';ping()
 try{
 await load('@supabase/supabase-js@2.49.4/dist/umd/supabase.js')
 let client=newClient();inbox=client.channel('in-v10-'+code)
 bus=client.channel('riot-v10-'+code)
 if(role=='host')await new Promise((ok,no)=>inbox.on('broadcast',{event:'input'},receive).subscribe(s=>s=='SUBSCRIBED'?ok():s=='CHANNEL_ERROR'||s=='TIMED_OUT'?no():0))
 else bus.on('broadcast',{event:'private'},({payload})=>{if(payload.uid===uid){spyPrivate.set(payload.id,payload.word);syncSpy()}}).on('broadcast',{event:'progress'},({payload})=>progress(payload)).on('broadcast',{event:'alive'},({payload})=>{last=Date.now();if(state&&Number.isFinite(payload.rev)&&payload.rev>(state.rev||0))requestRoomSync()}).on('broadcast',{event:'state'},({payload})=>{
+if(!Array.isArray(payload?.players)||!payload.players.some(p=>p.name===me)||payload.code!==code||(state&&(payload.id<state.id||(Number.isFinite(payload.rev)&&payload.rev<=(state.rev||0)))))return
 let d=clean(payload)
-if(!Array.isArray(d?.players)||!d.players.some(p=>p.name===me)||d.code!==code||(state&&(d.id<state.id||(Number.isFinite(d.rev)&&d.rev<=(state.rev||0)))))return
 clearTimeout(delay);last=Date.now();view(d)
 }).on('broadcast',{event:'reject'},({payload})=>{if(payload.uid===uid){clearTimeout(delay);bus.unsubscribe();fail('Name taken, room full or game in progress. Join in the lobby.')}})
 delay=setTimeout(()=>{if(!phase&&!state)fail()},16000)
 bus.subscribe(status=>{
 online=status==='SUBSCRIBED'
 if(online){
-if(role=='host'){if(!phase)lobby();else broadcast();resumeTimer()}
+if(role=='host'){if(!phase)lobby();else {resetSpyDelivery();broadcast()}resumeTimer()}
 else {conn={send:data=>inbox.send({type:'broadcast',event:'input',payload:{...data,uid}})};conn.send({type:'join',name:me})}
 }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')say('Room connection interrupted. Reconnecting…')
 })
@@ -496,7 +513,7 @@ else if(q.i==23){if(!artwork(v))return}
 else if(q.options&&q.i!=2?!q.options.includes(v):!Number.isInteger(v)||v<0||v>(q.i==5?99999999:q.i==24?10000:999999))return
 if(q.i==0&&v>240||[17,18].includes(q.i)&&v>100)return
 answers.set(name,v)
-if(answers.size==players.length)finish();else refresh()}
+if(answers.size==players.length)finish();else answerProgress()}
 function finish(){
 if(!['play','vote','spy-vote'].includes(phase))return
 if(q?.i===24)return finishChairStage()
@@ -526,23 +543,24 @@ label='Table '+(q.groups.indexOf(table)+1)+' · '+v+' vs '+others.join(' + ')}
 p.score+=points;return {name:p.name,label,points}}).sort((a,b)=>b.points-a.points)
 broadcast()}
 function progress(d){if(!state||!Array.isArray(d.done))return;if(d.id!==state.id){if(d.id>state.id)requestRoomSync();return}if(Number.isFinite(d.rev)&&d.rev<=(state.rev||0))return;view({...state,done:d.done,rev:d.rev||state.rev})}
-function broadcast(){clearTimeout(batch);batch=null;
+function broadcast(){clearTimeout(batch);batch=null;batchKind=null;
 ledgerRound();updateRiotStats();scheduleAuto();let s={phase,round,n,code,q,players,results,id:serial,rev:++riotRevision,lineupPreview:phase==='lobby'?(mode==='rare'?lineup.map(()=>10):lineup):undefined,done:[...answers.keys()],elapsed:Math.max(0,Date.now()-(startAt||Date.now())),settings:{...riotSettings},autoLeft:Math.max(0,autoUntil-Date.now()),ledger:riotLedger,tie:riotTie,session:riotSession}
 s.meme=scheduleMemeEvent(s);s.memeAge=s.meme?Math.max(0,Date.now()-s.meme.at):0;
-if(role==='host'){backupRiot();emit('state',{...s,ledger:phase==='final'?riotLedger:phase==='results'?riotLedger.slice(-8):[],q:publicQuestion(q,phase)});emitSpyWords()}
+if(role==='host'){requestRiotBackup();emit('state',publicRoomState(s));emitSpyWords()}
 view(s)}
 let epoch,locked=false,taps=0,timeout
+function updateRoomBoard(s){const el=$('ranks');if(!el)return;const html=board(s);if(el._riotBoard!==html){el._riotBoard=html;el.innerHTML=html}}
 function board(s){return teamBoard(s)+'<div class=board>'+rankedPlayers(s.players,s.phase==='final'?s.tie:null).map((p,i)=>`<div class=row><small>${p.rank}</small> ${p.name}${p.name==me&&role!='solo'?' • You':''} ${teamTag(p)}${p.online===false?' · Away':''} ${s.phase=='play'&&s.done.includes(p.name)?'✓':''}<b>${p.score}</b></div>`).join('')+'</div>'}
 function view(s){
 let host=role=='host',same=state?.phase==s.phase&&state.id==s.id
-const previousPhase=state?.phase;state=s;if(role==='player'&&memePartyMode(s.settings)==='all'&&on)prepareMemeClips();if(!same){clearMemeMoment();clearPendingAnswer();if(previousPhase!==s.phase||s.phase!=='lobby')closeGameGuide()}$('exitBtn').hidden=false
-if(same&&s.phase==='final'){syncMemeMoment(s);if($('ranks'))$('ranks').innerHTML=board(s);return}
-if(same&&s.phase==='results'){syncMemeMoment(s);showDeadline=performance.now()+(s.autoLeft??SHOW_RESULTS_MS);if($('reactArea'))$('reactArea').innerHTML=partyReactions(s);if($('ranks'))$('ranks').innerHTML=board(s);return}
+const previousPhase=state?.phase;state=s;if(!same&&on){prepareRiotFx();if(s.q?.i===24||s.lineupPreview?.includes(24))prepareChairMusic();resumeMemeWarm()}if(!same){clearMemeMoment();clearPendingAnswer();if(previousPhase!==s.phase||s.phase!=='lobby')closeGameGuide()}$('exitBtn').hidden=false
+if(same&&s.phase==='final'){syncMemeMoment(s);updateRoomBoard(s);return}
+if(same&&s.phase==='results'){syncMemeMoment(s);showDeadline=performance.now()+(s.autoLeft??SHOW_RESULTS_MS);if($('reactArea'))$('reactArea').innerHTML=partyReactions(s);updateRoomBoard(s);return}
 if(same&&s.phase==='mini-ready')return;if(same&&s.phase==='ready'){syncReady(s);return}if(same&&s.phase==='tie-play'){if(s.done.includes(me))document.querySelectorAll('.tie-card .mini-options button').forEach(b=>b.disabled=true);return}
 if(same&&['intro','play','vote','spy-vote'].includes(s.phase)){
 if(s.done.includes(me)&&s.q?.i!==24){if(pendingAnswer||!locked){clearPendingAnswer();locked=true;clearInterval(beat);clearTimeout(timeout);if($('play'))$('play').innerHTML=lockedMarkup(true)}}
 if($('status'))$('status').textContent=s.done.length+' / '+s.players.length+' locked in'
-if($('ranks'))$('ranks').innerHTML=board(s);if(s.q?.i===24&&s.phase==='play')syncChairView(s);if(s.q?.arc)syncMini(s);if(s.q?.i===25)syncSpy();return}
+updateRoomBoard(s);if(s.q?.i===24&&s.phase==='play')syncChairView(s);if(s.q?.arc)syncMini(s);if(s.q?.i===25)syncSpy();return}
 clearInterval(beat);clearTimeout(timeout);clearShowUI();stopChairMusic();stopInterlude()
 let {phase:f,q:g,round:r,n:total}=s
 document.body.dataset.category=categoryOf(g?.i);document.body.dataset.chair=String(g?.i===24&&['play','chair-break'].includes(f))
@@ -581,7 +599,7 @@ playInterlude(f);if(f==='ready')startReadyUI(s);if(f==='intro')startCountdownUI(
 if(f=='final'||f=='results'&&s.results.some(x=>x.points>0&&x.points==s.results[0].points&&x.name==me))celebrate()}
 function celebrate(){
 if(!document.querySelectorAll)return
-for(let j=0;j<40;j++){let spark=document.createElement('i');spark.className='spark';spark.style.cssText='left:'+Math.random()*95+'%;background:'+pick(['#ff609e','#cbff48','#ffce55','#31f7fc'])+';animation-delay:'+Math.random()*.55+'s';document.body.append(spark);setTimeout(()=>spark.remove(),2900)}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let j=0;j<24;j++){let spark=document.createElement('i');spark.className='spark';spark.style.cssText='left:'+Math.random()*95+'%;background:'+pick(['#ff609e','#cbff48','#ffce55','#31f7fc'])+';animation-delay:'+Math.random()*.55+'s';document.body.append(spark);setTimeout(()=>spark.remove(),2900)}
 }
 function lockedMarkup(received){return '<div class="pop answer-receipt" role=status><div class=mascot>'+(received?'💫':'📨')+'</div><h2><em>'+(received?'Locked in ✓':'Sending answer…')+'</em></h2><p>'+(received?'Received by the host. Waiting for the room…':'Waiting for host confirmation.')+'</p></div>'}
 function clearPendingAnswer(){clearTimeout(pendingTimer);pendingTimer=null;pendingAnswer=null}

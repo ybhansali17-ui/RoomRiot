@@ -24,9 +24,30 @@ const RIOT_MEME_CLIPS={
 }
 const MEME_COOLDOWN=45000, MEME_DELAY=2700
 let riotMemeState={session:'',events:[],event:null},memeSeen=new Set(),memeTimer,memeHide,memeAudio,memeToken=0,memeAudioPreview=false
-const memeBuffers=new Map(),memeLoads=new Map()
-function prepareMemeClip(clip){if(!audioCtx||!RIOT_MEME_CLIPS[clip])return Promise.resolve(null);if(memeBuffers.has(clip))return Promise.resolve(memeBuffers.get(clip));if(memeLoads.has(clip))return memeLoads.get(clip);let p=fetch('riot-assets/memes/'+clip+'.mp3?v=10.1').then(r=>{if(!r.ok)throw Error('Meme unavailable');return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).then(b=>{memeBuffers.set(clip,b);return b}).catch(()=>null).finally(()=>memeLoads.delete(clip));memeLoads.set(clip,p);return p}
-function prepareMemeClips(){if(audioCtx)for(const clip of Object.keys(RIOT_MEME_CLIPS))if(!RIOT_MEME_CLIPS[clip].previewOnly)prepareMemeClip(clip)}
+const memeBuffers=new Map(),memeLoads=new Map(),memeQueue=[],memeRetryAt=new Map()
+let memeLoading=0,memeWarmRequested=false
+const MEME_LOAD_LIMIT=2,MEME_LATE_MS=800
+function memeWarmIdle(){return !state||!['play','vote','spy-vote','tie-play','intro','mini-ready','tie-intro'].includes(state.phase)}
+function pumpMemeQueue(){
+ if(!audioCtx||!on)return
+ while(memeLoading<MEME_LOAD_LIMIT&&memeQueue.length){
+  let pos=memeQueue.findIndex(j=>j.urgent)
+  if(pos<0){if(!memeWarmIdle())return;pos=0}
+  const job=memeQueue.splice(pos,1)[0];memeLoading++
+  // Fire-and-forget; an unavailable asset must never delay a game or a result.
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000)
+  fetch('riot-assets/memes/'+job.clip+'.mp3?v=10.1',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('Meme unavailable');return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).then(b=>{memeBuffers.set(job.clip,b);job.resolve(b)}).catch(()=>{memeRetryAt.set(job.clip,Date.now()+30000);job.resolve(null)}).finally(()=>{clearTimeout(timeout);memeLoading--;memeLoads.delete(job.clip);pumpMemeQueue()})
+ }
+}
+function prepareMemeClip(clip,urgent=true){
+ if(!audioCtx||!on||!RIOT_MEME_CLIPS[clip])return Promise.resolve(null)
+ if(memeBuffers.has(clip))return Promise.resolve(memeBuffers.get(clip))
+ if(memeLoads.has(clip)){const job=memeLoads.get(clip);if(urgent)job.urgent=true;pumpMemeQueue();return job.promise}
+ if((memeRetryAt.get(clip)||0)>Date.now())return Promise.resolve(null)
+ const job={clip,urgent};job.promise=new Promise(resolve=>job.resolve=resolve);memeLoads.set(clip,job);memeQueue.push(job);pumpMemeQueue();return job.promise
+}
+function prepareMemeClips(){if(!audioCtx||!on||memeWarmRequested)return;memeWarmRequested=true;for(const clip of Object.keys(RIOT_MEME_CLIPS))prepareMemeClip(clip,false)}
+function resumeMemeWarm(){if((role==='host'||role==='solo')&&memePartyMode(state?.settings||riotSettings)!=='off'&&on)prepareMemeClips();pumpMemeQueue()}
 function resetMemeSession(session){riotMemeState={session,events:[],event:null}}
 function memePartyMode(settings){return settings?.memes==='off'?'off':settings?.memes==='all'?'all':'host'}
 function memeChoice(clip,name,title,detail,kind='celebrate'){return {clip,name,title,detail,kind}}
@@ -119,17 +140,18 @@ function scheduleMemeEvent(s,at=Date.now()){
 function stopMemeAudio(){memeToken++;try{memeAudio?.stop()}catch{}memeAudio=null;memeAudioPreview=false}
 function clearMemeMoment(){clearTimeout(memeTimer);clearTimeout(memeHide);stopMemeAudio();$('memeMoment')?.remove?.()}
 function memeAudioAllowed(s){return on&&memePartyMode(s.settings)!=='off'&&(role==='host'||role==='solo'||memePartyMode(s.settings)==='all')}
-async function playMemeClip(clip,offset=0,preview=false){
+async function playMemeClip(clip,offset=0,preview=false,scheduledAt=null){
  if(!on||!RIOT_MEME_CLIPS[clip])return false
  stopMemeAudio();const token=memeToken
- try{audioCtx??=new AudioContext();if(preview&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const b=await prepareMemeClip(clip);if(!b||token!==memeToken||!on||audioCtx.state!=='running'||offset>=b.duration)return false
+ try{audioCtx??=new AudioContext();if(preview&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const b=memeBuffers.get(clip)||await prepareMemeClip(clip);if(!b||token!==memeToken||!on||audioCtx.state!=='running')return false
+ if(!preview&&scheduledAt!==null){let late=Math.max(0,performance.now()-scheduledAt);if(late>MEME_LATE_MS)return false;offset=late/1000}if(offset>=b.duration)return false
  // Cancel incidental music for the voice. Counts and gameplay cues are untouched.
  if(!preview)stopInterlude()
  const a=audioCtx.createBufferSource(),gain=audioCtx.createGain();a.buffer=b;gain.gain.value=.86;a.connect(gain).connect(audioCtx.destination);memeAudio=a;memeAudioPreview=preview
  const duration=Math.min(b.duration,preview?b.duration:RIOT_MEME_CLIPS[clip].gameplaySeconds||b.duration)-offset
  if(duration<=0){stopMemeAudio();return false}
  if(!preview&&RIOT_MEME_CLIPS[clip].gameplaySeconds&&duration>.15){const end=audioCtx.currentTime+duration;gain.gain.setValueAtTime(.86,end-.15);gain.gain.linearRampToValueAtTime(0,end)}
- a.onended=()=>{if(token===memeToken){memeAudio=null;memeAudioPreview=false}};a.start(0,offset,duration);return true
+ a.onended=()=>{a.disconnect?.();gain.disconnect?.();if(token===memeToken){memeAudio=null;memeAudioPreview=false}};a.start(0,offset,duration);return true
  }catch{return false}
 }
 function memeMarkup(ev){let c=RIOT_MEME_CLIPS[ev?.clip];if(!c)return '';return '<div class="meme-top"><span>'+c.emoji+'</span><div><small>MEME MOMENT</small><strong>'+safeText(ev.title)+'</strong></div></div>'+(ev.name?'<div class=meme-name>'+safeText(ev.name)+'</div>':'')+'<p>'+safeText(ev.detail)+'</p><div class=meme-caption><span>🔊</span> '+safeText(c.name)+'</div>'}
@@ -137,7 +159,10 @@ function syncMemeMoment(s){
  const ev=s.meme,clip=RIOT_MEME_CLIPS[ev?.clip]
  if(!ev||!clip||!['results','final'].includes(s.phase)||s.id!==ev.id||memePartyMode(s.settings)==='off'||memeSeen.has(ev.key))return
  const age=Number.isFinite(s.memeAge)?s.memeAge:0,delay=Math.max(0,ev.delay-age),elapsedSinceStart=Math.max(0,age-ev.delay)
- if(elapsedSinceStart>1000||age>ev.delay+(clip.gameplaySeconds||clip.seconds)*1000)return
+ if(elapsedSinceStart>MEME_LATE_MS||age>ev.delay+(clip.gameplaySeconds||clip.seconds)*1000)return
+ const scheduledAt=performance.now()+ev.delay-age
+ // Warm only the chosen clip on guest phones; host keeps a bounded cache.
+ if(memeAudioAllowed(s))prepareMemeClip(ev.clip,true)
  memeSeen.add(ev.key);if(memeSeen.size>80)memeSeen=new Set([...memeSeen].slice(-50))
  clearTimeout(memeTimer)
  memeTimer=setTimeout(()=>{
@@ -145,7 +170,7 @@ function syncMemeMoment(s){
   $('memeMoment')?.remove?.()
   const d=document.createElement('div');d.id='memeMoment';d.className='meme-moment '+ev.kind;d.setAttribute('role','status');d.setAttribute('aria-live','polite');d.innerHTML=memeMarkup(ev)
   const section=app.querySelector('section.stack');if(section)section.prepend(d);else app.prepend(d)
-  if(memeAudioAllowed(state))playMemeClip(ev.clip,elapsedSinceStart/1000)
+  if(memeAudioAllowed(state))playMemeClip(ev.clip,elapsedSinceStart/1000,false,scheduledAt)
   // Keep the reaction visible until the next screen; no disappearing content or shifting buttons.
  },delay)
 }

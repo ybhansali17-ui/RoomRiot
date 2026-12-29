@@ -134,7 +134,7 @@ function recordMini(name,data){
  if(!miniValid(c,data.v))return
  if(c.type==='target'&&(data.v>c.sec*1000+400||data.v>data.ms+250))return
  let meta=data.meta&&typeof data.meta==='object'?Object.fromEntries(['hits','combo','misses','step','raw'].filter(k=>Number.isFinite(data.meta[k])).map(k=>[k,Math.max(0,Math.min(1000,Math.round(data.meta[k])))])):null;answers.set(name,{v:data.v,ms:Math.round(data.ms),meta})
- if(c.type==='buzzer'||players.every(p=>answers.has(p.name)))finishMiniStage();else refresh()
+ if(c.type==='buzzer'||players.every(p=>answers.has(p.name)))finishMiniStage();else answerProgress()
 }
 function miniStageScores(c,people=players,ans=answers){
  const vals=[...ans.values()].map(x=>x.v),t=c.type
@@ -190,7 +190,7 @@ function miniSubmit(v){
 }
 function miniRaw(data){
  if(role!=='player')recordMini(me,data)
- else {const id=state.id,p={type:'answer',id,value:data};conn.send(p);setTimeout(()=>{if(state?.id===id&&state.phase==='play'&&!state.done.includes(me))conn.send(p)},400)}
+ else {const id=state.id,p={type:'answer',id,value:data};conn.send(p);setTimeout(()=>{if(state?.id===id&&state.phase==='play'&&!state.done.includes(me)&&!(data.kind==='buzz'&&state.q.arc.buzzer))conn.send(p)},400)}
 }
 function portraitTile(id,extra=''){return '<span class="riot-portrait '+extra+'" style="--px:'+(id%4*100/3)+'%;--py:'+(Math.floor(id/4)*50)+'%" aria-hidden=true></span>'}
 function sceneTile(id){return '<div class="riot-scene" role=img aria-label="Study the illustrated room" style="--sx:'+(id%2*100)+'%;--sy:'+(Math.floor(id/2)*100)+'%"></div>'}
@@ -254,10 +254,13 @@ function miniDrawPads(){
  const m=miniLocal,c=m.c,el=$('miniPads')
  if(!el)return
  let items=c.type==='number'?c.display:Array.from({length:c.size},(_,j)=>c.type==='tap'?(j===m.target?'⚡':'·'):(j===m.target?(m.gold?'✨':'🥭'):j%3===0?'🍋':'🌶️'))
- el.className='mini-pads cols-'+(c.size===16?4:c.size===12?4:3)
- el.innerHTML=items.map((x,j)=>'<button class="'+(c.type==='number'&&x<m.step?'done':j===m.target&&c.type!=='number'?'active':'')+'" '+(m.watch||c.type==='number'&&x<m.step?'disabled':'')+' onpointerdown="if(event.isPrimary&&event.button===0)miniPad('+j+')" onclick="if(!event.detail)miniPad('+j+')">'+safeText(x)+'</button>').join('')
- if($('miniScore'))$('miniScore').textContent=c.type==='number'?Math.min(m.step,c.size)+' / '+c.size:Math.round(m.raw)
- if($('miniCombo'))$('miniCombo').textContent=m.combo>=3?'🔥 '+m.combo+' combo':''
+ const cls='mini-pads cols-'+(c.size===16?4:c.size===12?4:3)
+ if(el.className!==cls)el.className=cls
+ // Keep target buttons mounted during rapid play. Only changed cells repaint.
+ if(!el.children||el.children.length!==items.length)el.innerHTML=items.map((x,j)=>'<button onpointerdown="if(event.isPrimary&&event.button===0)miniPad('+j+')" onclick="if(!event.detail)miniPad('+j+')">'+safeText(x)+'</button>').join('')
+ items.forEach((x,j)=>{const b=el.children?.[j];if(!b)return;const k=c.type==='number'&&x<m.step?'done':j===m.target&&c.type!=='number'?'active':'',disabled=m.watch||c.type==='number'&&x<m.step;if(b.className!==k)b.className=k;if(b.disabled!==disabled)b.disabled=disabled;if(b.textContent!==String(x))b.textContent=x})
+ setRoomText($('miniScore'),c.type==='number'?Math.min(m.step,c.size)+' / '+c.size:Math.round(m.raw))
+ setRoomText($('miniCombo'),m.combo>=3?'🔥 '+m.combo+' combo':'')
 }
 function miniPad(j){
  const m=miniLocal,c=m.c;if(locked||m.watch||elapsed()>=c.sec*1000)return
@@ -287,9 +290,9 @@ function syncMini(s){
 function miniTick(){
  const m=miniLocal;if(!m||!state?.q?.arc||state.id!==m.id)return
  const c=m.c,a=state.q.arc,t=elapsed(),left=Math.max(0,state.q.sec*1000-t)
- if($('clock'))$('clock').textContent=c.type==='target'?'TIMER HIDDEN':c.reveal&&!m.revealed?'WATCH':c.type==='reaction'&&t<c.wait?'WAIT':c.type==='buzzer'&&!a.buzzer?(t<c.buzzReadMs?'READ':'BUZZ'):(left/1000).toFixed(1)+'s'
+ setRoomText($('clock'),c.type==='target'?'TIMER HIDDEN':c.reveal&&!m.revealed?'WATCH':c.type==='reaction'&&t<c.wait?'WAIT':c.type==='buzzer'&&!a.buzzer?(t<c.buzzReadMs?'READ':'BUZZ'):(left/1000).toFixed(1)+'s')
  if($('bar')){$('bar').hidden=c.type==='target'||c.type==='reaction'&&t<c.wait||c.type==='buzzer'&&!a.buzzer;let fraction=c.reveal&&!m.revealed?Math.max(0,(c.reveal-t)/c.reveal):left/(state.q.sec*1000);$('bar').style.transform='scaleX('+fraction+')'}
- if($('memoryClock'))$('memoryClock').textContent=Math.max(0,Math.ceil((c.reveal-t)/1000))+'s';if(c.type==='target'&&$('targetCue')&&performance.now()-m.targetStart>1300&&$('targetCue').classList.contains('go-flash')){$('targetCue').classList.remove('go-flash');$('targetCue').textContent='TIMER RUNNING · Tap STOP at the target'}
+ setRoomText($('memoryClock'),Math.max(0,Math.ceil((c.reveal-t)/1000))+'s');if(c.type==='target'&&$('targetCue')&&performance.now()-m.targetStart>1300&&$('targetCue').classList.contains('go-flash')){$('targetCue').classList.remove('go-flash');$('targetCue').textContent='TIMER RUNNING · Tap STOP at the target'}
  if(c.type==='buzzer'&&!a.buzzer&&$('buzzerButton')&&t>=c.buzzReadMs&&!m.buzzed&&!m.buzzOpened){m.buzzOpened=true;$('buzzerButton').textContent='BUZZ!';$('buzzerButton').disabled=m.watch;if($('buzzerNote'))$('buzzerNote').textContent='BUZZ NOW · First to buzz gets the answer box';riotFx('buzzer')}
  if(c.type==='reaction'&&$('miniSignal')){let sig=$('miniSignal'),cue=t>=c.wait?'GO':t>=c.fake&&t<c.fake+320?'FAKE':'WAIT';if(sig.dataset.cue!==cue){sig.dataset.cue=cue;sig.textContent=cue==='GO'?'GO!':cue==='FAKE'?'NOT YET!':'WAIT…';if(cue==='GO')riotFx('go');else if(cue==='FAKE')riotFx('miss')}}
  if(c.reveal&&!m.revealed&&t>=c.reveal){m.revealed=true;riotFx('memory');miniRenderBody()}if(left>0&&Math.ceil(left/1000)<m.lastTick&&c.type!=='target'&&c.type!=='reaction'){m.lastTick=Math.ceil(left/1000);riotFx('last',m.lastTick)}

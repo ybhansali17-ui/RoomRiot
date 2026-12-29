@@ -3,7 +3,7 @@ const CHAIR_CLAIM_MS=3800
 let chairBufferPromise,chairMusicSource,chairMusicEpoch=0,chairPending=-1,chairFxDone=false
 function prepareChairMusic(){
  if(!audioCtx)return Promise.resolve(null)
- if(!chairBufferPromise)chairBufferPromise=fetch('chair-party.mp3?v=1').then(r=>{if(!r.ok)throw Error('Track unavailable');return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(()=>null)
+ if(!chairBufferPromise)chairBufferPromise=fetch('chair-party.mp3?v=1').then(r=>{if(!r.ok)throw Error('Track unavailable');return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(()=>{chairBufferPromise=null;return null})
  return chairBufferPromise
 }
 function stopChairMusic(){
@@ -65,7 +65,10 @@ function recordChair(name,v){
  const outcome={name,seat:v.seat,status,owner,reaction:status==='safe'?Math.max(0,Math.round(hostElapsed-q.wait)):null,stage:c.stage};c.claimHistory??=[];c.claimHistory.push(outcome)
  answers.set(name,outcome);c.outcomes.push(outcome)
  if(c.active.every(p=>answers.has(p)))finishChairStage()
- else broadcast()
+ else if(typeof queueRoomUpdate==='function'){
+  if(name===me&&typeof state!=='undefined'&&state?.phase==='play')syncChairView({...state,q,done:[...answers.keys()]})
+  queueRoomUpdate('full',150)
+ }else broadcast()
 }
 function chairLeave(name){
  if(q?.i!==24||phase!=='play')return false
@@ -143,6 +146,8 @@ function chairTap(seat){
  if(locked||state?.phase!=='play'||state.q.i!==24||!state.q.chair.active.includes(me))return
  const g=state.q,arena=$('chairArena')
  if(!arena||elapsed()>g.sec*1000)return
+ // Catch the local cue up if the timer callback was briefly delayed.
+ if(elapsed()>=g.wait&&arena.dataset.cue==='dance')chairTick(g)
  const at=arena.dataset.cue==='sit'?Math.max(g.wait,elapsed()):0
  locked=true;chairPending=seat
  if($('chairMessage'))$('chairMessage').textContent=at===0?'Early tap — checking…':'Claiming chair '+(seat+1)+'…'
@@ -184,12 +189,12 @@ function chairTick(g){
  if(!arena||!ring)return
  const t=Math.max(0,elapsed()),moving=Math.min(t,g.wait)
  const angle=g.chair.angle+g.chair.direction*moving*.065
- ring.style.transform='rotate('+angle+'deg)';ring.style.setProperty('--counter',-angle+'deg')
+ if(ring._riotAngle!==angle){ring._riotAngle=angle;ring.style.transform='rotate('+angle+'deg)';ring.style.setProperty('--counter',-angle+'deg')}
  if(t>=g.wait&&arena.dataset.cue==='dance'){
   arena.dataset.cue='sit';arena.dataset.music='stopped';stopChairMusic();$('chairCue').textContent='SIT!';$('chairCueSub').textContent='Tap a chair'
   riotFx('buzzer');if(navigator.vibrate)navigator.vibrate(45)
  }
- if($('clock'))$('clock').textContent=t<g.wait?'♫ LIVE':Math.max(0,(g.sec*1000-t)/1000).toFixed(1)+'s'
+ setRoomText($('clock'),t<g.wait?'♫ LIVE':Math.max(0,(g.sec*1000-t)/1000).toFixed(1)+'s')
  if(t>=g.sec*1000){
   clearInterval(beat);stopChairMusic()
   if(!locked){locked=true;$('chairMessage').textContent='Time! Waiting for results…'}
