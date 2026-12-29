@@ -2,7 +2,7 @@
 const RIOT_GUIDES=[
  ['Chase the lightning.','Tap only the glowing ⚡ tile.','The tile moves after every tap; keep finding it quickly.','Misses break your combo.','Reach the goal for 100 points; combos help you get there.','⚡ → tap → ⚡'],
  ['Read the ink, not the word.','Look at the colour of the big word.','Ignore what the word actually says.','Tap the matching colour before time ends.','Correct answers earn up to 100; faster is better.','If “RED” is blue, choose Blue.'],
- ['Spot the different picture.','Scan the grid of similar objects.','Find the one picture that looks different or faces the opposite way.','Tap that tile once.','Correct, faster finds score more.','Red apples and one green apple → tap the green apple.'],
+ ['Find the one different emoji.','Scan the rows carefully; every tile except one is identical.','Spot the tiny difference in expression, shape or colour.','Tap the odd emoji once before time runs out.','Correct, faster finds score more.','😃 😃 😄 😃 → tap 😄.'],
  ['Be the quickest on green.','Wait while the button says WAIT or NOT YET.','Start only when it turns green and says GO.','Tap immediately after GO.','Fast reaction earns more; an early tap earns zero.','🔴 WAIT → 🟡 NOT YET → 🟢 GO'],
  ['Count the target picture.','Look at the object to count before scanning the grid.','Count only matching pictures during WATCH.','When ANSWER NOW appears, type the total.','An exact answer scores up to 100.','Two cherries among other fruit → enter 2.'],
  ['Remember the sequence.','Memorise the digits or letters during WATCH.','The sequence disappears before you answer.','Type every character in the original order, without spaces.','An exact sequence scores up to 100.','3 7 2 9 → type 3729'],
@@ -58,12 +58,12 @@ function renderLibrary(){
  if(!$('libraryResults'))return
  const cats=['All',...riotCategories.map(x=>x[0])],query=libraryQuery.trim().toLowerCase()
  $('libraryFilters').innerHTML=cats.map(cat=>'<button class="'+(libraryCategory===cat?'hot':'quiet')+'" aria-pressed="'+(libraryCategory===cat)+'" onclick="libraryCategory=\''+cat+'\';renderLibrary()">'+cat+'</button>').join('')
- const ids=games.map((_,i)=>i).filter(i=>(libraryCategory==='All'||categoryOf(i)===libraryCategory)&&(!query||[games[i][0],categoryOf(i),...guideFor(i)].join(' ').toLowerCase().includes(query)))
+ const ids=games.map((_,i)=>i).filter(i=>isPlayableGame(i)&&(libraryCategory==='All'||categoryOf(i)===libraryCategory)&&(!query||[games[i][0],categoryOf(i),...guideFor(i)].join(' ').toLowerCase().includes(query)))
  $('libraryResults').innerHTML=ids.length?ids.map(i=>'<article class=library-game style="--game-colour:'+games[i][3]+'"><div class=library-card-head><span class=library-icon>'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h3>'+safeText(games[i][0])+'</h3></div></div><p>'+safeText(guideFor(i)[0])+'</p><div class=pair><button class=quiet onclick="openGameGuide('+i+',\'library\')">How to play</button><button class=hot onclick="openGameGuide('+i+',\'practice\')">Try solo →</button></div></article>').join(''):'<p class=empty-library>No matching games. Try another search.</p>'
 }
 function closeGameGuide(){if(guideDialog){try{guideDialog.close()}catch{}guideDialog.remove();guideDialog=null}}
 function openGameGuide(i,context='library'){
- closeGameGuide();const g=games[i];if(!g)return
+ closeGameGuide();const g=games[i];if(!g||!isPlayableGame(i))return
  const dialog=document.createElement('dialog');guideDialog=dialog;dialog.className='game-guide-dialog';dialog.setAttribute('aria-labelledby','guideTitle')
  let active=context==='active';dialog.innerHTML='<div class=guide-modal-head><div class=guide-modal-title><span class=library-icon style="--game-colour:'+g[3]+'">'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h2 id=guideTitle>'+safeText(g[0])+'</h2></div></div><button class=quiet aria-label="Close rules" onclick="closeGameGuide()">×</button></div>'+(active?'<p class=guide-running>⏱️ The round timer continues while rules are open.</p>':'')+guideMarkup(i)+(context==='practice'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':context==='library'?'<button class=hot onclick="closeGameGuide();openGameGuide('+i+',\'practice\')">Try this game →</button>':'<button class=hot onclick="closeGameGuide()">Got it</button>')
  document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();closeGameGuide()});dialog.addEventListener('click',e=>{if(e.target===dialog)closeGameGuide()})
@@ -94,7 +94,7 @@ async function copyInvite(){let link=location.href.split(/[?#]/)[0]+'?join='+cod
 const RIOT_GAME_STUDIO=[
  ['arcade','CHASE THE TARGET','Tap only the lit tile', ['Find','⚡ · ·'],['Tap','· ⚡ ·'],['Repeat','· · ⚡']],
  ['ink','COLOUR LAB','Ignore the written word', ['Read','RED'],['Look at ink','Blue'],['Choose','BLUE ✓']],
- ['tiles','SPOT THE DIFFERENCE','Tap the one different picture', ['Scan','🍎 🍎 🍏'],['Find','🍏'],['Choose','Tile 3 ✓']],
+ ['tiles','SPOT THE DIFFERENCE','Find the one different emoji', ['Scan','😃 😃 😄'],['Find','😄'],['Choose','Tile 3 ✓']],
  ['signal','REACTION TRACK','Wait for the GO signal', ['Wait','WAIT'],['Signal','GO!'],['React','TAP ✓']],
  ['count','COUNT LAB','Watch the target objects', ['Target','🍓'],['Count','🍓 🍒 🍓'],['Answer','2']],
  ['memory','MEMORY VAULT','Remember the exact sequence', ['Watch','3 7 2 9'],['Hide','• • • •'],['Enter','3729']],
@@ -146,6 +146,7 @@ const RIOT_GAME_STUDIO=[
 ]
 function qualityProfile(i){return RIOT_GAME_STUDIO[i]||['quiz','QUICK QUIZ','Choose one answer',['Read','Question'],['Think','Options'],['Choose','Answer']]}
 function qualityArt(text,i,j){
+ if(i===2)return '<div class="demo-value odd-demo">'+safeText(text)+'</div>';
  if(text==='portraits')return '<div class=demo-faces>'+[0,6,14].map(p=>pairedPortrait(p)).join('')+'</div>';
  if(text==='portraitpair')return '<div class=demo-faces>'+[0,1].map(p=>pairedPortrait(p)).join('')+'</div>';
  const special=i===1&&j===0?' demo-ink':i===3&&j===1||i===9&&j===1||i===24&&j===1||i===31&&j===1?' demo-go':i===9&&j===2?' demo-stop':''
@@ -196,6 +197,7 @@ function qualityBreakOutcome(own,c){
  if(!own)return {label:'Room results',tone:'neutral'}
  if(own.eligible===false)return {label:'Your story · not scored',tone:'neutral'}
  if(!own.attempt)return {label:own.label.startsWith('No answer')?'Time expired':'Not scored',tone:'neutral'}
+ if(c.type==='odd')return own.correct?{label:own.points>=90?'Eagle eyes!':'Spotted it!',tone:'win'}:{label:'The grid got you!',tone:'miss'}
  if(own.points===100)return {label:'Perfect!',tone:'win'}
  if(own.points>=75)return {label:'Great round!',tone:'win'}
  if(own.points>0)return {label:'Points on the board',tone:'partial'}

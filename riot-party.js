@@ -1,16 +1,18 @@
 const riotDefaults={difficulty:'normal',vibe:'mixed',playerCountHint:'auto',teamCount:0,autoAdvance:true,music:true,memes:'all',memeModeChosen:false,chaos:false,finalExperience:true,pace:'normal',durations:{},readyCheck:true,suddenDeath:true}
 let riotSettings={...riotDefaults},partySourceMode=null,riotRestoring=false,autoTimer,autoUntil=0,interlude=null,interludeBuffer=null,interludePromise=null,interludeToken=0
 const TEAM_NAMES=['Lime','Coral','Violet','Ice'],TEAM_COLORS=['#d9ff50','#ff809a','#ba9aff','#68e7ef']
-const riotCategories=[['Reflex',[0,1,2,3,9,17,18,24,31,50]],['Brain',[4,5,6,7,8,20,21,26,27,30,32,33,34,35,36,37,39,48]],['Desi',[11,12,13,14,15,16,42]],['World',[38]],['Social',[10,19,22,23,25,28,29,40,41,43,44,45,46,47,49]]]
+const RIOT_RETIRED_GAMES=new Set([11,13]);
+function isPlayableGame(i){return Number.isInteger(i)&&i>=0&&i<games.length&&!RIOT_RETIRED_GAMES.has(i)}
+const riotCategories=[['Reflex',[0,1,2,3,9,17,18,24,31,50]],['Brain',[4,5,6,7,8,20,21,26,27,30,32,33,34,35,36,37,39,48]],['Desi',[12,14,15,16,42]],['World',[38]],['Social',[10,19,22,23,25,28,29,40,41,43,44,45,46,47,49]]]
 const categoryOf=i=>riotCategories.find(([_,a])=>a.includes(i))?.[0]||'Party'
-const riotPresets={all:null,family:[6,7,8,12,14,16,21,22,24,26,34,38,40,42,43,44,45,46,47,48,50],quick:[0,1,2,4,7,8,17,19,20,34,35,36,42,48,50],party:[11,16,19,22,23,24,25,29,40,10,28,41,42,43,44,45,46,47,48,49,50],desi:[11,12,13,14,15,16,42,46],social:[19,22,23,25,29,10,16,40,41,43,44,45,46,47,49],brain:[4,5,6,7,8,20,21,26,27,30,32,33,34,35,36,37,38,39,48],reflex:[0,1,2,3,9,17,18,24,31,50],chairs:[24]}
+const riotPresets={all:null,family:[6,7,8,12,14,16,21,22,24,26,34,38,40,42,43,44,45,46,47,48,50],quick:[0,1,2,4,7,8,17,19,20,34,35,36,42,48,50],party:[16,19,22,23,24,25,29,40,10,28,41,42,43,44,45,46,47,48,49,50],desi:[12,14,15,16,42,46],social:[19,22,23,25,29,10,16,40,41,43,44,45,46,47,49],brain:[4,5,6,7,8,20,21,26,27,30,32,33,34,35,36,37,38,39,48],reflex:[0,1,2,3,9,17,18,24,31,50],chairs:[24]}
 /* Social matching/majority and anonymous voting need at least three real people.
    Room Median needs three estimates to avoid a guaranteed two-player tie. */
 const RIOT_GROUP_ONLY=new Set([10,16,22,23,25,29,40,41,43,44,46,47,49])
 function minPlayersForGame(i){return RIOT_GROUP_ONLY.has(i)?3:2}
-function gameSupportsPlayers(i,count){return count>=minPlayersForGame(i)}
+function gameSupportsPlayers(i,count){return isPlayableGame(i)&&count>=minPlayersForGame(i)}
 function activePartyCount(ps=players){return ps.filter(p=>p.online!==false).length}
-function presetGames(v=pack){return riotPresets[v]||arcade}
+function presetGames(v=pack){return (riotPresets[v]||arcade).filter(isPlayableGame)}
 function setupGamePool(v=pack){return presetGames(v).filter(i=>riotSettings.playerCountHint!=='2'||gameSupportsPlayers(i,2))}
 function duelReplacements(ids,preferred=presetGames(),seed=code,already=[]){
  const original=new Set(ids.filter(i=>gameSupportsPlayers(i,2))),used=new Set([...original,...already])
@@ -21,6 +23,7 @@ function duelReplacements(ids,preferred=presetGames(),seed=code,already=[]){
  return out
 }
 function effectivePartyLineup(count=activePartyCount(),sourceMode=partySourceMode||mode,source=lineup){
+ source=sourceMode==='rare'?source:source.filter(isPlayableGame)
  const ids=sourceMode==='rare'?source.map(()=>10):source
  if(count!==2)return {mode:sourceMode,entries:[...source],ids:[...ids],replaced:0,restricted:false}
  const replacementCount=ids.filter(i=>!gameSupportsPlayers(i,2)).length
@@ -29,6 +32,9 @@ function effectivePartyLineup(count=activePartyCount(),sourceMode=partySourceMod
  return {mode:'mix',entries:adapted,ids:adapted,replaced:replacementCount,restricted:true,switched:sourceMode==='rare'}
 }
 function adaptRemainingForDuel(){
+ if(round>=n)return
+ // Preserve completed rounds and stable IDs; never start a retired game.
+ deck=[...deck.slice(0,round),...deck.slice(round).filter(x=>isPlayableGame(x[0]))];n=deck.length
  if(role!=='host'||activePartyCount()!==2||round>=n)return
  const remaining=deck.slice(round),ids=remaining.map(x=>x[0]);if(ids.every(i=>gameSupportsPlayers(i,2)))return
  const eligible=duelReplacements(ids,presetGames(),code+':'+round,deck.slice(0,round).map(x=>x[0]))
@@ -53,9 +59,10 @@ function partyPool(){return mode==='rare'?funPool('rare',[...rare,...riotRare]):
 function partyChoosePack(v){pack=v;let num=$('num'),old=Number(num.value)||5,pool=partyPool();if(v==='custom'){lineup=[...lineup];partyRenderLineup();return}num.disabled=false;num.innerHTML=[1,3,5,7,10,15,20,25,30,35,pool.length].filter((x,i,a)=>x<=pool.length&&a.indexOf(x)===i).sort((a,b)=>a-b).map(x=>'<option>'+x+'</option>').join('');num.value=[...num.options].some(o=>+o.value===old)?old:pool.length<5?pool.length:5;partyRoll()}
 function partyRoll(){if(pack==='custom'){partyRenderLineup();return}let pool=partyPool(),count=Number($('num').value)||5;if(mode==='rare')lineup=funRareLineup(count,[...rare,...riotRare]);else lineup=shuffle(pool).slice(0,count);partyRenderLineup();ping(630,6)}
 function partyEdit(i,dir){pack='custom';if(dir===0)lineup.splice(i,1);else if(i+dir>=0&&i+dir<lineup.length)[lineup[i],lineup[i+dir]]=[lineup[i+dir],lineup[i]];partyRenderLineup()}
-function partyAdd(i){if(riotSettings.playerCountHint==='2'&&!gameSupportsPlayers(i,2))return;if(!lineup.includes(i)){lineup.push(i);partyRenderLineup();ping()}}
+function partyAdd(i){if(!isPlayableGame(i))return;if(riotSettings.playerCountHint==='2'&&!gameSupportsPlayers(i,2))return;if(!lineup.includes(i)){lineup.push(i);partyRenderLineup();ping()}}
 function partyRenderLineup(){
  if(!$('list'))return
+ if(mode==='mix')lineup=lineup.filter(isPlayableGame)
  document.querySelectorAll('[id^=preset-]').forEach(b=>b.className=b.id==='preset-'+pack?'hot':'quiet')
  $('num').disabled=pack==='custom';if(pack==='custom'){$('num').innerHTML='<option>'+lineup.length+'</option>'}
  $('openRiot').disabled=!lineup.length;$('openRiot').textContent='Open lobby · '+lineup.length+' game'+(lineup.length===1?'':'s')+' →'

@@ -1,0 +1,38 @@
+/* v18: neutral dark canvas and coherent surfaces. Accent colour is a cue, not a wash. */
+:root{color-scheme:dark;--riot-canvas:#101217;--riot-panel:#1a1e26;--riot-field:#13171e;--riot-border:#343b48;--riot-text:#f5f6fa;--riot-muted:#b8c0cf}
+html{background:var(--riot-canvas)}
+body,body:is([data-phase="ready"],[data-phase="intro"],[data-phase="play"],[data-phase="vote"],[data-phase="spy-vote"],[data-phase="mini-ready"],[data-phase="mini-break"],[data-phase="chair-break"],[data-phase="results"],[data-phase="final"],[data-phase="lobby"]){background-color:var(--riot-canvas)!important;background-image:radial-gradient(ellipse at 90% 0%,#252a3c65,transparent 60%);color:var(--riot-text)}
+body::before,body:is([data-phase="ready"],[data-phase="intro"],[data-phase="play"],[data-phase="vote"],[data-phase="spy-vote"],[data-phase="mini-ready"],[data-phase="mini-break"],[data-phase="chair-break"])::before{opacity:.14;animation:none;background:radial-gradient(ellipse at 14% 12%,var(--a),transparent 36%)}
+body[data-phase] {--studio-panel:#1a1e27;--studio-deep:#13171e;--studio-ink:#f5f6fa;--studio-line:#343b48;--studio-muted:#b8c0cf}
+body[data-phase="play"][data-game-theme],body[data-phase="mini-ready"][data-game-theme],body[data-phase="mini-break"][data-game-theme]{--studio-panel:#1a1e27;--studio-deep:#13171e;--studio-line:#343b48}
+.panel,aside,dialog,.line,.rank{background-color:var(--riot-panel);border-color:var(--riot-border)}
+.setup .panel, .game-guide-dialog,.library-game{background:var(--riot-panel);border-color:var(--riot-border)}
+body p,footer{color:var(--riot-muted)}
+body[data-phase="intro"] header,body[data-phase="intro"] footer{color:var(--riot-muted)}
+body[data-phase="intro"] .brand,body[data-phase] .brand{color:#dbff60}
+body[data-phase] .brand b{color:#ff72b8}
+.quiet{background:#252b35;color:#f5f6fa;border:1px solid #414956}
+button.hot{color:#101217}
+input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{color:var(--riot-text);background-color:var(--riot-field);border-color:#48515f;color-scheme:dark}
+input::placeholder,textarea::placeholder{color:#a8b1c1;opacity:1}
+select option{background:#171b23;color:#f5f6fa}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.studio-play{box-shadow:0 12px 30px #0003}
+.studio-play .studio-options:not(.odd-grid):not(.pattern-picks):not(.missing-picks) button:not([data-choice=true]):not([data-choice=false]):not([data-choice=invented]){background:var(--studio-deep);border-color:#48515f;color:var(--riot-text)}
+.studio-play .studio-options.studio-binary button[data-choice=true]{background:#174635;color:#e0fff1;border-color:#6bbf95}
+.studio-play .studio-options.studio-binary button[data-choice=false],.studio-play .studio-options.studio-binary button[data-choice=invented]{background:#4d2939;color:#fff0f5;border-color:#d7869e}
+.studio-play .challenge-mode{background:color-mix(in srgb,var(--a) 8%,var(--studio-deep))}
+.studio-play .mini-note{color:var(--riot-muted)}
+body[data-game-theme="chairs"] .studio-play{background:radial-gradient(ellipse at 50% 55%,#2b2945,#191c26 72%)}
+body[data-phase=vote] section>.row{background:#1a1e26}
+/* Identical typography and tiles, no layout/animation clues that give the outlier away. */
+.odd-emoji,.odd-demo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;font-weight:400;font-variant-emoji:emoji;letter-spacing:0;line-height:1.12;text-shadow:none}
+.studio-play .odd-grid.emoji-odd{width:100%;max-width:540px;grid-template-columns:repeat(var(--odd-cols),minmax(0,1fr));gap:clamp(3px,1vw,6px)!important;container-type:inline-size}
+.studio-play .odd-grid.emoji-odd button{display:grid;place-items:center;aspect-ratio:1;min-width:0;min-height:0!important;padding:0!important;width:100%;border:1px solid #394250!important;border-radius:8px;background:#202631!important;box-shadow:none;overflow:hidden;animation:none!important;transform:none;font-size:clamp(19px,calc(86cqi / var(--odd-cols)),40px);line-height:1}
+.studio-play .odd-grid.emoji-odd button .odd-emoji{font-size:inherit;display:block;white-space:nowrap}
+.studio-play .odd-grid.emoji-odd button:focus-visible{outline:2px solid var(--a);outline-offset:-2px}
+@media(hover:hover){.studio-play .odd-grid.emoji-odd button:hover:not(:disabled){border-color:#98a3b6!important;background:#2b3442!important}}
+.studio-play .odd-grid.emoji-odd button:active:not(:disabled){background:#374256!important;border-color:var(--a)!important}
+.studio-play[data-mechanic=odd]{padding:clamp(7px,1.6vw,15px);gap:10px!important}
+.outlier-reveal .odd-emoji{font-size:48px;background:#202631;border:1px solid #4b5668;border-radius:12px;padding:8px;display:grid;place-items:center}
+@media(max-width:420px){.studio-play .odd-grid.emoji-odd{gap:3px!important}.studio-play .odd-grid.emoji-odd button{border-radius:6px}}

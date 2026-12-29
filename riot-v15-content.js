@@ -113,7 +113,17 @@ const RIOT_PROP_ATLAS=['🪑','💃','⚡','🥭','✨','🌶️','🍋','🪨',
 const RIOT_ART_NAMES={'🍓':'Strawberry','🍒':'Cherries','🍉':'Watermelon','🍑':'Peach','🥭':'Mango','🍋':'Lemon','🍊':'Orange','🍏':'Green apple','🍌':'Banana','🍍':'Pineapple','🍎':'Red apple','🥝':'Kiwi','🏀':'Basketball','⚽':'Football','🏐':'Volleyball','🏈':'American football','🎾':'Tennis ball','🎳':'Bowling ball','🧁':'Cupcake','🍩':'Doughnut','🍪':'Cookie','🍕':'Pizza','🍔':'Burger','🍟':'Fries','🎸':'Guitar','🎧':'Headphones','🎺':'Trumpet','🥁':'Drum','📷':'Camera','🎮':'Game controller','🚗':'Car','🚕':'Taxi','🚌':'Bus','🚀':'Rocket','🌵':'Cactus','🦋':'Butterfly','🪑':'Chair','💃':'Dancer','⚡':'Lightning','✨':'Golden mango','🌶️':'Chilli','🪨':'Rock','📄':'Paper','✂️':'Scissors','⭐':'Star','💎':'Gem'};
 const RIOT_VISUAL_THEMES=[['🍓','🍒','🍉','🍑'],['🥭','🍋','🍊','🍑'],['🍎','🍏','🍐','🍊'],['🍌','🍍','🥭','🍋'],['🏀','⚽','🏐','🏈'],['🎾','🏀','⚽','🎳'],['🧁','🍩','🍪','🍰'],['🍕','🍔','🍟','🌮'],['🎸','🎧','🎺','🥁'],['📷','🎮','🎧','🎸'],['🚗','🚕','🚌','🚀'],['🌵','🦋','🌺','🌻']];
 const RIOT_VISUAL_PAIRS=[['🍎','🍏'],['🍊','🍑'],['🥭','🍋'],['🧁','🍩'],['🏀','🏐'],['🚗','🚕'],['🍪','🍩'],['🍓','🍒'],['🎧','🎮'],['🎾','🎳'],['🍍','🍋'],['🍑','🍊']];
-function oddVisualQuestion(level){if(level===2){let base=uniquePrompt('odd-flip',['🎸','🚀','🚗','🚕','🍌','🚌','🍉']),size=36,key=Math.floor(Math.random()*size),flips=Array(size).fill(Math.random()<.5);flips[key]=!flips[key];return {type:'odd',prompt:'One picture faces the opposite way. Find it!',options:Array(size).fill(base),key,flips,cols:6,sec:9,explain:'Tile '+(key+1)+' is mirrored.'}}let pair=uniquePrompt('visual-odd',RIOT_VISUAL_PAIRS),[base,odd]=Math.random()<.5?pair:[pair[1],pair[0]],size=[16,25,36][level],key=Math.floor(Math.random()*size),options=Array(size).fill(base);options[key]=odd;return {type:'odd',prompt:'Spot the one different image',options,key,cols:Math.sqrt(size),sec:[7,7,8][level],explain:'The different image was '+(RIOT_ART_NAMES[odd]||odd)+' at tile '+(key+1)+'.'}}
+// Exact emoji choices supplied for Odd Squad. All tiles use the same native font.
+const RIOT_ODD_EMOJI=[...new Set(['🥰','🥹','😃','😄','🙂‍↕️','🙂‍↔️','💩','🥴','🤮','😪','🌛','😷','🤢','🫨','😫','🔥','🩷','💓','💌','🫀','🩸'])]
+const RIOT_ODD_CLOSE=[['😃','😄'],['🙂‍↕️','🙂‍↔️'],['🥴','😫'],['🥹','🥰'],['🤢','🤮'],['😷','🤢'],['😪','😫'],['🫨','🥴'],['🩷','💓'],['💓','💌'],['💌','🩷'],['🫀','🩸']]
+const RIOT_ODD_EXTRA=[['💩','🌛'],['🔥','🩸'],['🌛','😪'],['💩','🤮'],['🔥','🫀']]
+function oddVisualQuestion(level){
+ level=Math.min(2,Math.max(0,Number(level)||0));
+ // Never reuse the same pair within the pool until the entire pool is exhausted.
+ const pair=uniquePrompt('odd-emoji-'+level,level<2?[...RIOT_ODD_CLOSE,...RIOT_ODD_EXTRA]:RIOT_ODD_CLOSE);
+ const [base,odd]=Math.random()<.5?pair:[pair[1],pair[0]],cols=[6,7,8][level],size=cols*cols,key=Math.floor(Math.random()*size),options=Array(size).fill(base);options[key]=odd;
+ return {type:'odd',prompt:'Find the one different emoji',options,key,emojiOnly:true,cols,sec:[11,12,13][level],explain:'Row '+(Math.floor(key/cols)+1)+', column '+(key%cols+1)+' was the odd one.'}
+}
 function doublePortraitQuestion(level){let size=[8,10,12][level],pool=shuffle(Array.from({length:12},(_,j)=>j)),duplicate=pool[0],display=shuffle([duplicate*2,duplicate*2+1,...pool.slice(1,size-1).map(id=>id*2+Math.floor(Math.random()*2))]),key=display.flatMap((id,j)=>Math.floor(id/2)===duplicate?[j]:[]);return {type:'double',prompt:'Find the same person in TWO different portraits',display,key,cols:4,sec:[13,15,17][level],explain:'The two images show the same person with different expressions or poses.'}}
 function spriteArt(kind,id,cols,rows,alt='',extra=''){
  if(!Number.isInteger(id)||id<0||id>=cols*rows)return '';
