@@ -10,13 +10,23 @@ const RIOT_MEME_CLIPS={
  'cha-maila':{name:'Cha Maila',emoji:'🤯',seconds:1.71},
  'laugh':{name:'Laugh',emoji:'😂',seconds:2.59},
  'eww':{name:'Eww Brother Eww',emoji:'😬',seconds:5.22},
- 'fbi':{name:'FBI Open Up!',emoji:'🚨',seconds:3.4}
+ 'fbi':{name:'FBI Open Up!',emoji:'🚨',seconds:3.4},
+ "baburao":{"name":"Ye Baburao Ka Style Hai","emoji":"😎","seconds":1.8,"info":"Flawless game or champion"},
+ "beautiful":{"name":"So Beautiful","emoji":"✨","seconds":5.22,"info":"Winning drawing"},
+ "aloo-sona":{"name":"Aloo Sona Machine","emoji":"🥔","seconds":6.35,"info":"Exceptional comeback"},
+ "totla":{"name":"Totla Seth","emoji":"🎙️","seconds":12.04,"info":"Preview only · never targets a player","previewOnly":true},
+ "paisa":{"name":"Paisa Hi Paisa","emoji":"💰","seconds":2.66,"info":"Perfect Risk It score"},
+ "baigan":{"name":"Ai Baigan","emoji":"🍆","seconds":2.59,"info":"Unexpected slump after a great game"},
+ "wah":{"name":"Wah Sab Ji Wah","emoji":"👏","seconds":1.52,"info":"Outstanding performance"},
+ "bulati":{"name":"Woh Bulati Hai Magar","emoji":"🛡️","seconds":7.73,"info":"Winning by playing safe"},
+ "uthale":{"name":"Uthale Re Deva","emoji":"🙈","seconds":3.42,"info":"Early chair claim or dramatic setback"},
+ "prabhu":{"name":"He Prabhu","emoji":"😱","seconds":5.54,"info":"Major leaderboard upset"}
 }
 const MEME_COOLDOWN=45000, MEME_DELAY=2700
 let riotMemeState={session:'',events:[],event:null},memeSeen=new Set(),memeTimer,memeHide,memeAudio,memeToken=0,memeAudioPreview=false
 const memeBuffers=new Map(),memeLoads=new Map()
-function prepareMemeClip(clip){if(!audioCtx||!RIOT_MEME_CLIPS[clip])return Promise.resolve(null);if(memeBuffers.has(clip))return Promise.resolve(memeBuffers.get(clip));if(memeLoads.has(clip))return memeLoads.get(clip);let p=fetch('riot-assets/memes/'+clip+'.mp3?v=10').then(r=>{if(!r.ok)throw Error('Meme unavailable');return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).then(b=>{memeBuffers.set(clip,b);return b}).catch(()=>null).finally(()=>memeLoads.delete(clip));memeLoads.set(clip,p);return p}
-function prepareMemeClips(){if(audioCtx)for(const clip of Object.keys(RIOT_MEME_CLIPS))prepareMemeClip(clip)}
+function prepareMemeClip(clip){if(!audioCtx||!RIOT_MEME_CLIPS[clip])return Promise.resolve(null);if(memeBuffers.has(clip))return Promise.resolve(memeBuffers.get(clip));if(memeLoads.has(clip))return memeLoads.get(clip);let p=fetch('riot-assets/memes/'+clip+'.mp3?v=10.1').then(r=>{if(!r.ok)throw Error('Meme unavailable');return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).then(b=>{memeBuffers.set(clip,b);return b}).catch(()=>null).finally(()=>memeLoads.delete(clip));memeLoads.set(clip,p);return p}
+function prepareMemeClips(){if(audioCtx)for(const clip of Object.keys(RIOT_MEME_CLIPS))if(!RIOT_MEME_CLIPS[clip].previewOnly)prepareMemeClip(clip)}
 function resetMemeSession(session){riotMemeState={session,events:[],event:null}}
 function memePartyMode(settings){return settings?.memes==='off'?'off':settings?.memes==='all'?'all':'host'}
 function memeChoice(clip,name,title,detail,kind='celebrate'){return {clip,name,title,detail,kind}}
@@ -29,13 +39,13 @@ function chooseMeme(s,m=riotMemeState,at=Date.now()){
  const regularCap=Math.max(1,max-1), candidates=[]
  const active=name=>s.players.some(p=>p.name===name&&p.online!==false)
  const add=(clip,name,title,detail,kind='celebrate')=>{
-  if(used.has(clip)||name&&!active(name)||kind==='tease'&&(roasts.length>=2||roasted.has(name)))return
+  if(!RIOT_MEME_CLIPS[clip]||RIOT_MEME_CLIPS[clip].previewOnly||used.has(clip)||name&&!active(name)||kind==='tease'&&(roasts.length>=2||roasted.has(name)))return
   candidates.push(memeChoice(clip,name,title,detail,kind))
  }
  if(s.phase==='final'){
   if(s.ledger?.length&&s.ledger.every(r=>r.skipped)||s.players.length<2)return null
   const rows=[...s.players].sort((a,b)=>b.score-a.score),winner=s.tie?.winner||((rows[0]?.score>rows[1]?.score&&rows[0]?.score>0)?rows[0].name:null)
-  if(winner&&active(winner)){for(const c of ['cha-maila','abhi-maja','laugh'])add(c,winner,s.tie?.winner?'Sudden-death champion':'Party champion',s.tie?.winner?'Won the final showdown!':rows.find(p=>p.name===winner).score+' total points')}
+  if(winner&&active(winner)){for(const c of ['baburao','cha-maila','wah','abhi-maja','laugh'])add(c,winner,s.tie?.winner?'Sudden-death champion':'Party champion',s.tie?.winner?'Won the final showdown!':rows.find(p=>p.name===winner).score+' total points')}
   return candidates[0]||null
  }
  if(events.length>=regularCap||last&&s.round-last.round<2)return null
@@ -53,16 +63,32 @@ function chooseMeme(s,m=riotMemeState,at=Date.now()){
  if(g.i===25&&g.spy?.caught)add('fbi',g.spy.undercover,'Undercover exposed','The room figured it out!','tease')
  if(g.i===24&&g.chair?.winner){
   const eliminated=(g.chair.history||[]).filter(x=>x.stage===g.chair.stage&&['taken','early','missed'].includes(x.status)&&active(x.name))
-  if(eliminated.length===1)add('khatam',eliminated[0].name,'Final chair eliminated','The last seat went to '+g.chair.winner,'tease')
+  if(eliminated.length===1){const e=eliminated[0],clips=e.status==='early'?['uthale','khatam']:['khatam','uthale'];for(const clip of clips)add(clip,e.name,'Final chair eliminated','The last seat went to '+g.chair.winner,'tease')}
  }
  if(g.i===22&&uniqueTop&&top.votes>=2&&top.entry)add('laugh',top.name,'Comedy crown',top.votes+' votes for the winning reply!')
+ if(g.i===23&&uniqueTop&&top.votes>=2&&top.entry)add('beautiful',top.name,'Drawing masterpiece',top.votes+' votes for the winning sketch!')
+ // A perfect Risk It round requires risking and winning every challenge.
+ if(g.i===28&&uniqueTop&&g.arc?.total>=3){
+  const history=(g.arc.history||[]).map(stage=>stage.find(p=>p.name===top.name))
+  if(history.length===g.arc.total&&history.every(r=>r?.points===100&&r.correct===1&&r.attempt===1))add('paisa',top.name,'Paisa hi paisa!',g.arc.total+' successful risks · 100 points')
+  const safe=history.filter(r=>r?.label==='Played safe').length
+  if(history.length===g.arc.total&&safe>=2&&top.points>=50)add('bulati',top.name,'Temptation resisted','Played safe '+safe+' times and still won!')
+ }
  // Use a creative reaction only on a clear outcome with several actual entries.
  const entries=rows.filter(r=>r.entry)
  if([22,23].includes(g.i)&&entries.length>=4&&uniqueBottom&&bottom.entry&&bottom.votes===0&&top.votes>=3)add('eww',bottom.name,'The room was not convinced','A tough creative vote!','tease')
  // True rank movement, not arbitrary last place. No missed/away-player roasts.
- if(prev&&uniqueTop&&old(top.name)&&now(top.name)&&old(top.name).rank-now(top.name).rank>=3)add('cha-maila',top.name,'What a comeback!','Up '+(old(top.name).rank-now(top.name).rank)+' places')
- if(prev){const leaders=prev.scores.filter(p=>p.rank===1&&active(p.name));if(leaders.length===1){let leader=leaders[0],cur=now(leader.name),r=rows.find(x=>x.name===leader.name);if(cur&&r?.attempt>0&&cur.rank>=3&&leader.score>Math.max(0,...prev.scores.filter(p=>p.name!==leader.name).map(p=>p.score)))add('hey-ma',leader.name,'Lead lost!','From first to #'+cur.rank,'tease')}}
- if(rows.length>=3&&uniqueBottom&&top.points>=80&&bottom.points<=15&&bottom.attempt>=2&&old(bottom.name)&&now(bottom.name)&&now(bottom.name).rank-old(bottom.name).rank>=2)add('damage',bottom.name,'A brutal round','Down '+(now(bottom.name).rank-old(bottom.name).rank)+' places','tease')
+ if(prev&&uniqueTop&&old(top.name)&&now(top.name)&&old(top.name).rank-now(top.name).rank>=3){
+  const jump=old(top.name).rank-now(top.name).rank
+  for(const clip of jump>=4?['aloo-sona','cha-maila']:['cha-maila','aloo-sona'])add(clip,top.name,'What a comeback!','Up '+jump+' places')
+ }
+ if(prev){const leaders=prev.scores.filter(p=>p.rank===1&&active(p.name));if(leaders.length===1){let leader=leaders[0],cur=now(leader.name),r=rows.find(x=>x.name===leader.name);if(cur&&r?.attempt>0&&cur.rank>=3&&leader.score>Math.max(0,...prev.scores.filter(p=>p.name!==leader.name).map(p=>p.score))){for(const clip of cur.rank>=4?['prabhu','hey-ma']:['hey-ma','prabhu'])add(clip,leader.name,'Lead lost!','From first to #'+cur.rank,'tease')}}}
+ if(rows.length>=3&&uniqueBottom&&bottom.attempt>=2&&bottom.points<=25&&old(bottom.name)?.points>=90)add('baigan',bottom.name,'What a plot twist!',old(bottom.name).points+' last game → '+bottom.points+' this game','tease')
+ if(rows.length>=3&&uniqueBottom&&top.points>=80&&bottom.points<=15&&bottom.attempt>=2&&old(bottom.name)&&now(bottom.name)&&now(bottom.name).rank-old(bottom.name).rank>=2){for(const clip of ['damage','uthale'])add(clip,bottom.name,'A brutal round','Down '+(now(bottom.name).rank-old(bottom.name).rank)+' places','tease')}
+ // Distinguish a genuinely exceptional performance from an ordinary winner.
+ if(uniqueTop&&top.attempt>=3&&top.correct===top.attempt&&top.points>=92&&top.points-runner.points>=10){
+  for(const clip of top.points===100?['baburao','wah']:['wah','baburao'])add(clip,top.name,top.points===100?'Absolutely flawless!':'Outstanding performance',top.correct+'/'+top.attempt+' correct · '+top.points+' points')
+ }
  const knowledge=new Set([7,8,12,13,14,15,20,34,35,36,37,38,39])
  if(uniqueBottom&&rows.length>=3&&top.points>=65&&bottom.attempt>=3&&bottom.correct===0&&bottom.points===0){
   add(knowledge.has(g.i)?'padhaai':'nonsense',bottom.name,knowledge.has(g.i)?'Back to the classroom':'Tough challenge!',bottom.attempt+' attempts without a correct answer','tease')
@@ -120,5 +146,5 @@ function previewMeme(clip){
 function memePreviewPage(){
  clearMemeMoment();wash();document.body.removeAttribute('data-phase');document.body.style.setProperty('--a','#dcff42')
  const info={'abhi-maja':'Final game or sudden death','khatam':'Final Musical Chairs elimination','damage':'Major rank drop','hey-ma':'Lost lead','nonsense':'A really tough challenge','padhaai':'Trivia or maths miss','cha-maila':'Comeback or champion','laugh':'Comedy winner','eww':'Creative vote surprise','fbi':'Undercover exposed'}
- app.innerHTML='<section class="stack meme-preview-page"><button class=quiet onclick="stopMemeAudio();landing()">← Back</button><h2>Meme moments</h2><p>Rare, event-triggered reactions. Preview the voices here, then choose where the audio plays when you set up a room.</p><div class=meme-preview-grid>'+Object.entries(RIOT_MEME_CLIPS).map(([id,c])=>'<button class=meme-preview-button onclick="previewMeme(\''+id+'\')"><span>'+c.emoji+'</span><div><strong>'+safeText(c.name)+'</strong><small>'+safeText(info[id])+'</small></div><b>▶</b></button>').join('')+'</div><button class=quiet onclick="stopMemeAudio()">Stop preview</button></section>'
+ app.innerHTML='<section class="stack meme-preview-page"><button class=quiet onclick="stopMemeAudio();landing()">← Back</button><h2>Meme moments</h2><p>20 voices, rare event-triggered reactions. Preview the voices here, then choose where the audio plays when you set up a room.</p><div class=meme-preview-grid>'+Object.entries(RIOT_MEME_CLIPS).map(([id,c])=>'<button class=meme-preview-button onclick="previewMeme(\''+id+'\')"><span>'+c.emoji+'</span><div><strong>'+safeText(c.name)+'</strong><small>'+safeText(c.info||info[id]||'Reaction clip')+'</small></div><b>▶</b></button>').join('')+'</div><button class=quiet onclick="stopMemeAudio()">Stop preview</button></section>'
 }
