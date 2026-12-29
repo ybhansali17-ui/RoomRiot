@@ -79,7 +79,7 @@ run(`
 setGame(40,3);assert(!q.arc.flow);assert.equal(phase,'play');assert.equal(q.arc.challenge.type,'meter');
 setGame(9,3);assert(!q.arc.flow);assert.equal(phase,'mini-ready');
 for(const id of [11,13,14,15]){assert(!isPlayableGame(id));assert(!arcade.includes(id));assert(!isFastMini(id));for(const pack of Object.keys(riotPresets))assert(!presetGames(pack).includes(id))}
-assert.equal(arcade.length,46);assert(qualityBreakDuration({type:'meter'})<=2000);assert(qualityBreakDuration({type:'target'})<=1500);
+assert.equal(arcade.length,47);assert(qualityBreakDuration({type:'meter'})<=2000);assert(qualityBreakDuration({type:'target'})<=1500);
 console.log('Shared room median and timer remain synchronized; four retired games excluded. Maximum public question snapshot in this test: '+maxPacket+' bytes.')
 `)
 console.log('V19: '+sims+' complete individually paced sessions across 2–20 players, all levels; '+steps+' individually validated answers.')

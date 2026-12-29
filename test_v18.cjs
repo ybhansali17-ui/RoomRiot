@@ -9,7 +9,7 @@ vm.runInContext(fs.readFileSync('index.html','utf8').split('<script>').pop().spl
 
 const run=s=>vm.runInContext(s,ctx)
 run(`
-assert.equal(arcade.length,46);assert.equal(games.length,51);
+assert.equal(arcade.length,47);assert.equal(games.length,52);
 for(let retired of [11,13,14,15]){
  assert(!arcade.includes(retired));
  assert(!riotCategories.flatMap(x=>x[1]).includes(retired));

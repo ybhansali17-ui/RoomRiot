@@ -9,8 +9,8 @@ const run=s=>vm.runInContext(s,ctx)
 run("broadcast=()=>{};refresh=()=>{};riotFx=()=>{};role='test';players=[{name:'A',score:0},{name:'B',score:0}];")
 console.log('Library counts:',run('JSON.stringify({...riotContentStats(),arcadeGames:arcade.length,allGames:games.length,rareTotal:rare.length+riotRare.length,orders:riotTimeline.length+generatedOrders.length,generatedFacts:generatedFacts.length,roomPrompts:meterPrompts.length,memePrompts:riotMemes.length*riotMemes[0].length})'))
 run(`
-assert(games.length===51&&arcade.length===46&&icons.length===51);
-assert(new Set(riotCategories.flatMap(([k,ids])=>ids)).size===47);
+assert(games.length===52&&arcade.length===47&&icons.length===52);
+assert(new Set(riotCategories.flatMap(([k,ids])=>ids)).size===48);
 for(let i of arcade)assert(riotCategories.some(([k,ids])=>ids.includes(i)));
 const allBanks=[...Object.values(riotQuestionBank),riotFacts,riotEmoji,riotNear,riotRare,riotSocial,globeRows,lieRows,logicRows,generatedLogic,compareRows,generatedCompare,generatedCricket,generatedNear,generatedFacts,riotTimeline,generatedOrders];
 for(let bank of allBanks)for(let row of bank){assert(row.length>=2);assert(row.every(x=>typeof x==='string'&&x.trim()));assert(new Set(row.slice(1)).size===row.length-1,'Duplicate options: '+row.join('|'))}

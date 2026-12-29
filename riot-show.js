@@ -8,6 +8,7 @@ function paceTime(i,base,min=3,max=120,stage='play'){
  return Math.max(min,Math.min(max,Math.round(v*10)/10))
 }
 function effectiveChallenge(i,c){
+ if(i===51){c.sec=paceTime(i,6,3,90);return c}
  let min=3,words=String(c.prompt||'').trim().split(/\s+/).length,optionWords=(c.options||[]).reduce((n,x)=>n+String(x).trim().split(/\s+/).length,0),level=c.level??difficultyRank(),scale=[1.12,1,.94][level]||1
  if(c.reveal)min=c.reveal/1000+5
  if(c.type==='scene')min=c.reveal/1000+12

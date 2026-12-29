@@ -9,7 +9,8 @@ const RIOT_NEW_GAMES=[
  ['Blind Drawing','Draw without seeing the ink. Reveal the pictures only when voting starts.',35,'#64f3cf','🙈'],
  ['Closest Wins','Estimate the answer to a playful, unusual maths situation. Closest wins.',12,'#ffd454','🎯'],
  ['Who Said That?','Submit a harmless confession anonymously, then identify its author.',20,'#c7a7ff','🗣️'],
- ['Five Second Panic','A fast, silly five-second choice challenge. One answer fits the rule.',5,'#ff995f','⏱️']
+ ['Five Second Panic','A fast, silly five-second choice challenge. One answer fits the rule.',5,'#ff995f','⏱️'],
+ ['Tap Sprint','Tap the button as fast as you can until time runs out. Most taps wins.',6,'#caff60','🔥']
 ]
 const RIOT_NEW_GUIDES=[
  ['Spot the bluff.','Write a short story and mark whether it is true or invented.','Read a selected player’s story; decide true or invented.','The author reveals the answer after voting.','Correct guesses score 100; the author is not scored on their own story.','“I once wore two different shoes” → True or Invented.'],
@@ -21,7 +22,8 @@ const RIOT_NEW_GUIDES=[
  ['Draw without seeing your ink.','Read your drawing prompt.','Draw on a covered canvas; your strokes are saved but hidden.','Vote for your favourite revealed drawing.','Votes determine points; the top vote count earns 100.','Draw a dancing mango… then see the masterpiece!'],
  ['Get closest to an unusual number.','Read the playful situation and units.','Estimate or calculate the number.','Enter your best whole-number guess.','Closest guess earns 100; other guesses score by accuracy.','12 cousins each eat 3 pani puris → 36.'],
  ['Identify the anonymous author.','Write a harmless answer to the prompt, without naming yourself.','Read an anonymous selected response.','Guess who submitted it.','Correct guesses earn 100; authors are not scored on their own response.','“I always pack snacks first” → choose a player.'],
- ['Beat the five-second clock.','Read one short playful rule.','Choose the only matching option.','Lock before five seconds expire.','Correct choices earn up to 100; speed matters.','Which is NOT a snack? → Umbrella.']
+ ['Beat the five-second clock.','Read one short playful rule.','Choose the only matching option.','Lock before five seconds expire.','Correct choices earn up to 100; speed matters.','Which is NOT a snack? → Umbrella.'],
+ ['Rack up the most taps.','Wait for GO before touching the button.','Tap repeatedly with one finger. Holding does not count.','Your total locks automatically when time runs out.','The leader earns 100 points. Everyone else scores in proportion to the top count.','If the best score is 40 taps, 30 taps earns 75 points.']
 ]
 const RIOT_NAMES_PROMPTS={
  common:['Who would turn a five-minute story into a TED Talk?','Who would arrive at the wrong restaurant with full confidence?','Who is most likely to start dancing before the music?','Who would become the unofficial snack manager?','Who would lose a phone while holding it?','Who would plan a trip using a spreadsheet?','Who is most likely to laugh before finishing a joke?','Who would say “one last game” five times?','Who would make the best dramatic award speech?','Who would ask for a discount on a free sample?','Who would order dessert before the main course?','Who would accidentally join the wrong group photo?','Who would turn a small competition into the Olympics?','Who would pack three outfits for a one-day trip?','Who would adopt the party mascot?','Who is most likely to remember everybody’s birthday?','Who would send the longest voice note about dinner?','Who would be the fastest at organising an impromptu party?'],

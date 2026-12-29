@@ -1,5 +1,5 @@
 /* Host-authoritative short challenge series. Every game contributes up to 100 points. */
-const MINI_GAMES=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,48,49,50])
+const MINI_GAMES=new Set([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,48,49,50,51])
 const MINI_OBJECTS=['🎸','🧁','🌵','🏀','🚀','💎','🎩','🎈','🌻','⚽','🍉','🦋','🎧','🧸','🧊','🪁','🍩','🎒','🦄','🏆','🧩','🛵','🪴','🪩','🦊','🐳','🍒','🌙','🎯','🧃','🛴','📷','🔑','🍿','🌺','🥝','🦚','🦉','🍪','🪘','🥁','🧭','🧤','🔔','📚','🚕','🥨','🍎','🤖','🎮','🕶️','🧳']
 const MINI_THEMES=[['🍓','🍒','🍉','🍑'],['🐯','🦊','🦁','🐱'],['🏀','⚽','🏐','🏈'],['🦋','🐝','🐞','🌸'],['🍕','🍔','🍟','🌮'],['💎','🔮','💫','🪩'],['🚕','🚙','🚌','🚗'],['🎧','🎵','🎸','🎺'],['🧁','🍰','🍩','🍪'],['🦜','🦚','🦩','🐦'],['🥭','🍋','🍑','🍍'],['🍎','🍏','🍐','🍊'],['🐶','🐱','🐭','🐹'],['🦕','🦖','🐊','🦎'],['🚀','🛸','🛰️','🌍'],['🪁','🎈','🎉','🎁'],['📕','📘','📗','📙'],['🎳','🎯','🎲','🧩'],['🍄','🌵','🌻','🌷'],['🌞','🌝','⭐','🌈']]
 const MINI_COLOURS=['Red','Blue','Yellow','Green','Pink','Purple']
@@ -9,6 +9,7 @@ let miniLocal=null
 function isMini(i){return MINI_GAMES.has(i)}
 function difficultyRank(){return {easy:0,normal:1,hard:2}[riotSettings.difficulty]??1}
 function miniCount(i){
+ if(i===51)return 1
  if(i===10&&mode==='rare'&&role==='host')return 1
  if(i===19)return 3
  if(i===26)return difficultyRank()===2?4:3
@@ -23,6 +24,7 @@ function miniChoices(item,type='quiz',sec=8){
  return {type,prompt:item[0],options:shuffle(item.slice(1)),key:item[1],explain:questionExplanation(item),sec}
 }
 function makeMini(i,stage,diff){
+ if(i===51)return {type:'sprint',prompt:'Tap as fast as you can!',sec:6}
  const level=Math.min(2,diff+Math.floor((stage-1)/2));if(i>=41){let c=newMini(i,stage,diff);if(c)return c}
  if(i===0)return {type:'tap',prompt:'Tap the glowing lightning tile. Keep the combo alive!',size:9,goal:12+level*4,sec:5+level}
  if(i===1){const cols=MINI_COLOURS.slice(0,level===2?6:4),ink=Math.floor(Math.random()*cols.length);return {type:'ink',prompt:pick(cols.filter(x=>x!==cols[ink])).toUpperCase(),options:shuffle(cols),key:cols[ink],ink:MINI_INKS[ink],sec:5.5}}
@@ -85,13 +87,14 @@ function startMiniStage(){
 }
 function launchMiniStage(){
  clearTimeout(timer);const a=q.arc;serial++;answers.clear();phase='play';startAt=Date.now();broadcast()
- const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='play')finishMiniStage()},q.sec*1000+650)
+ const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='play')finishMiniStage()},q.sec*1000+(q.i===51?1450:650))
  if(role==='solo')for(const p of players.filter(x=>x.name!==me)){
-  const c=a.challenge,delay=c.type==='buzzer'?c.buzzReadMs+250+Math.random()*1800:c.type==='reaction'?c.wait+250+Math.random()*800:c.type==='target'?c.target+300+Math.random()*650:c.reveal?c.reveal+600+Math.random()*1200:Math.min(c.sec*1000-400,700+Math.random()*2100)
+  const c=a.challenge,delay=c.type==='sprint'?c.sec*1000:c.type==='buzzer'?c.buzzReadMs+250+Math.random()*1800:c.type==='reaction'?c.wait+250+Math.random()*800:c.type==='target'?c.target+300+Math.random()*650:c.reveal?c.reveal+600+Math.random()*1200:Math.min(c.sec*1000-400,700+Math.random()*2100)
   setTimeout(()=>{if(serial!==id||phase!=='play')return;if(c.type==='buzzer'){recordMini(p.name,{kind:'buzz',ms:Math.round(delay)});if(a.buzzer===p.name)setTimeout(()=>{if(serial===id&&phase==='play')recordMini(p.name,{v:Math.random()<.78?c.key:pick(c.options),ms:Math.round(Date.now()-startAt)})},900+Math.random()*900)}else recordMini(p.name,{v:c.type==='target'?Math.round(delay):botMiniValue(c),ms:Math.round(delay)})},delay)
  }
 }
 function botMiniValue(c){
+ if(c.type==='sprint')return Math.round(c.sec*(3+difficultyRank()+Math.random()*3))
  const correct=Math.random()<.72;if(c.type==='liar-entry')return {story:'A funny story about missing the bus.',truth:pick(['True','Invented'])};if(c.type==='confess')return 'I always pack extra snacks.';
  if(['tap','number','mango'].includes(c.type))return 35+Math.floor(Math.random()*66)
  if(c.type==='reaction')return Math.random()<.13?c.wait-100:c.wait+220+Math.floor(Math.random()*700)
@@ -111,6 +114,7 @@ function botMiniValue(c){
 }
 function miniValid(c,v){
  const t=c.type
+ if(t==='sprint')return Number.isSafeInteger(v)&&v>=0
  if(isStoryEntry(c))return storyValue(c,v)
  if(['tap','number','mango'].includes(t))return Number.isInteger(v)&&v>=0&&v<=100
  if(['reaction','target','near'].includes(t))return Number.isInteger(v)&&v>=0&&v<=99999999
@@ -128,7 +132,8 @@ function recordMini(name,data){
  if(q?.arc?.flow&&phase==='play')return recordFastMini(name,data)
  if(phase!=='play'||!q?.arc||!players.some(p=>p.name===name&&p.online!==false)||answers.has(name)||!data||typeof data!=='object')return
  const a=q.arc,c=a.challenge,now=Date.now()-startAt
- if(!Number.isFinite(data.ms)||data.ms<0||data.ms>q.sec*1000+500||now>q.sec*1000+650)return
+ if(!Number.isFinite(data.ms)||data.ms<0||data.ms>q.sec*1000+500||now>q.sec*1000+(c.type==='sprint'?1450:650))return
+ if(c.type==='sprint'&&(data.ms<c.sec*1000-80||now<c.sec*1000-150))return
  if(c.type==='buzzer'&&data.kind==='buzz'){
   if(a.buzzer||now>c.buzzSec*1000||now<c.buzzReadMs-100||data.ms<c.buzzReadMs)return
   a.buzzer=name;a.buzzAt=Math.round(now);q.sec=(now+c.answerSec*1000)/1000;broadcast();clearTimeout(timer);const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='play')finishMiniStage()},c.answerSec*1000);return
@@ -149,7 +154,12 @@ function miniStageScores(c,people=players,ans=answers){
  return {median,distribution:Object.entries(dist),rows:people.map(p=>{
   const entry=ans.get(p.name);let pts=0,label='No answer',correct=0,attempt=0,reaction=null
   if(t==='story-guess'&&p.name===c.author)return {name:p.name,points:0,label:'Your story · not scored',detail:'Your story · not scored',correct:0,attempt:0,reaction:null,eligible:false};if(entry){const v=entry.v,ms=entry.ms;attempt=1;const speed=()=>Math.round(75+25*Math.max(0,1-Math.max(0,ms-(c.reveal||0))/Math.max(1500,c.sec*1000-(c.reveal||0))))
-   if(['tap','number','mango'].includes(t)){pts=v;label=v+' / 100';correct=v>=70?1:0}
+   if(t==='sprint'){
+    const best=Math.max(0,...vals)
+    correct=best>0&&v===best?1:0
+    pts=correct?100:best?Math.min(99,Math.round(100*v/best)):0
+    label=v+(v===1?' tap':' taps')
+   }else if(['tap','number','mango'].includes(t)){pts=v;label=v+' / 100';correct=v>=70?1:0}
    else if(t==='reaction'){reaction=v-c.wait;pts=reaction<0?0:Math.max(0,100-Math.round(reaction/13));label=reaction<0?'Too early':reaction+' ms';if(reaction<0)reaction=null;correct=pts>0?1:0}
    else if(t==='target'){pts=Math.max(0,100-Math.round(Math.abs(v-c.target)/18));label=(v/1000).toFixed(2)+'s';correct=pts>=70?1:0}
    else if(t==='near'){let error=Math.abs(v-c.key);pts=error===nearBest?100:Math.max(0,Math.min(90,Math.round(100-100*error/Math.max(1,c.key))));label=String(v)+' · answer '+c.key;correct=error===0?1:0}
@@ -181,7 +191,7 @@ function finishMiniGame(){
  const a=q.arc
  results=players.map(p=>{
   const records=a.history.map(rows=>rows.find(r=>r.name===p.name)).filter(Boolean),pts=Math.round(records.reduce((n,r)=>n+r.points,0)/Math.max(1,records.filter(r=>r.eligible!==false).length)),correct=records.reduce((n,r)=>n+r.correct,0),attempt=records.reduce((n,r)=>n+r.attempt,0),react=records.map(r=>r.reaction).filter(v=>v!==null)
-  p.score+=pts;return {name:p.name,points:pts,label:records.map(r=>r.points).join(' · ')+' pts',correct,attempt,reaction:react.length?Math.min(...react):null}
+  p.score+=pts;return {name:p.name,points:pts,label:q.i===51?records[0]?.label:records.map(r=>r.points).join(' · ')+' pts',correct,attempt,reaction:react.length?Math.min(...react):null}
  }).sort((a,b)=>b.points-a.points)
  broadcast()
 }
@@ -225,11 +235,23 @@ function miniAnswerForm(){
 }
 function miniText(v){let c=miniLocal.c;if(c.type==='near'||c.type==='meter')miniSubmit(Number(v));else miniSubmit(v.trim().toUpperCase())}
 function miniMemory(items,cls=''){return '<div class="memory '+cls+'">'+items.map((x,j)=>'<b style="--delay:'+j*18+'ms">'+gameArtText(x)+'</b>').join('')+'</div>'}
+function sprintTap(event){
+ const m=miniLocal
+ if(!m||m.c.type!=='sprint'||m.watch||locked||state?.phase!=='play'||state.id!==m.id||elapsed()>=m.c.sec*1000)return
+ if(event.type==='pointerdown'&&(!event.isPrimary||event.button!==0))return
+ m.hits++
+ setRoomText($('sprintTaps'),String(m.hits))
+ if(m.hits===1||m.hits%5===0)riotFx('tap')
+}
 function miniRenderBody(){
  const g=state.q,a=g.arc,c=a.challenge,m=miniLocal,t=c.type,el=$('play')
  if(!el)return
  el.dataset.mechanic=t;el.dataset.themed=qualityProfile(g.i)[0];
  let prompt=qualityQuestion(c,g.i),body=''
+ if(t==='sprint'){
+  el.innerHTML=prompt+'<div class=sprint-rim><button id=sprintPad aria-label="Tap to score" onpointerdown="sprintTap(event)" onkeydown="if(event.repeat)event.preventDefault()" onclick="if(!event.detail)sprintTap(event)" oncontextmenu="event.preventDefault()" '+(m.watch?'disabled':'')+'><strong id=sprintTaps>0</strong><span>TAPS</span></button></div><p class=sprint-note>'+(m.watch?'Highest tap count wins':'Keep tapping until the clock hits zero')+'</p>'
+  return
+ }
  if(isStoryEntry(c)){el.innerHTML=prompt+storyEntryMarkup(c,m.watch);return}if(t==='tap'||t==='mango'||t==='number'){el.innerHTML='<div class="mini-action-header"><strong id=miniScore>0</strong><small>'+(t==='number'?'NEXT NUMBER':'POINTS · GOAL '+c.goal)+'</small><span id=miniCombo></span></div>'+prompt+'<div id=miniPads class="mini-pads"></div>';miniDrawPads();return}
  if(t==='ink')body='<div class="ink-word" style="color:'+c.ink+'">'+safeText(c.prompt)+'</div>'+miniButtons(c.options),prompt='<h2 class="mini-question">Choose the INK colour</h2>'
  else if(t==='odd')body=miniButtons(c.options,'odd-grid cols-'+c.cols)
@@ -308,7 +330,7 @@ function miniTick(){
  if(c.type==='reaction'&&$('miniSignal')){let sig=$('miniSignal'),cue=t>=c.wait?'GO':t>=c.fake&&t<c.fake+320?'FAKE':'WAIT';if(sig.dataset.cue!==cue){sig.dataset.cue=cue;sig.textContent=cue==='GO'?'GO!':cue==='FAKE'?'NOT YET!':'WAIT…';if(cue==='GO')riotFx('go');else if(cue==='FAKE')riotFx('miss')}}
  if(c.reveal&&!m.revealed&&t>=c.reveal){m.revealed=true;riotFx('answer');miniRenderBody()}qualitySyncCue(c,m,t);if(left>0&&Math.ceil(left/1000)<m.lastTick&&c.type!=='target'&&c.type!=='reaction'){m.lastTick=Math.ceil(left/1000);riotFx('last',m.lastTick)}
  if(c.type==='mango'&&t-m.lastMove>650&&!locked){m.lastMove=t;m.target=pick(Array.from({length:c.size},(_,j)=>j).filter(x=>x!==m.target));m.gold=Math.random()<.19;miniDrawPads()}
- if(left<=0){clearInterval(beat);if(m.watch||locked)return;riotFx('miss')
+ if(left<=0){clearInterval(beat);if(m.watch||locked)return;if(c.type==='sprint')return miniSubmit(m.hits);riotFx('miss')
   if(['tap','mango'].includes(c.type))miniSubmit(Math.min(100,Math.round(100*m.raw/c.goal)))
   else if(c.type==='number')miniSubmit(Math.max(0,Math.round(80*(m.step-1)/c.size-m.misses*2)))
   else if(c.type==='scene'&&m.sceneAnswers.length)miniSubmit(m.sceneAnswers)

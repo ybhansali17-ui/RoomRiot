@@ -10,12 +10,12 @@ run("say=()=>{};broadcast=()=>{ledgerRound();updateRiotStats()};refresh=()=>{};r
 run(`
 assert.equal(riotDefaults.memes,'all');
 role='player';on=true;assert(memeAudioAllowed({settings:riotDefaults}));assert(memeAudioAllowed({settings:{}}));assert(!memeAudioAllowed({settings:{memes:'host'}}));assert(!memeAudioAllowed({settings:{memes:'off'}}));on=false;assert(!memeAudioAllowed({settings:riotDefaults}));on=true;role='host';assert(memeAudioAllowed({settings:riotDefaults}));
-mode='mix';partySourceMode='mix';pack='all';lineup=[10,16,22,23,25,29,24,19,40,9];code='DUEL1';players=[{name:'A'},{name:'B'}];
-let planned=effectivePartyLineup();assert(planned.restricted);assert.equal(planned.replaced,6);assert.equal(planned.ids.length,lineup.length);assert(planned.ids.every(i=>gameSupportsPlayers(i,2)));assert.equal(new Set(planned.ids).size,lineup.length);assert.deepEqual(planned.ids.slice(6),lineup.slice(6));assert.deepEqual(effectivePartyLineup().ids,planned.ids);
+mode='mix';partySourceMode='mix';pack='all';lineup=[10,16,22,23,25,29,40,24,19,9];code='DUEL1';players=[{name:'A'},{name:'B'}];
+let planned=effectivePartyLineup();assert(planned.restricted);assert.equal(planned.replaced,7);assert.equal(planned.ids.length,lineup.length);assert(planned.ids.every(i=>gameSupportsPlayers(i,2)));assert.equal(new Set(planned.ids).size,lineup.length);assert.deepEqual(planned.ids.slice(7),lineup.slice(7));assert.deepEqual(effectivePartyLineup().ids,planned.ids);
 players.push({name:'C'});assert.deepEqual(effectivePartyLineup().ids,lineup);
 players[2].online=false;assert.deepEqual(effectivePartyLineup().ids,planned.ids);
 riotSettings.playerCountHint='2';for(const name of Object.keys(riotPresets))assert(setupGamePool(name).every(i=>gameSupportsPlayers(i,2)));
-assert(gameSupportsPlayers(24,2));assert(gameSupportsPlayers(19,2));assert(gameSupportsPlayers(40,2));assert.equal(minPlayersForGame(16),3);
+assert(gameSupportsPlayers(24,2));assert(gameSupportsPlayers(19,2));assert(!gameSupportsPlayers(40,2));assert.equal(minPlayersForGame(16),3);
 mode='rare';partySourceMode='rare';lineup=funPool('rare',[...rare,...riotRare]).slice(0,8);planned=effectivePartyLineup();assert(planned.switched);assert.equal(planned.mode,'mix');assert.equal(planned.ids.length,8);assert(planned.ids.every(i=>gameSupportsPlayers(i,2)));players[2].online=true;assert.deepEqual(effectivePartyLineup().entries,lineup);
 players[2].online=false;mode='mix';partySourceMode='mix';deck=[[24],[29],[16],[19],[25]];round=1;n=5;adaptRemainingForDuel();assert.equal(deck[0][0],24);assert.equal(deck.length,5);assert(deck.slice(1).every(x=>gameSupportsPlayers(x[0],2)));assert.equal(new Set(deck.map(x=>x[0])).size,5);
 const cue={clip:'cha-maila',title:'What a comeback!',detail:'DO NOT SHOW THIS',name:'Yash',kind:'celebrate',round:3,key:'test'};

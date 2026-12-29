@@ -28,13 +28,13 @@ function roomHomeMarkup(){
  return `<div class="rr-home">
  <section class="rr-hero" aria-labelledby="rr-home-title">
   <div class="rr-hero-content">
-   <div class="rr-hero-kicker"><span></span> LIVE MULTIPLAYER · 2–20 PLAYERS</div>
-   <h1 id="rr-home-title">The party<br>starts <em>here.</em></h1>
-   <p class="rr-hero-copy">One room. ${arcade.length} games. Endless laughs.<br class="rr-desktop-break"> Get your friends or family together and turn every phone into a game controller.</p>
+   <div class="rr-hero-kicker"><span></span> 2–20 PLAYERS &nbsp; / &nbsp; ${arcade.length} GAMES</div>
+   <h1 id="rr-home-title">Game night.<br><em>Gone wild.</em></h1>
+   <p class="rr-hero-copy">Bring your people. Your phones are the controllers.</p>
    <div class="rr-entry">
-    <button class="rr-create" onclick="homeAction(()=>setup('mix'))"><span><strong>Create a room</strong><small>Host a game night</small></span><b aria-hidden=true>→</b></button>
+    <button class="rr-create" onclick="homeAction(()=>setup('mix'))"><span><strong>Create a room</strong></span><b aria-hidden=true>→</b></button>
     <div class="rr-join-card">
-     <label for="rr-home-code">Joining friends?</label>
+     <label for="rr-home-code">Got a room code?</label>
      <form class="rr-code-form" onsubmit="event.preventDefault();homeJoinAdvance(this)">
       <input id="rr-home-code" name="roomCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="homeCodeStatus" aria-label="5-character room code" pattern="[A-Za-z0-9]{5}" minlength="5" maxlength="5" placeholder="ROOM CODE" required oninput="homeCodeInput(this)">
       <button type="submit" class="rr-join-button">Join room <span aria-hidden="true">↗</span></button>
@@ -42,17 +42,15 @@ function roomHomeMarkup(){
      <small id="homeCodeStatus" aria-live="polite">Enter the 5-character code from your host.</small>
     </div>
    </div>
-   <button class="rr-text-action" onclick="homeHow()">New to RoomRiot? See how to play <span aria-hidden=true>↓</span></button>
+   <button class="rr-text-action" onclick="homeHow()">How to play <span aria-hidden=true>↓</span></button>
    ${saved?'<div class="rr-resume">'+saved+'</div>':''}
   </div>
   <div class="rr-hero-image">
-   <img src="riot-assets/hero-v16.webp" width="1080" height="720" alt="Friends laughing and competing in a party game on their phones" loading="eager" fetchpriority="high">
-   <div class="rr-image-caption"><span class="rr-image-line"></span><span>Same room or miles apart.<br><strong>Everyone's in.</strong></span></div>
-   <div class="rr-photo-tag"><span></span> GAME NIGHT</div>
+   <img src="riot-assets/riot-crew.webp" width="1200" height="800" alt="Three colourful monsters bouncing on a giant arcade button" loading="eager" fetchpriority="high">
   </div>
  </section>
  <section class="rr-how" id="how-to-play" tabindex="-1">
-   <div class="rr-section-title"><h2>Game night in 3 steps.</h2><span>No app download needed.</span></div>
+   <div class="rr-section-title"><h2>How to play</h2><span>No downloads. Just a browser.</span></div>
    <div class="rr-steps">
     <article><span class="rr-step-num">01</span><div><h3>Create a room</h3><p>Pick your games, rounds and difficulty. You can host and play too.</p></div></article>
     <article><span class="rr-step-num">02</span><div><h3>Invite your people</h3><p>Send the room code or QR link. Everyone joins on their own phone.</p></div></article>
@@ -60,13 +58,13 @@ function roomHomeMarkup(){
    </div>
  </section>
  <section class="rr-explore">
-  <div class="rr-section-title"><div><h2>Find your favourite.</h2><p>Fast reactions, tricky challenges and hilarious moments.</p></div><button class="rr-outline" onclick="homeAction(gameLibrary)">All ${arcade.length} games <span aria-hidden=true>↗</span></button></div>
+  <div class="rr-section-title"><div><h2>Meet the games</h2><p>Fast reactions, tricky challenges and hilarious moments.</p></div><button class="rr-outline" onclick="homeAction(gameLibrary)">All ${arcade.length} games <span aria-hidden=true>↗</span></button></div>
   <div class="rr-game-grid">${homePreviewCard('Musical Chairs','chair','Grab a chair before your rivals.')}${homePreviewCard('Double Trouble','face','Spot two photos of the same person.')}${homePreviewCard('Flash count','count','Count fast before the pictures vanish.')}${homePreviewCard('Room Median','median','Get closest to the room’s middle estimate.')}</div>
  </section>
- <section class="rr-vibes"><div class="rr-section-title"><div><h2>Choose your crowd.</h2><p>Ready-made lineups for whatever kind of night it is.</p></div></div>
+ <section class="rr-vibes"><div class="rr-section-title"><div><h2>Who’s playing?</h2><p>Ready-made lineups for whatever kind of night it is.</p></div></div>
    <div class="rr-mode-grid">${RIOT_MODES.map((m,i)=>'<button class="rr-mode" style="--rr-mode:'+['#ff9bcb','#a4eae0','#d1aeff','#ffba8c','#bfc7ff','#e8ff80'][i]+'" onclick="homeAction(()=>choosePartyMode(\''+m.id+'\'))"><span class=rr-mode-icon>'+gameArtText(m.emoji)+'</span><span><strong>'+m.name+'</strong><small>'+m.desc+'</small></span><b aria-hidden=true>↗</b></button>').join('')}</div>
  </section>
- <section class="rr-more"><div class="rr-section-title"><h2>More ways to play.</h2></div>
+ <section class="rr-more"><div class="rr-section-title"><h2>More ways to play</h2></div>
   <div class="rr-more-grid">
    <button onclick="homeAction(()=>setup('rare'))"><strong>Rare Dare</strong><small>Pick the answer nobody else chooses · 3+ players</small><b aria-hidden=true>↗</b></button>
    <button onclick="homeAction(()=>{setup('mix');partyChoosePack('party')})"><strong>Party Laughs</strong><small>Comedy-first games and playful votes</small><b aria-hidden=true>↗</b></button>

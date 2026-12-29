@@ -46,7 +46,7 @@ RIOT_GUIDES.push(...RIOT_NEW_GUIDES);function guideFor(i){return RIOT_GUIDES[i]|
 function guideMarkup(i,{compact=false,example=true}={}){
  const g=guideFor(i);return '<div class="rules-card '+(compact?'compact-rules':'')+'"><strong class=rules-goal>'+safeText(g[0])+'</strong><ol class=rules-steps>'+g.slice(1,4).map((x,j)=>'<li><b>'+ (j+1)+'</b><span>'+safeText(x)+'</span></li>').join('')+'</ol><div class=rules-score><span>🏆</span><div><strong>How to score</strong><p>'+safeText(g[4])+'</p></div></div>'+(example&&g[5]?qualityDemo(i):'')+'</div>'
 }
-function guideStageCount(i){if(i===24)return 'Elimination stages';if(i===25)return 'Clue + vote';if(isCreativeGame(i))return 'Create + vote';return 'Multiple challenges'}
+function guideStageCount(i){if(i===51)return 'One timed sprint';if(i===24)return 'Elimination stages';if(i===25)return 'Clue + vote';if(isCreativeGame(i))return 'Create + vote';return 'Multiple challenges'}
 let libraryQuery='',libraryCategory='All',guideDialog=null
 function gameLibrary(){
  if(role==='solo'&&state?.phase==='final')role=''
@@ -142,7 +142,8 @@ const RIOT_GAME_STUDIO=[
  ['draw','BLIND ART STUDIO','Draw without seeing your ink', ['Prompt','Mango'],['Draw blind','✏️ • •'],['Reveal','🥭']],
  ['estimate','EVERYDAY ESTIMATION','Calculate or estimate one number', ['Question','12 cousins × 3 snacks'],['Guess','36'],['Closest','36 ✓']],
  ['spy','ANONYMOUS STORIES','Identify the author', ['Confession','I pack snacks first'],['Guess','A participant'],['Reveal','Author']],
- ['panic','FIVE SECOND PANIC','Read the rule, pick quickly', ['Rule','NOT a snack'],['Choices','🍿 ☂️ 🍪'],['Choose','☂️']]
+ ['panic','FIVE SECOND PANIC','Read the rule, pick quickly', ['Rule','NOT a snack'],['Choices','🍿 ☂️ 🍪'],['Choose','☂️']],
+ ['sprint','TAP SPRINT','Most taps wins',['Wait','GO!'],['Tap','+1 +1 +1'],['Win','42 taps']]
 ]
 function qualityProfile(i){return RIOT_GAME_STUDIO[i]||['quiz','QUICK QUIZ','Choose one answer',['Read','Question'],['Think','Options'],['Choose','Answer']]}
 function qualityArt(text,i,j){
