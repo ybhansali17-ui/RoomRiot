@@ -68,15 +68,16 @@ function makeMini(i,stage,diff){
  if(i===40)return roomMedianQuestion()
  throw Error('Unknown arcade game '+i)
 }
+function miniChallengeFor(i,stage,settings){const rank={easy:0,normal:1,hard:2}[settings]??1;let challenge=makeMini(i,stage,rank);challenge.level=Math.min(2,rank+Math.floor((stage-1)/2));return effectiveChallenge(i,challenge)}
 function startMiniStage(){
  clearTimeout(timer);stopChairMusic()
  const a=q.arc
+ if(a.stage===0&&isFastMini(q.i)&&['host','solo'].includes(role))return startFastMini()
  if(a.stage>=a.total)return finishMiniGame()
- a.stage++;a.buzzer=null;a.buzzAt=null;a.breakMs=null;const rank={easy:0,normal:1,hard:2}[a.settings]??1;let challenge=makeMini(q.i,a.stage,rank);challenge.level=Math.min(2,rank+Math.floor((a.stage-1)/2));a.challenge=effectiveChallenge(q.i,challenge);a.stageRows=[];a.distribution=[];a.median=null
+ a.stage++;a.buzzer=null;a.buzzAt=null;a.breakMs=null;a.challenge=miniChallengeFor(q.i,a.stage,a.settings);a.stageRows=[];a.distribution=[];a.median=null
  q.sec=a.challenge.type==='buzzer'?a.challenge.buzzSec:a.challenge.sec;serial++;answers.clear()
- // The initial game intro already counts down; timing games still need a
- // target-specific cue. Every subsequent challenge gets its own three beats.
- if(a.stage>1||a.challenge.type==='target'){
+ // Standard questions advance without another countdown. Timing games retain a deliberate cue.
+ if(a.challenge.type==='target'||a.stage>1&&['reaction','buzzer'].includes(a.challenge.type)){
   phase='mini-ready';startAt=Date.now();broadcast();const id=serial
   timer=setTimeout(()=>{if(serial===id&&phase==='mini-ready')launchMiniStage()},MINI_READY_MS);return
  }
@@ -124,6 +125,7 @@ function miniValid(c,v){
  return c.options?.includes(v)
 }
 function recordMini(name,data){
+ if(q?.arc?.flow&&phase==='play')return recordFastMini(name,data)
  if(phase!=='play'||!q?.arc||!players.some(p=>p.name===name&&p.online!==false)||answers.has(name)||!data||typeof data!=='object')return
  const a=q.arc,c=a.challenge,now=Date.now()-startAt
  if(!Number.isFinite(data.ms)||data.ms<0||data.ms>q.sec*1000+500||now>q.sec*1000+650)return
@@ -164,11 +166,13 @@ function miniStageScores(c,people=players,ans=answers){
   }let detail=label;if(entry&&t==='tap'&&entry.meta)detail=(entry.meta.hits||0)+' hits · best combo '+(entry.meta.combo||0);if(entry&&t==='mango'&&entry.meta)detail=(entry.meta.hits||0)+' mangoes · '+(entry.meta.raw||0)+' raw points';if(entry&&t==='number'&&entry.meta)detail=Math.min(c.size,Math.max(0,(entry.meta.step||1)-1))+'/'+c.size+' correct taps';if(t==='near'&&entry)detail=entry.v+' · error '+Math.abs(entry.v-c.key);if(t==='echo'&&entry){let position=String(c.key).split('').filter((x,j)=>x.toUpperCase()===String(entry.v[j]||'').toUpperCase()).length;detail=position+'/'+String(c.key).length+' positions · '+entry.v} if(t==='duel'&&entry){let others=mine(q,p.name)?.members.filter(x=>x!==p.name&&people.some(y=>y.name===x))||[],w=0,l=0,d=0;for(let name of others){let v=ans.get(name)?.v;if(v===undefined){w++;continue}let result=[50,100,0][(c.options.indexOf(entry.v)-c.options.indexOf(v)+3)%3];if(result===100)w++;else if(result===50)d++;else l++}detail=entry.v+' · '+w+'W / '+l+'L / '+d+'D'}if(t==='buzzer'&&entry)detail=label+' · '+Math.round(entry.ms)+' ms from start';return {name:p.name,points:Math.max(0,Math.min(100,pts)),label,detail,correct,attempt,reaction}
  }).sort((a,b)=>b.points-a.points)}
 }
+function miniStageDetail(c,sc,a={}){let key=c.key,answer=c.type==='scene'?c.questions.map((x,i)=>(i+1)+'. '+x.key).join(' · '):c.type==='odd'?'Tile '+(key+1):c.type==='double'?'Portraits '+key.map(x=>x+1).join(' & '):Array.isArray(key)?key.join(' → '):key==null?(c.type==='target'?c.target/1000+'s':c.type==='meter'?(sc.median!=null?'Room median: '+sc.median+' '+c.unit:'No median scored (need 3 estimates)'):''):String(key);return {type:c.type,prompt:c.prompt,answer,explain:c.type==='meter'?'The room’s middle estimate, not an official real-world fact.':c.explain||'',pair:c.type==='double'?c.key.map(j=>c.display[j]):undefined,distribution:sc.distribution,buzzer:a.buzzer,buzzAt:a.buzzAt}}
 function finishMiniStage(){
  if(phase!=='play'||!q?.arc)return
+ if(q.arc.flow)return fastMiniTick()
  clearTimeout(timer)
  const a=q.arc,c=a.challenge;if(isStoryEntry(c))return launchStoryGuess();const sc=miniStageScores(c)
- a.stageRows=sc.rows;a.distribution=sc.distribution;a.median=sc.median;a.history.push(sc.rows);a.stageDetails??=[];let key=c.key,answer=c.type==='scene'?c.questions.map((x,i)=>(i+1)+'. '+x.key).join(' · '):c.type==='odd'?'Tile '+(key+1):c.type==='double'?'Portraits '+key.map(x=>x+1).join(' & '):Array.isArray(key)?key.join(' → '):key==null?(c.type==='target'?c.target/1000+'s':c.type==='meter'?(sc.median!=null?'Room median: '+sc.median+' '+c.unit:'No median scored (need 3 estimates)'):''):String(key);a.stageDetails.push({type:c.type,prompt:c.prompt,answer,explain:c.type==='meter'?'The room’s middle estimate, not an official real-world fact.':c.explain||'',pair:c.type==='double'?c.key.map(j=>c.display[j]):undefined,distribution:sc.distribution,buzzer:a.buzzer,buzzAt:a.buzzAt})
+ a.stageRows=sc.rows;a.distribution=sc.distribution;a.median=sc.median;a.history.push(sc.rows);a.stageDetails??=[];a.stageDetails.push(miniStageDetail(c,sc,a))
  if(a.stage>=a.total)return finishMiniGame()
  phase='mini-break';a.breakMs=qualityBreakDuration(c);startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='mini-break')startMiniStage()},a.breakMs)
 }
@@ -189,7 +193,7 @@ function miniBreak(g){
 }
 function miniSubmit(v){
  if(locked||miniLocal?.watch||state?.phase!=='play')return
- const m=miniLocal;send({v,ms:Math.max(0,elapsed()),meta:m&&['tap','number','mango'].includes(m.c.type)?{hits:m.hits,combo:m.bestCombo,misses:m.misses,step:m.step,raw:m.raw}:null})
+ const m=miniLocal;send({v,stage:state.q.arc.fastView?.stage,ms:Math.max(0,elapsed()),meta:m&&['tap','number','mango'].includes(m.c.type)?{hits:m.hits,combo:m.bestCombo,misses:m.misses,step:m.step,raw:m.raw}:null})
 }
 function miniRaw(data){
  if(role!=='player')recordMini(me,data)
@@ -287,7 +291,7 @@ function renderMini(g,watch,previousPhase){
   miniLocal.targetStart=performance.now()-(fresh?0:lag)
   if(!fresh&&lag>1500&&$('targetCue')){$('targetCue').textContent='You rejoined after GO · watch this challenge';miniLocal.watch=true;let b=$('miniSignal');if(b)b.disabled=true}
   if(fresh||lag<1200){riotFx('go');$('targetCue')?.classList.add('go-flash')}
- }else if(c.reveal&&!miniLocal.revealed&&elapsed()<1200){riotFx('watch')}else if(c.type!=='reaction'&&!c.reveal&&elapsed()<1200){const el=$('play');let cue=document.createElement('div');cue.className='live-cue';cue.textContent='GO!';el.prepend(cue);setTimeout(()=>{if(cue.isConnected)cue.textContent='IN PLAY'},850)}
+ }else if(c.reveal&&!miniLocal.revealed&&elapsed()<1200){riotFx('watch')}else if(c.type!=='reaction'&&!c.reveal&&elapsed()<1200&&(!g.arc.fastView||g.arc.stage===1)){const el=$('play');let cue=document.createElement('div');cue.className='live-cue';cue.textContent='GO!';el.prepend(cue);setTimeout(()=>{if(cue.isConnected)cue.textContent='IN PLAY'},850)}
  miniTick();beat=setInterval(miniTick,40)
 }
 function syncMini(s){
@@ -311,7 +315,7 @@ function miniTick(){
   else if(c.type==='pattern'&&m.selected.length)miniSubmit(m.selected)
   else if(c.type==='timeline'&&m.selected.length)miniSubmit(m.selected)
   else if(c.type==='double'&&m.selected.length===2)miniSubmit(m.selected)
-  else {locked=true;$('play').innerHTML=qualityWaitMarkup('expired');startQualityWaiting(state,'expired')}
+  else {locked=true;if(state.q.arc.fastView){$('play').innerHTML=fastPendingMarkup('expired');requestRoomSync()}else{$('play').innerHTML=qualityWaitMarkup('expired');startQualityWaiting(state,'expired')}}
  }
 }
 function miniReadyMarkup(s){
@@ -324,3 +328,124 @@ function startMiniReadyUI(s){
  function tick(){let el=$('miniReadyCount');if(!el)return;let n=Math.max(0,Math.ceil((MINI_READY_MS-(performance.now()-origin))/1000));if(n===last)return;last=n;el.textContent=n||'STARTING…';el.classList.toggle('is-starting',!n);el.classList.remove('count-burst');void el.offsetWidth;el.classList.add('count-burst');document.querySelectorAll('.count-pips i').forEach(x=>x.classList.toggle('pending',+x.dataset.count<=n));if(n>0)riotFx('count',n)}
  tick();beat=setInterval(tick,45)
 }
+
+
+/* V19: host-authoritative, individually paced challenges.
+   Each participant gets the next question immediately after a valid answer.
+   The host retains exact per-player clocks and answers; points/keys are
+   revealed only when the whole game finishes. Shared/social and timing
+   games keep their synchronized mechanics. */
+const FAST_MINI_GAMES=new Set([0,1,2,4,5,6,7,8,12,17,18,20,21,26,27,28,30,32,33,34,35,36,37,38,39,42,48,50])
+const FAST_GRACE_MS=650
+function isFastMini(i){return FAST_MINI_GAMES.has(i)&&!RIOT_RETIRED_GAMES.has(i)}
+function startFastMini(){
+ clearTimeout(timer);stopChairMusic()
+ const a=q.arc
+ const questions=Array.from({length:a.total},(_,j)=>miniChallengeFor(q.i,j+1,a.settings)),now=Date.now()
+ a.flow={questions,entries:players.map(p=>({name:p.name,stage:1,startedAt:now,records:[]}))}
+ a.stage=1;a.challenge=questions[0];a.stageRows=[];a.distribution=[];a.median=null;a.buzzer=null;a.breakMs=null
+ q.sec=questions[0].sec;serial++;answers.clear();phase='play';startAt=now
+ broadcast();for(const e of a.flow.entries)scheduleFastBot(e)
+ armFastTimer()
+}
+function fastChallenge(e,a=q.arc){return a.flow?.questions[e.stage-1]}
+function fastDeadline(e,a=q.arc){const c=fastChallenge(e,a);return c?e.startedAt+c.sec*1000+FAST_GRACE_MS:Infinity}
+function fastFind(name,a=q.arc){return a.flow?.entries.find(x=>x.name===name)}
+function armFastTimer(){
+ clearTimeout(timer)
+ if(phase!=='play'||!q?.arc?.flow)return
+ let a=q.arc,deadline=Math.min(...a.flow.entries.filter(e=>players.some(p=>p.name===e.name&&p.online!==false)).map(e=>fastDeadline(e,a)))
+ if(!Number.isFinite(deadline))return
+ const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='play'&&q?.arc?.flow)fastMiniTick()},Math.max(10,deadline-Date.now()))
+}
+function scheduleFastBot(e){
+ if(role!=='solo'||e.name===me||phase!=='play')return
+ const a=q.arc,c=fastChallenge(e,a);if(!c)return
+ const id=serial,stage=e.stage,delay=Math.min(c.sec*1000-100,c.reveal?c.reveal+600+Math.random()*1000:600+Math.random()*1800)
+ setTimeout(()=>{if(serial!==id||phase!=='play'||q?.arc?.flow!==a.flow||e.stage!==stage)return;recordFastMini(e.name,{stage,v:botMiniValue(c),ms:Math.round(delay)})},Math.max(0,delay))
+}
+function advanceFastEntry(e,record,at=Date.now()){
+ const a=q.arc;if(e.stage>a.total)return
+ e.records.push(record);e.stage++;e.startedAt=at
+ if(e.stage>a.total)answers.set(e.name,true)
+ else scheduleFastBot(e)
+}
+function fastMeta(meta){return meta&&typeof meta==='object'?Object.fromEntries(['hits','combo','misses','step','raw'].filter(k=>Number.isFinite(meta[k])).map(k=>[k,Math.max(0,Math.min(1000,Math.round(meta[k])))])):null}
+function recordFastMini(name,data){
+ if(phase!=='play'||!q?.arc?.flow||!data||typeof data!=='object'||!players.some(p=>p.name===name&&p.online!==false))return false
+ const a=q.arc,e=fastFind(name,a),c=e&&fastChallenge(e,a)
+ // The stage token prevents a delayed retry/double-tap from answering the next question.
+ if(!e||!c||data.stage!==e.stage)return false
+ const now=Date.now(),elapsed=now-e.startedAt
+ if(!Number.isFinite(data.ms)||data.ms<0||data.ms>c.sec*1000+500||now>fastDeadline(e,a)||data.ms>elapsed+400)return false
+ // Keep memorisation and watch phases intact; never permit an early answer.
+ if(c.reveal&&(elapsed<c.reveal-100||data.ms<c.reveal-100))return false
+ if(!miniValid(c,data.v))return false
+ advanceFastEntry(e,{v:data.v,ms:Math.round(data.ms),meta:fastMeta(data.meta)},now)
+ if(fastAllDone())finishFastMini();else{if(name===me||role==='solo')broadcast();else queueRoomUpdate('full',35);armFastTimer()}
+ return true
+}
+function fastAllDone(){
+ const a=q?.arc;if(!a?.flow)return false
+ return players.filter(p=>p.online!==false).every(p=>{const e=fastFind(p.name,a);return !e||e.stage>a.total})
+}
+function fastMiniTick(forceBroadcast=false){
+ if(phase!=='play'||!q?.arc?.flow)return
+ const a=q.arc,now=Date.now();let changed=false
+ // Advance only expired players, not the whole room. Missing answers count zero.
+ for(const e of a.flow.entries){
+  if(!players.some(p=>p.name===e.name&&p.online!==false))continue
+  while(e.stage<=a.total&&fastDeadline(e,a)<=now){const nextAt=fastDeadline(e,a);advanceFastEntry(e,null,nextAt);changed=true}
+ }
+ if(fastAllDone())return finishFastMini()
+ if(changed||forceBroadcast)broadcast()
+ armFastTimer()
+}
+function finishFastMini(){
+ if(phase!=='play'||!q?.arc?.flow)return
+ clearTimeout(timer)
+ const a=q.arc,flow=a.flow
+ a.history=[];a.stageDetails=[]
+ for(let j=0;j<a.total;j++){
+  const c=flow.questions[j],entries=new Map()
+  for(const e of flow.entries){if(e.records[j]&&players.some(p=>p.name===e.name))entries.set(e.name,e.records[j])}
+  const sc=miniStageScores(c,players,entries)
+  a.history.push(sc.rows);a.stageDetails.push(miniStageDetail(c,sc));a.stageRows=sc.rows;a.distribution=sc.distribution;a.median=sc.median
+ }
+ a.stage=a.total;a.challenge=flow.questions[a.total-1];q.sec=a.challenge.sec
+ delete a.flow;delete a.flowLive
+ finishMiniGame()
+}
+function fastRedactedChallenge(c){
+ const out=JSON.parse(JSON.stringify(c))
+ for(const k of ['key','author','explain','typical'])delete out[k]
+ out.questions?.forEach(x=>{delete x.key;delete x.explain;delete x.author;delete x.typical})
+ return out
+}
+function publicFastFlow(a){
+ const now=Date.now(),flow=a.flow,entries=flow.entries.filter(e=>players.some(p=>p.name===e.name))
+ // One copy per currently reached stage. No unopened questions, score keys,
+ // private answers, session deadlines or future question banks in the payload.
+ const stages=[...new Set(entries.filter(e=>e.stage<=a.total).map(e=>e.stage))]
+ return {players:entries.map(e=>({name:e.name,stage:e.stage,elapsed:Math.max(0,now-e.startedAt)})),challenges:stages.map(stage=>({stage,challenge:fastRedactedChallenge(flow.questions[stage-1])}))}
+}
+function personalFastView(s){
+ const a=s?.q?.arc;if(s?.phase!=='play'||!a||(!a.flow&&!a.flowLive))return s
+ const live=a.flow?publicFastFlow(a):a.flowLive,entry=live.players.find(e=>e.name===me),spectator=!entry,finished=!!entry&&entry.stage>a.total
+ const stage=spectator?0:entry.stage,c=live.challenges.find(x=>x.stage===stage)?.challenge||null
+ return {...s,elapsed:entry?.elapsed||0,q:{...s.q,sec:c?.sec||1,arc:{...a,flow:undefined,flowLive:live,stage:stage||1,challenge:c,fastView:{stage,total:a.total,finished,spectator}}}}
+}
+function fastPendingMarkup(mode){
+ return '<div class="fast-pending" role=status><span aria-hidden=true>'+(mode==='expired'?'⌛':'✓')+'</span><strong>'+(mode==='expired'?'Time’s up':'Locking your answer…')+'</strong><small>Loading your next question</small></div>'
+}
+function fastRows(s){
+ const live=s.q.arc.flowLive,total=s.q.arc.total
+ return s.players.filter(p=>p.online!==false).map(p=>{const e=live.players.find(x=>x.name===p.name),completed=Math.max(0,Math.min(total,(e?.stage||1)-1));return '<div class="fast-row"><div><strong>'+safeText(p.name)+(p.name===me?' · You':'')+'</strong><span>'+(completed===total?'✓ Finished':completed+' / '+total)+'</span></div><i><b style="width:'+100*completed/total+'%"></b></i></div>'}).join('')
+}
+function renderFastProgress(s){
+ const el=$('play');if(!el)return
+ const own=s.q.arc.fastView.finished
+ el.dataset.mechanic='flow-progress';el.innerHTML='<div class=fast-finished><span class=fast-finished-icon aria-hidden=true>'+(own?'✓':'◉')+'</span><h2>'+(own?'You’re finished!':'Game in progress')+'</h2><p>'+(own?'All your answers are locked. The final scores will appear when the room finishes.':'Players are moving through their own questions.')+'</p><div id=fastProgressRows>'+fastRows(s)+'</div></div>'
+ setRoomText($('clock'),own?'DONE':'LIVE');if($('bar'))$('bar').hidden=true
+}
+function syncFastProgress(s){const el=$('fastProgressRows');if(el){const html=fastRows(s);if(el.innerHTML!==html)el.innerHTML=html}}

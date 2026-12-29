@@ -161,11 +161,12 @@ function qualityGameHud(s){
  const g=s.q,challenge=g.arc,chair=g.chair,watch=s.phase==='vote'||s.phase==='spy-vote',current=chair?.stage||challenge?.stage,total=chair?null:challenge?.total
  let gameLabel='Game '+s.round+' / '+s.n,stageLabel=watch?'VOTE':current?'Challenge '+current+(total?' / '+total:''):(s.phase==='play'?'LIVE':'VOTE')
  if(chair)stageLabel='Stage '+chair.stage
+ if(challenge?.fastView)stageLabel=challenge.fastView.spectator?'LIVE':challenge.fastView.finished?'COMPLETE':'Question '+current+' / '+total
  return '<div class=game-hud><div class=game-hud-top><span class=game-hud-game>'+safeText(gameLabel)+'</span><span class=game-hud-stage>'+safeText(stageLabel)+'</span><span class=game-hud-clock id=clock aria-label="Game timer"></span></div><div class=game-progress><i style="width:'+Math.max(0,Math.min(100,100*(s.round-1)/Math.max(1,s.n)))+'%"></i></div><div class="bar game-clock-bar" id=bar '+(chair?'hidden':'')+'></div></div>'
 }
 function qualityGameStatus(s){
  const active=s.players.filter(p=>p.online!==false),done=active.filter(p=>s.done.includes(p.name)).length
- return done+' / '+active.length+' locked in'
+ return done+' / '+active.length+(s.q?.arc?.fastView?' finished this game':' locked in')
 }
 function qualityCue(t,c,m,elapsedMs){
  if(t==='target')return 'Count silently from GO. Tap STOP at the target.'
@@ -189,9 +190,10 @@ function qualityReceipt(c){
  return '<div class=menu-receipt><div class=receipt-heading><strong>ROOMRIOT CAFÉ</strong><span>Fictional prices · no extra charges</span></div><div class=receipt-cols><span>Item</span><span>Qty</span><span>Each</span></div>'+c.menu.map(x=>'<div class=receipt-line><span>'+safeText(x.name)+'</span><b>×'+x.qty+'</b><strong>₹'+x.price+'</strong></div>').join('')+'<div class=receipt-total><strong>Total</strong><b>₹ ?</b></div></div>'
 }
 function qualityBreakDuration(c){
- if(!c)return 3500
- if(['meter','double','odd','quiz','near','timeline','scene','pattern','story-guess','rare','crowd','mind','duel','risk','missing','echo','count'].includes(c.type))return c.explain?.length>95?6500:5200
- return 3500
+ if(!c)return 1500
+ if(['meter','rare','crowd','mind','duel','story-guess'].includes(c.type))return 2000
+ if(['target','reaction','buzzer'].includes(c.type))return 1100
+ return 1300
 }
 function qualityBreakOutcome(own,c){
  if(!own)return {label:'Room results',tone:'neutral'}

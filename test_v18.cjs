@@ -9,8 +9,8 @@ vm.runInContext(fs.readFileSync('index.html','utf8').split('<script>').pop().spl
 
 const run=s=>vm.runInContext(s,ctx)
 run(`
-assert.equal(arcade.length,48);assert.equal(games.length,51);
-for(let retired of [11,13]){
+assert.equal(arcade.length,46);assert.equal(games.length,51);
+for(let retired of [11,13,14,15]){
  assert(!arcade.includes(retired));
  assert(!riotCategories.flatMap(x=>x[1]).includes(retired));
  for(let count=2;count<=20;count++)assert(!gameSupportsPlayers(retired,count));
@@ -39,5 +39,5 @@ libraryQuery='';libraryCategory='All';renderLibrary();let lib=$('libraryResults'
 assert(!lib.includes('Meme masala'));assert(!lib.includes('Gully cricket'));assert(lib.includes('Odd squad'));
 deck=[[24],[11],[2],[13],[19]];round=1;n=5;role='solo';adaptRemainingForDuel();
 assert.equal(deck.map(x=>x[0]).join(','),'24,2,19');assert.equal(n,3);
-console.log('V18: 1,200 dense emoji grids verified, all 21 provided emoji used, all 64 positions possible; both retired games excluded in all presets, library, practice, shuffle and 2–20 player lineups, with stable completed-round IDs and answer-key privacy.');
+console.log('V18: 1,200 dense emoji grids verified, all 21 provided emoji used, all 64 positions possible; all four retired games excluded in all presets, library, practice, shuffle and 2–20 player lineups, with stable completed-round IDs and answer-key privacy.');
 `)

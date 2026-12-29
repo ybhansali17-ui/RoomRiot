@@ -32,8 +32,8 @@ for(let d=0;d<3;d++)for(let k=0;k<250;k++){
 assert.equal(qualityCue('echo',{type:'echo',reveal:5000},{revealed:false},100),'Watch carefully. The answer area will appear next.');
 assert.equal(qualityCue('echo',{type:'echo',reveal:5000},{revealed:true},5100),'Enter the exact sequence you remember.');
 assert.equal(qualityCue('reaction',{wait:2000},{},2001),'GO! Tap now.');
-assert(qualityBreakDuration({type:'quiz',explain:'abc'})>=5000);
-assert(qualityBreakDuration({type:'target'})>=3000);
+assert(qualityBreakDuration({type:'quiz',explain:'abc'})<=1500);
+assert(qualityBreakDuration({type:'target'})<=1500);
 assert(qualityWaitMarkup('sending').includes('Sending answer'));
 assert(qualityWaitMarkup('confirmed').includes('Your answer reached the host'));
 assert(qualityWaitMarkup('expired').includes('Time is up'));

@@ -9,8 +9,8 @@ const run=s=>vm.runInContext(s,ctx)
 run("broadcast=()=>{};refresh=()=>{};riotFx=()=>{};role='test';players=[{name:'A',score:0},{name:'B',score:0}];")
 console.log('Library counts:',run('JSON.stringify({...riotContentStats(),arcadeGames:arcade.length,allGames:games.length,rareTotal:rare.length+riotRare.length,orders:riotTimeline.length+generatedOrders.length,generatedFacts:generatedFacts.length,roomPrompts:meterPrompts.length,memePrompts:riotMemes.length*riotMemes[0].length})'))
 run(`
-assert(games.length===51&&arcade.length===48&&icons.length===51);
-assert(new Set(riotCategories.flatMap(([k,ids])=>ids)).size===49);
+assert(games.length===51&&arcade.length===46&&icons.length===51);
+assert(new Set(riotCategories.flatMap(([k,ids])=>ids)).size===47);
 for(let i of arcade)assert(riotCategories.some(([k,ids])=>ids.includes(i)));
 const allBanks=[...Object.values(riotQuestionBank),riotFacts,riotEmoji,riotNear,riotRare,riotSocial,globeRows,lieRows,logicRows,generatedLogic,compareRows,generatedCompare,generatedCricket,generatedNear,generatedFacts,riotTimeline,generatedOrders];
 for(let bank of allBanks)for(let row of bank){assert(row.length>=2);assert(row.every(x=>typeof x==='string'&&x.trim()));assert(new Set(row.slice(1)).size===row.length-1,'Duplicate options: '+row.join('|'))}
@@ -38,7 +38,7 @@ q={i:31,arc:{stage:0,total:3,settings:'normal',history:[],stageDetails:[],stageR
 `)
 now+=2300
 run(`recordMini('A',{kind:'buzz',ms:2300});assert(q.arc.buzzer==='A');recordMini('B',{kind:'buzz',ms:2301});assert(q.arc.buzzer==='A');`)
-console.log('Every subsequent challenge has its own countdown; Buzzer rejects early and second buzzes.')
+console.log('Target time retains a countdown; Buzzer rejects early and second buzzes.')
 let cases=run(`
 let count=0;for(let n=2;n<=20;n++)for(let i=32;i<=40;i++)for(let d=0;d<3;d++){
  let ps=Array.from({length:n},(_,j)=>({name:'P'+j,score:0})),c=effectiveChallenge(i,makeMini(i,1,d));let answers=new Map(ps.map(p=>[p.name,{v:botMiniValue(c),ms:Math.floor(c.sec*500)}]));for(let a of answers.values())assert(miniValid(c,a.v));let result=miniStageScores(c,ps,answers);assert(result.rows.length===n&&result.rows.every(r=>r.points>=0&&r.points<=100&&Number.isFinite(r.points)));count++
