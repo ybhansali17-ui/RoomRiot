@@ -1,7 +1,7 @@
 /* RoomRiot's mobile-first entry experience. Existing room creation/join logic is reused. */
 function homeNormalizeCode(value){return String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)}
 function homeCodeInput(input){
- const code=homeNormalizeCode(input.value);input.value=code;
+ const code=homeNormalizeCode(input.value);input.value=code;input.closest?.('form')?.classList.toggle('code-full',code.length===5);
  const status=document.getElementById('homeCodeStatus');
  if(status)status.textContent=code.length===5?'Code ready. Tap Join.':'Enter the 5-character code from your host.';
 }
@@ -34,7 +34,7 @@ function roomHomeMarkup(){
    <div class="rr-entry">
     <button class="rr-create" onclick="homeAction(()=>setup('mix'))"><span><strong>Create a room</strong></span><b aria-hidden=true>→</b></button>
     <div class="rr-join-card">
-     <label for="rr-home-code">Got a room code?</label>
+     <label for="rr-home-code">Join with a code</label>
      <form class="rr-code-form" onsubmit="event.preventDefault();homeJoinAdvance(this)">
       <input id="rr-home-code" name="roomCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="homeCodeStatus" aria-label="5-character room code" pattern="[A-Za-z0-9]{5}" minlength="5" maxlength="5" placeholder="ROOM CODE" required oninput="homeCodeInput(this)">
       <button type="submit" class="rr-join-button">Join room <span aria-hidden="true">↗</span></button>
@@ -47,6 +47,8 @@ function roomHomeMarkup(){
   </div>
   <div class="rr-hero-image">
    <img src="riot-assets/riot-crew.webp" width="1200" height="800" alt="Three colourful monsters bouncing on a giant arcade button" loading="eager" fetchpriority="high">
+   <button class="crew-poke" onclick="pokeCrew(this)" aria-label="Tap the arcade button"><span aria-hidden=true></span></button>
+   <button class="crew-play" onclick="homeAction(()=>openGameGuide(51,'practice'))"><i>▶</i> Try Tap Sprint</button>
   </div>
  </section>
  <section class="rr-how" id="how-to-play" tabindex="-1">
@@ -86,4 +88,15 @@ function roomJoinMarkup(c=''){
  <button class="rr-create" type="submit"><strong>Join the party</strong><b aria-hidden=true>→</b></button>
  <small>You'll enter the lobby once connected.</small>
  </form></section>`
+}
+
+function pokeCrew(el){
+ riotFx('tap',2)
+ let label=el.querySelector('span'),n=Number(el.dataset.taps||0)+1
+ el.dataset.taps=n
+ label.textContent=n%5===0?'ON FIRE!':'+'+n
+ if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  label.animate?.([{opacity:1,transform:'translateY(0) scale(.7)'},{opacity:1,transform:'translateY(-30px) scale(1.2)',offset:.5},{opacity:0,transform:'translateY(-58px)'}],{duration:590})
+  el.parentElement.querySelector('img').animate?.([{transform:'translateY(0)'},{transform:'translateY(-12px)',offset:.38},{transform:'translateY(0)'}],{duration:330,easing:'ease-out'})
+ }
 }

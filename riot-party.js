@@ -90,7 +90,7 @@ function partyTeamSet(i,team){if(phase==='lobby'&&players[i]){players[i].team=+t
 function teamTag(p){return Number.isInteger(p.team)?'<span class=team-tag style="--team:'+TEAM_COLORS[p.team]+'">'+TEAM_NAMES[p.team]+'</span>':''}
 function partyTeamControls(s){if(!riotSettings.teamCount)return '';return '<div class=team-controls><div class=row><h3>Teams</h3><button class=quiet onclick="partyTeamShuffle()">↻ Balance teams</button></div>'+s.players.map((p,i)=>'<label class=setting>'+safeText(p.name)+'<select onchange="partyTeamSet('+i+',this.value)">'+TEAM_NAMES.slice(0,riotSettings.teamCount).map((v,j)=>'<option value='+j+(p.team===j?' selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('')+'</div>'}
 function teamBoard(s){let k=s.settings?.teamCount||0;if(!k)return '';let teams=TEAM_NAMES.slice(0,k).map((name,i)=>{let ps=s.players.filter(p=>p.team===i);return {name,i,ps,score:Math.round(ps.reduce((x,p)=>x+p.score,0)/Math.max(1,ps.length))}}).filter(t=>t.ps.length).sort((a,b)=>b.score-a.score);return '<div class=team-board>'+teams.map((t,i)=>'<div style="--team:'+TEAM_COLORS[t.i]+'"><span>'+((s.phase==='final'&&t.score===teams[0].score)?'🏆 ':'')+t.name+'</span><b>'+t.score+'</b><small>'+t.ps.length+' players · avg</small></div>').join('')+'</div>'}
-function updateRiotStats(){if(phase!=='results'||q?.skipped)return;for(const p of players){let r=results.find(x=>x.name===p.name);if(!r)continue;p.stats??={rounds:0,wins:0,correct:0,attempt:0,reaction:null,memory:0,creative:0,last:0};let a=p.stats;if(a.last===round)continue; a.last=round;a.rounds++;if(r.points>0&&r.points===results[0]?.points)a.wins++;a.correct+=r.correct||0;a.attempt+=r.attempt||0;if([6,7,8,11,12,13,14,15,20,31,35,36,37,38,39,42,48,50].includes(q.i)){a.triviaCorrect=(a.triviaCorrect||0)+(r.correct||0);a.triviaAttempt=(a.triviaAttempt||0)+(r.attempt||0)}if(r.reaction!=null)a.reaction=a.reaction==null?r.reaction:Math.min(a.reaction,r.reaction);if([4,5,21,26,27,32,33].includes(q.i))a.memory+=r.points;if(isCreativeGame(q.i))a.creative+=r.points;if(q.i===28&&q.arc?.history)a.risks=(a.risks||0)+q.arc.history.filter(rows=>rows.some(x=>x.name===p.name&&x.label.includes('risk paid off'))).length}}
+function updateRiotStats(){if(phase!=='results'||q?.skipped)return;for(const p of players){let r=results.find(x=>x.name===p.name);if(!r)continue;p.stats??={rounds:0,wins:0,correct:0,attempt:0,reaction:null,memory:0,creative:0,last:0};let a=p.stats;if(a.last===round)continue; a.last=round;a.rounds++;if(r.points>0&&r.points===results[0]?.points){a.wins++;a.streak=(a.streak||0)+1}else a.streak=0;a.correct+=r.correct||0;a.attempt+=r.attempt||0;if([6,7,8,11,12,13,14,15,20,31,35,36,37,38,39,42,48,50].includes(q.i)){a.triviaCorrect=(a.triviaCorrect||0)+(r.correct||0);a.triviaAttempt=(a.triviaAttempt||0)+(r.attempt||0)}if(r.reaction!=null)a.reaction=a.reaction==null?r.reaction:Math.min(a.reaction,r.reaction);if([4,5,21,26,27,32,33].includes(q.i))a.memory+=r.points;if(isCreativeGame(q.i))a.creative+=r.points;if(q.i===28&&q.arc?.history)a.risks=(a.risks||0)+q.arc.history.filter(rows=>rows.some(x=>x.name===p.name&&x.label.includes('risk paid off'))).length}}
 function partyAwards(s){let rows=[...s.players].filter(p=>p.stats),awards=[['👑','Round ruler',p=>p.stats.wins],['🎯','Sharp shooter',p=>Math.round(100*p.stats.correct/Math.max(1,p.stats.attempt)),'%'],['⚡','Fastest reflex',p=>p.stats.reaction==null?0:10000-p.stats.reaction,'ms'],['🧠','Memory master',p=>p.stats.memory],['🎨','Creative spark',p=>p.stats.creative],['📈','Comeback king',p=>Math.max(0,...(s.ledger||[]).map(r=>(r.scores.find(x=>x.name===p.name)?.rank||1)-(rankedPlayers(s.players,s.tie).find(x=>x.name===p.name)?.rank||1)))]];return '<div class=awards>'+awards.map(([emoji,title,fn,unit])=>{let sorted=[...rows].sort((a,b)=>fn(b)-fn(a));if(!sorted.length||fn(sorted[0])<=0)return '';let p=sorted[0],v=unit==='ms'?p.stats.reaction:fn(p);return '<div><span>'+emoji+'</span><small>'+title+'</small><strong>'+safeText(sorted.filter(x=>fn(x)===fn(p)).map(x=>x.name).join(' & '))+'</strong><p>'+v+(unit||'')+'</p></div>'}).join('')+'</div>'}
 function clearAuto(){clearTimeout(autoTimer);autoUntil=0}
 function scheduleAuto(){if(role==='player'||phase!=='results'||!riotSettings.autoAdvance||autoUntil)return;autoUntil=Date.now()+SHOW_RESULTS_MS;let id=serial;autoTimer=setTimeout(()=>{autoUntil=0;if(phase==='results'&&serial===id)next()},SHOW_RESULTS_MS)}
@@ -135,3 +135,43 @@ function requestRiotBackup(){
 function backupRiot(){if(role!=='host')return;clearTimeout(backupTimer);backupTimer=null;backupKey=phase+':'+serial;backupAt=Date.now();riotStore({role,code,me,uid,controlTerm:riotControlTerm,deputy:riotDeputy,recoverySeats:[...recoverySeatHashes],mode,partySourceMode,pack,participate,lineup,deck,n,round,serial,riotRevision,phase,startAt,q,results,players,seats:[...seats],answers:[...answers],originals:[...originals],settings:riotSettings,ledger:riotLedger,tie:riotTie,session:riotSession,memes:riotMemeState,used:[...riotUsed].map(([k,v])=>[k,[...v]])})}
 function resumeRiot(){let x=riotStored();if(!x)return;if(x.role==='player'){me=x.me;code=x.code;uid=x.uid;role='player';try{riotCheckpoint=JSON.parse(sessionStorage.getItem('riot-deputy-'+code)||'null')}catch{}connect();return}if(x.role!=='host')return;({code,me,uid,mode,pack,participate,lineup,deck,n,round,serial,phase,startAt,q,results,players}=x);partySourceMode=x.partySourceMode||mode;riotControlTerm=x.controlTerm||0;riotDeputy=x.deputy||null;recoverySeatHashes=new Map(x.recoverySeats||[]);riotRevision=(x.riotRevision||0)+100;riotSettings={...riotDefaults,...x.settings};if(!x.settings?.memeModeChosen&&riotSettings.memes==='host')riotSettings.memes='all';riotLedger=x.ledger||[];riotTie=x.tie||null;riotSession=x.session||'';riotMemeState=x.memes||{session:riotSession,events:[],event:null};seats.clear();(x.seats||[]).forEach(([k,v])=>seats.set(k,v));answers=new Map(x.answers||[]);originals=new Map(x.originals||[]);riotUsed=new Map((x.used||[]).map(([k,v])=>[k,new Set(v)]));role='host';riotRestoring=true;connect();load('qrcodejs@1.0.0/qrcode.min.js').then(qr).catch(()=>{})}
 function resumeTimer(){if(!riotRestoring)return;riotRestoring=false;clearTimeout(timer);if(phase==='play'&&q?.arc?.flow){fastMiniTick();return}let elapsedMs=Date.now()-(startAt||Date.now()),fn,duration=0;if(phase==='ready'){duration=READY_SECONDS*1000;fn=startCountdown}else if(phase==='chaos-duel'){duration=8300;fn=finishChaosDuel}else if(phase==='tie-intro'){duration=5000;fn=startTiePlay}else if(phase==='tie-play'){duration=q.sec*1000+200;fn=finishTieAttempt}else if(phase==='intro'){duration=(q.introSec||5)*1000;fn=()=>startGamePlay(q.i)}else if(['play','vote','spy-vote'].includes(phase)){duration=(q.sec||15)*1000+(q.arc?650:250);fn=finish}else if(phase==='mini-ready'){duration=MINI_READY_MS;fn=launchMiniStage}else if(phase==='mini-break'){duration=q.arc?.breakMs||qualityBreakDuration(q.arc?.challenge);fn=startMiniStage}else if(phase==='chair-break'){duration=q.chair.replaying?3200:3400;fn=()=>startChairStage(q.chair.nextActive||q.chair.active,q.chair.replaying?1:0)}if(fn)timer=setTimeout(fn,Math.max(40,duration-elapsedMs))}
+
+// Each client derives the same pocket monster from the nickname.
+function riotBuddy(name){
+ let h=17
+ for(const ch of String(name))h=(Math.imul(h,31)+ch.codePointAt(0))>>>0
+ const ink='#160e30',color=['#d5ff68','#ff8fbd','#70e5fb','#ffc663','#b69bff','#7bffcc'][h%6]
+ const ears=['M6 22L4 4L20 12M28 12L44 4L42 22','M9 16Q2 0 14 4Q19 6 19 15M30 16Q30 0 40 5Q46 9 39 17','M20 14L14 3L25 8L33 1L31 16'][(h>>>4)%3]
+ const eyes=['<circle cx="16" cy="22" r="6"/><circle cx="32" cy="22" r="6"/>','<rect x="8" y="16" width="32" height="13" rx="6"/>','<circle cx="24" cy="22" r="10"/>'][(h>>>9)%3]
+ const pupils=(h>>>9)%3===2?'<circle cx="25" cy="21" r="5"/>':'<circle cx="17" cy="22" r="3.4"/><circle cx="33" cy="22" r="3.4"/>'
+ return '<svg class="buddy" aria-hidden="true" viewBox="0 0 48 48" fill="'+color+'"><path d="'+ears+'"/><rect x="3" y="9" width="42" height="36" rx="'+(11+h%8)+'"/><g class=buddy-eyes><g fill="#fff">'+eyes+'</g><g fill="'+ink+'">'+pupils+'</g></g><path d="'+(h%2?'M18 34Q24 41 30 34':'M20 35Q25 38 29 33')+'" stroke="'+ink+'" stroke-width="3" stroke-linecap="round" fill="none"/></svg>'
+}
+const loungeIcons=['🔥','😂','👏','🤯','💜']
+let loungeSeen=new Set(),loungeSent=new Map()
+function loungePlayers(s){
+ return '<div class=lounge-cast>'+s.players.map(p=>'<div class="lounge-player '+(!loungeSeen.has(p.name)?'arrive ':'')+(p.name===me?'mine':'')+'">'+riotBuddy(p.name)+'<strong>'+safeText(p.name)+'</strong><small>'+(p.online===false?'Away':p.name===me?'You':'Joined')+'</small></div>').join('')+'</div>'
+}
+function loungeTools(){
+ return '<div class=lounge-tools><div class=lounge-bubbles id=loungeBubbles aria-live=polite></div>'+(me?'<div class=lounge-cheer><span>Say hi</span>'+loungeIcons.map((x,i)=>'<button aria-label="React with '+x+'" onclick="sendCheer('+i+')">'+gameArtText(x)+'</button>').join('')+'</div>':'')+'</div>'
+}
+function sendCheer(i){
+ if(!me||state?.phase!=='lobby')return
+ if(role==='player')conn?.send({type:'cheer',id:state.id,i})
+ else relayCheer(me,i)
+}
+function relayCheer(name,i){
+ if(phase!=='lobby'||!Number.isInteger(i)||!loungeIcons[i]||!players.some(p=>p.name===name&&p.online!==false))return
+ const now=Date.now()
+ if(now-(loungeSent.get(name)??-Infinity)<1100)return
+ loungeSent.set(name,now)
+ const data={name,i,id:serial}
+ showCheer(data);emit('cheer',data)
+}
+function showCheer(d){
+ const area=$('loungeBubbles')
+ if(!area||!d||state?.phase!=='lobby'||state.id!==d.id||!Number.isInteger(d.i)||!loungeIcons[d.i]||!state.players.some(p=>p.name===d.name))return
+ const chip=document.createElement('span')
+ chip.innerHTML=gameArtText(loungeIcons[d.i])+' '+safeText(d.name)
+ if(area.childElementCount>=4)area.firstElementChild.remove()
+ area.appendChild(chip);setTimeout(()=>chip.remove(),2200)
+}

@@ -219,6 +219,15 @@ function miniButtons(opts,cls=''){
 function miniPick(j){
  if(locked||miniLocal.watch)return
  const c=state.q.arc.challenge
+ if(c.type==='odd'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  const tile=$('play')?.querySelectorAll?.('.odd-grid button')?.[j]
+  if(tile){
+   const rect=tile.getBoundingClientRect(),ring=document.createElement('div')
+   ring.className='odd-pulse'
+   ring.style.cssText='top:'+rect.top+'px;left:'+rect.left+'px;width:'+rect.width+'px;height:'+rect.height+'px'
+   document.body.appendChild(ring);setTimeout(()=>ring.remove(),260)
+  }
+ }
  if(c.type==='pattern'){let m=miniLocal;if(m.selected.length>=c.display.length)return;m.selected.push(c.options[j]);riotFx('tap',m.selected.length);miniRenderBody();return}
  if(c.type==='scene'){
   const question=c.questions[miniLocal.sceneAnswers.length]
@@ -241,6 +250,11 @@ function sprintTap(event){
  if(event.type==='pointerdown'&&(!event.isPrimary||event.button!==0))return
  m.hits++
  setRoomText($('sprintTaps'),String(m.hits))
+ const pad=$('sprintPad'),bar=$('sprintEnergy')
+ if(bar?.style)bar.style.transform='scaleX('+((m.hits-1)%10+1)/10+')'
+ if(m.hits%5===0&&pad?.parentElement?.animate&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  pad.parentElement.animate([{outline:'5px solid #ffb994'},{outline:'24px solid transparent'}],{duration:300})
+ }
  if(m.hits===1||m.hits%5===0)riotFx('tap')
 }
 function miniRenderBody(){
@@ -249,7 +263,7 @@ function miniRenderBody(){
  el.dataset.mechanic=t;el.dataset.themed=qualityProfile(g.i)[0];
  let prompt=qualityQuestion(c,g.i),body=''
  if(t==='sprint'){
-  el.innerHTML=prompt+'<div class=sprint-rim><button id=sprintPad aria-label="Tap to score" onpointerdown="sprintTap(event)" onkeydown="if(event.repeat)event.preventDefault()" onclick="if(!event.detail)sprintTap(event)" oncontextmenu="event.preventDefault()" '+(m.watch?'disabled':'')+'><strong id=sprintTaps>0</strong><span>TAPS</span></button></div><p class=sprint-note>'+(m.watch?'Highest tap count wins':'Keep tapping until the clock hits zero')+'</p>'
+  el.innerHTML=prompt+'<div class=sprint-rim><button id=sprintPad aria-label="Tap to score" onpointerdown="sprintTap(event)" onkeydown="if(event.repeat)event.preventDefault()" onclick="if(!event.detail)sprintTap(event)" oncontextmenu="event.preventDefault()" '+(m.watch?'disabled':'')+'><strong id=sprintTaps>0</strong><span>TAPS</span></button></div><div class=sprint-energy aria-hidden=true><i id=sprintEnergy></i></div><p class=sprint-note>'+(m.watch?'Highest tap count wins':'Keep tapping until the clock hits zero')+'</p>'
   return
  }
  if(isStoryEntry(c)){el.innerHTML=prompt+storyEntryMarkup(c,m.watch);return}if(t==='tap'||t==='mango'||t==='number'){el.innerHTML='<div class="mini-action-header"><strong id=miniScore>0</strong><small>'+(t==='number'?'NEXT NUMBER':'POINTS · GOAL '+c.goal)+'</small><span id=miniCombo></span></div>'+prompt+'<div id=miniPads class="mini-pads"></div>';miniDrawPads();return}
