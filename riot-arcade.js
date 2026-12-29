@@ -375,13 +375,17 @@ function recordFastMini(name,data){
  if(phase!=='play'||!q?.arc?.flow||!data||typeof data!=='object'||!players.some(p=>p.name===name&&p.online!==false))return false
  const a=q.arc,e=fastFind(name,a),c=e&&fastChallenge(e,a)
  // The stage token prevents a delayed retry/double-tap from answering the next question.
- if(!e||!c||data.stage!==e.stage)return false
+ if(!e||!Number.isInteger(data.stage))return false
+ // A guest may retry when the acknowledgement packet was lost. Resend the
+ // latest room state (bounded) instead of ever applying that old answer twice.
+ if(data.stage!==e.stage){if(data.stage<e.stage&&Date.now()-(e.lastAckAt||0)>=300){e.lastAckAt=Date.now();queueRoomUpdate('full',35)}return false}
+ if(!c)return false
  const now=Date.now(),elapsed=now-e.startedAt
  if(!Number.isFinite(data.ms)||data.ms<0||data.ms>c.sec*1000+500||now>fastDeadline(e,a)||data.ms>elapsed+400)return false
  // Keep memorisation and watch phases intact; never permit an early answer.
  if(c.reveal&&(elapsed<c.reveal-100||data.ms<c.reveal-100))return false
  if(!miniValid(c,data.v))return false
- advanceFastEntry(e,{v:data.v,ms:Math.round(data.ms),meta:fastMeta(data.meta)},now)
+ advanceFastEntry(e,{v:data.v,ms:Math.round(data.ms),meta:fastMeta(data.meta)},now);e.lastAckAt=now
  if(fastAllDone())finishFastMini();else{if(name===me||role==='solo')broadcast();else queueRoomUpdate('full',35);armFastTimer()}
  return true
 }

@@ -26,6 +26,7 @@ assert(recordMini('P0',{stage:1,v:oldKey,ms:0}));assert.equal(fastFind('P0').sta
 assert.equal(project('P0').q.arc.fastView.stage,2);assert.equal(project('P1').q.arc.fastView.stage,1);
 assert.equal(project('').q.arc.fastView.spectator,true);
 assert(!recordMini('P0',{stage:1,v:oldKey,ms:0}),'stale/repeated submission must not advance another question');
+assert.equal(fastFind('P0').stage,2);
 assert(!recordMini('P1',{stage:2,v:0,ms:0}),'future submission must not advance');
 while(fastFind('P0').stage<=total)assert(submitCorrect('P0',0));
 assert.equal(project('P0').q.arc.fastView.finished,true);assert.equal(project('P1').q.arc.fastView.stage,1);assert.equal(phase,'play');
@@ -34,6 +35,14 @@ assert(answers.has('P0'));assert(!answers.has('P1'));
 for(const name of ['P1','P2'])while(phase==='play'&&fastFind(name).stage<=total)assert(submitCorrect(name,0));
 assert.equal(phase,'results');assert.equal(results.length,3);assert.equal(q.arc.history.length,total);assert(results.every(r=>r.points===100));assert.equal(q.arc.stageDetails.length,total);assert(!q.arc.flow);
 console.log('Independent stage progression, no premature room transition, stage tokens, spectator/finished views, key isolation and final scoring passed.');
+`)
+now+=1000
+run(`
+setGame(1,2);let previous=fastFind('P0'),value=fastChallenge(previous).key;assert(recordMini('P0',{stage:1,v:value,ms:0}));let beforeRetry=broadcasts;
+`)
+now+=350
+run(`
+assert(!recordMini('P0',{stage:1,v:value,ms:0}));assert.equal(broadcasts,beforeRetry+1);assert.equal(fastFind('P0').stage,2);console.log('Lost-ack retry resends the latest state without scoring the earlier answer twice.');
 `)
 now+=1000
 run(`
