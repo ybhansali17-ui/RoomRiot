@@ -125,7 +125,7 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 <script src="chairs.js?v=8"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
 <link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-show.js?v=8"></script><script src="riot-fx.js?v=8"></script><script src="riot-arcade.js?v=8"></script><script src="riot-party.js?v=8"></script><script src="riot-spy.js?v=8"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1">
+<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-show.js?v=9"></script><script src="riot-fx.js?v=8"></script><script src="riot-arcade.js?v=8"></script><script src="riot-party.js?v=9"></script><script src="riot-spy.js?v=9"></script><script src="riot-guide.js?v=9"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let audioCtx,on=true,role='',conn,state,mode='mix',code='',me='',timer,beat,delay,toast
@@ -133,14 +133,14 @@ function say(t){clearTimeout(toast);$('msg')?.remove();let d=document.createElem
 function home(){if(!role||confirm('Leave this game? Your seat will be released.')){if(role==='player')conn?.send({type:'leave'});role='';riotForget();setTimeout(()=>location.assign(location.href.split('?')[0]),150)}}
 function ping(f=520,v=10){if(v)navigator.vibrate?.(v);if(!on)return;try{audioCtx??=new AudioContext();audioCtx.resume();prepareRiotFx();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='triangle';o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.035);g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audioCtx.destination);o.start();o.stop(t+.17)}catch{}}
 function mute(){on=!on;$('sound').textContent=on?'Sound on':'Muted';if(on){ping();prepareChairMusic();if(state?.phase==='play'&&state.q?.i===24)startChairMusic(state.q)}else {stopChairMusic();stopInterlude();stopRiotFx()}if(on&&state)playInterlude(state.phase)}
-let lineup=[],pack='all',participate=true
+let riotRevision=0,resyncTimer,lastSyncRequest=0,pendingTimer,pendingAnswer;let lineup=[],pack='all',participate=true
 const icons=['⚡','🎨','🧐','🚦','🍒','🧠','🎯','🤔','🧩','⏱️','🐑','😂','🎬','🏏','🛺','🍿','🗳️','🔢','🔨','✊','🧮','👀','🎙️','🖍️','💃','🕵️','🖼️','👥','🎲','🤝','🔄','⚡','🔐','🔁','🔤','⚖️','🧺','🧠','🌍','🤥','📏']
 const india=[11,12,13,14,15,16],arcade=icons.map((_,i)=>i).filter(i=>i!=10)
 function landing(){glow("#ff529d");
 document.body.style.setProperty('--a','#dcff42')
 app.innerHTML=`<div class="hero pop"><small>✦ &nbsp; Party arcade &nbsp; • &nbsp; 2–20 players &nbsp; ✦</small><h1>Pick your <em>chaos!</em></h1></div>
 <div class="cards">${['Arcade shuffle','Rare dare'].map((t,i)=>`<button class="poster" onclick="setup('${i?'rare':'mix'}')"><div class="scene ${i?'sheep':'bolt'}"><span>${i?(rare.length+riotRare.length)+' prompts':arcade.length+' games'}</span></div><div class=copy><h2>${t}</h2><p>${i?'Think differently. Score big when nobody copies your pick.':'Custom lineups, teams, game-show reveals and sudden-death finales.'}</p><b>${i?'Set up Rare Dare':'Choose your rounds'} <span>→</span></b></div></button>`).join('')}</div>
-<nav><button class=quiet onclick="joinForm()">Join with a code ↗</button><button class=quiet onclick="practice()">▶ Solo practice</button><button class=quiet onclick="partyHistory()">🏆 Party history</button>${resumeButton()}</nav>`}
+<nav><button class=quiet onclick="joinForm()">Join with a code ↗</button><button class=quiet onclick="gameLibrary()">📖 Game library</button><button class=quiet onclick="practice()">▶ Solo practice</button><button class=quiet onclick="partyHistory()">🏆 Party history</button>${resumeButton()}</nav>`}
 function setup(m){partySetup(m)}
 function seat(b){participate=b;$('both').className=b?'hot':'';$('screen').className=b?'':'hot';$('hostName').hidden=!b;$('tip').textContent=b?'Play on this device and control the rounds. Friends join on their phones.':'Use this device as a shared scoreboard. At least two players must join.';ping()}
 const rare=`A Mumbai street snack|Vada pav|Pani puri|Bhel|Dabeli|Sev puri|Pav bhaji
@@ -293,28 +293,28 @@ function voting(){
  q.hint=(players.length==2?'Two-player honour vote. Pick either entry.':q.i==22?'Tap the funniest reply. You can’t vote for yourself.':'Pick one drawing per table. You can’t choose your own drawing.')+' The top vote count earns 100. Other scores scale with votes.'
  startAt=Date.now()
  if(!entries.length)return finish()
- if(role=='solo')for(let p of players.slice(1))answers.set(p.name,entries.map((e,k)=>k).filter(k=>entries[k].name!=p.name).sort(()=>Math.random()-.5).slice(0,1))
+ if(role=='solo')for(let p of players.slice(1)){let picks=[];for(let j=0;j<q.tables.length;j++){let choices=entries.map((e,k)=>k).filter(k=>entries[k].j===j&&entries[k].name!==p.name);if(choices.length)picks.push(pick(choices))}if(picks.length)answers.set(p.name,picks)}
  broadcast();timer=setTimeout(finish,q.sec*1000+1500)
 }
 function gallery(g,watch){
- return g.tables.map((t,j)=>{
+ return (watch?'':'<p class=vote-help>Select one favourite per table, then lock your votes. '+(state.players.length===2?'With two players, vote honestly; either entry is allowed.':'Your own entries cannot be selected.')+'</p>')+g.tables.map((t,j)=>{
  let items=g.entries.map((e,k)=>{
  if(e.j!=j)return ''
  let own=e.name==me&&state.players.length>2
  return '<button id="pick'+k+'" aria-pressed=false '+(watch||own?'disabled':'')+' onclick="chooseEntry('+k+')">'+(g.i==23&&artwork(e.v)?'<img alt="Drawing '+(k+1)+'" src="'+e.v+'">':safeText(e.v))+'<small>'+(own?'Your entry':'#'+(k+1))+'</small></button>'
  }).join('')
  return items?'<h3>'+(g.i==23?'Table '+(j+1)+' · ':'')+safeText(t.word)+'</h3><div class="gallery '+(g.i==22?'jokes':'')+'">'+items+'</div>':''
- }).join('')+(watch?'':'<button class="hot voteBtn" id=cast onclick="send(ballot)">Lock votes →</button>')
+ }).join('')+(watch?'':'<button class="hot voteBtn" id=cast disabled onclick="send(ballot)">Select a favourite to vote</button>')
 }
 function chooseEntry(k){
  let list=state.q.entries
- ballot=ballot.filter(b=>list[b].j!=list[k].j);ballot.push(k)
- list.forEach((e,i)=>$('pick'+i).setAttribute('aria-pressed',ballot.includes(i)))
- $('cast').textContent='Lock '+ballot.length+' / '+new Set(list.map(e=>e.j)).size+' votes →'
+ if(!list[k]||state.players.length>2&&list[k].name===me||locked)return;let wasSelected=ballot.includes(k);ballot=ballot.filter(b=>list[b].j!=list[k].j);if(!wasSelected)ballot.push(k)
+ list.forEach((e,i)=>$('pick'+i)?.setAttribute('aria-pressed',ballot.includes(i)))
+ $('cast').disabled=!ballot.length;$('cast').textContent=ballot.length?'Lock '+ballot.length+' / '+new Set(list.map(e=>e.j)).size+' votes →':'Select a favourite to vote'
  ping(695,12)
 }
 function validVote(name,v){
- return Array.isArray(v)&&v.length<=q.tables.length&&v.every(k=>Number.isInteger(k)&&q.entries[k]&&(players.length==2||q.entries[k].name!=name))&&new Set(v.map(k=>q.entries[k].j)).size==v.length
+ return Array.isArray(v)&&v.length>0&&v.length<=q.tables.length&&v.every(k=>Number.isInteger(k)&&q.entries[k]&&(players.length==2||q.entries[k].name!=name))&&new Set(v.map(k=>q.entries[k].j)).size==v.length
 }
 function tally(){
  let votes=new Map(players.map(p=>[p.name,0]))
@@ -397,14 +397,14 @@ const quiz=[
 [['A square has four lines of symmetry.',1],['A leap year has 365 days.',0],['A kilogram is 100 grams.',0],['17 is a prime number.',1],['A standard cricket over has six legal balls.',1]],
 [['🌧️🐱🐶','Raining cats and dogs','Animal shelter','Dog days','Storm chasers'],['🧊🪓','Break the ice','Cold shoulder','Ice cream','Frozen lake'],['⏰🪰','Time flies','Alarm clock','Bed bugs','Fly away'],['🍰👌','Piece of cake','Bake off','Sweet tooth','Birthday party'],['🐝➡️🔙','Be right back','Honey bee','Back seat','Go left']]]
 let deck=[],players=[],n=0,q,results=[],phase='',startAt,answers=new Map(),round=0,serial=0,chosen=0
-function practice(){stopChairMusic();stopInterlude();clearAuto();wash();state=null;document.body.removeAttribute('data-phase');document.body.style.setProperty('--a','#dcff42');app.innerHTML='<section class="stack practice-panel"><h2>Solo practice</h2><p>Play against simulated rivals, with the full round mechanics.</p><label class=setting>Difficulty <select id=practiceDiff onchange="riotSettings.difficulty=this.value"><option value=easy>Chill</option><option value=normal selected>Party</option><option value=hard>Chaos</option></select></label><button class=hot onclick="solo(-1)">Shuffle 5 rounds</button>'+riotCategories.map(([cat,ids])=>'<div class=picker-category><small>'+cat+'</small><div class=party-picker>'+ids.map(i=>'<button onclick="solo('+i+')">'+icons[i]+' '+games[i][0]+'</button>').join('')+'</div></div>').join('')+'<button class=quiet onclick="landing()">Back</button></section>';document.getElementById('practiceDiff').value=riotSettings.difficulty}
+function practice(){stopChairMusic();stopInterlude();clearAuto();wash();state=null;document.body.removeAttribute('data-phase');document.body.style.setProperty('--a','#dcff42');app.innerHTML='<section class="stack practice-panel"><h2>Solo practice</h2><p>Play against simulated rivals, with the full round mechanics.</p><label class=setting>Difficulty <select id=practiceDiff onchange="riotSettings.difficulty=this.value"><option value=easy>Chill</option><option value=normal selected>Party</option><option value=hard>Chaos</option></select></label><button class=hot onclick="solo(-1)">Shuffle 5 rounds</button>'+riotCategories.map(([cat,ids])=>'<div class=picker-category><small>'+cat+'</small><div class=party-picker>'+ids.map(i=>'<button onclick="openGameGuide('+i+',\'practice\')">'+icons[i]+' '+games[i][0]+'</button>').join('')+'</div></div>').join('')+'<button class=quiet onclick="landing()">Back</button></section>';document.getElementById('practiceDiff').value=riotSettings.difficulty}
 function solo(i){role='solo';me='You';riotSettings.teamCount=0;players=([24,25,-1].includes(i)?['You','Nova','Pip','Ziggy','Mochi']:['You','Nova','Pip']).map(name=>({name,score:0}));mode=i==10?'rare':'mix';n=i<0?5:1;chosen=i;ping();prepareChairMusic();prepareInterlude();begin()}
 function joinForm(c=''){wash();app.innerHTML=`<form class="stack narrow panel" onsubmit="event.preventDefault();join()"><small>Player entrance</small><h2>Get in the room</h2><input id=room placeholder="Room code" required maxlength=5 pattern="[A-Za-z0-9]{5}" style="text-transform:uppercase" value="${/^[A-Z0-9]{5}$/.test(c)?c:''}"><input id=nick placeholder="Nickname" required maxlength=14><button class=hot>Join →</button><button type=button class=quiet onclick="home()">Back</button></form>`;let saved=riotStored();if(saved?.role==='player'&&saved.code===c){$('nick').value=saved.me;let btn=document.createElement('button');btn.className='hot';btn.textContent='Resume your seat';btn.onclick=resumeRiot;app.append(btn)}}
 function load(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/'+src;s.onload=ok;s.onerror=no;document.head.append(s)})}
 let uid=crypto.randomUUID();const seats=new Map()
 function newClient(){return window.supabase.createClient('https://ecyhgxzivmkodnsgwqbn.supabase.co','sb_publishable_vAQzhZjqZixn4YRcC1qzjg_5-H0lFaz',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})}
 let inbox,batch
-function refresh(){if(phase=='vote'){if(!batch)batch=setTimeout(()=>{batch=null;let data={id:serial,done:[...answers.keys()]};if(role=='host')emit('progress',data);progress(data)},550);return}if(!batch)batch=setTimeout(()=>{batch=null;broadcast()},phase=='lobby'?360:650)}
+function refresh(){if(phase=='vote'){if(!batch)batch=setTimeout(()=>{batch=null;let data={id:serial,rev:++riotRevision,done:[...answers.keys()]};if(role=='host')emit('progress',data);progress(data)},550);return}if(!batch)batch=setTimeout(()=>{batch=null;broadcast()},phase=='lobby'?360:650)}
 let bus,online=false,last=Date.now()
 function clean(value){
 return JSON.parse(JSON.stringify(value),(k,v)=>typeof v=='string'?artwork(v)?v:v.replace(/[<>&]/g,'').slice(0,240):v)}
@@ -418,7 +418,8 @@ if(!s){
  s={name:d.name};seats.set(d.uid,s);let p={name:s.name,score:0,online:true};assignTeam(p);players.push(p);ping(760)
 }
 s.last=Date.now();let p=players.find(x=>x.name===s.name);if(p&&p.online===false){p.online=true;refresh()}
-if(d.type=='leave'){seats.delete(d.uid);players=players.filter(p=>p.name!=s.name);answers.delete(s.name);if(chairLeave(s.name))return;if(['play','vote','spy-vote'].includes(phase)&&answers.size==players.length)finish();else refresh()}
+if(d.type=='leave'){seats.delete(d.uid);players=players.filter(p=>p.name!=s.name);answers.delete(s.name);if(chairLeave(s.name))return;if(q?.i===25&&['play','spy-vote'].includes(phase)){if(q.spy.undercover===s.name||players.length<2)return skipActiveRound('A player left the undercover round');q.spy.names=q.spy.names.filter(x=>x!==s.name);delete q.spy.assigned[s.name];q.spy.clues=q.spy.clues.filter(x=>x.name!==s.name);for(let [name,v] of answers)if(phase==='spy-vote'&&v===s.name)answers.delete(name)}if(phase==='ready'&&players.length>=2&&readyPeople().every(x=>q.ready.includes(x)))startCountdown();else if(['play','vote','spy-vote'].includes(phase)&&answers.size==players.length)finish();else refresh()}
+if(d.type==='sync'){if(!resyncTimer)resyncTimer=setTimeout(()=>{resyncTimer=null;broadcast()},300);return}
 if(d.type=='join')broadcast();if(d.type==='react'&&d.id===serial)recordReaction(s.name,d.emoji)
 if(d.type==='ready'&&d.id===serial)recordReady(s.name);if(d.type=='answer'&&d.id===serial){if(phase==='tie-play')recordTie(s.name,d.value);else record(s.name,d.value)}
 }
@@ -426,12 +427,12 @@ async function connect(){
 $('exitBtn').hidden=false;app.innerHTML='<h2>Connecting…</h2>';ping();prepareChairMusic()
 try{
 await load('@supabase/supabase-js@2.49.4/dist/umd/supabase.js')
-let client=newClient();inbox=client.channel('in-v8-'+code)
-bus=client.channel('riot-v8-'+code)
+let client=newClient();inbox=client.channel('in-v9-'+code)
+bus=client.channel('riot-v9-'+code)
 if(role=='host')await new Promise((ok,no)=>inbox.on('broadcast',{event:'input'},receive).subscribe(s=>s=='SUBSCRIBED'?ok():s=='CHANNEL_ERROR'||s=='TIMED_OUT'?no():0))
-else bus.on('broadcast',{event:'private'},({payload})=>{if(payload.uid===uid){spyPrivate.set(payload.id,payload.word);syncSpy()}}).on('broadcast',{event:'progress'},({payload})=>progress(payload)).on('broadcast',{event:'alive'},()=>last=Date.now()).on('broadcast',{event:'state'},({payload})=>{
+else bus.on('broadcast',{event:'private'},({payload})=>{if(payload.uid===uid){spyPrivate.set(payload.id,payload.word);syncSpy()}}).on('broadcast',{event:'progress'},({payload})=>progress(payload)).on('broadcast',{event:'alive'},({payload})=>{last=Date.now();if(state&&Number.isFinite(payload.rev)&&payload.rev>(state.rev||0))requestRoomSync()}).on('broadcast',{event:'state'},({payload})=>{
 let d=clean(payload)
-if(!Array.isArray(d?.players)||!d.players.some(p=>p.name===me)||d.code!==code||(state&&d.id<state.id))return
+if(!Array.isArray(d?.players)||!d.players.some(p=>p.name===me)||d.code!==code||(state&&(d.id<state.id||(Number.isFinite(d.rev)&&d.rev<=(state.rev||0)))))return
 clearTimeout(delay);last=Date.now();view(d)
 }).on('broadcast',{event:'reject'},({payload})=>{if(payload.uid===uid){clearTimeout(delay);bus.unsubscribe();fail('Name taken, room full or game in progress. Join in the lobby.')}})
 delay=setTimeout(()=>{if(!phase&&!state)fail()},16000)
@@ -447,11 +448,12 @@ setInterval(()=>{
 if(!online)return
 if(role=='host'){
 for(let [key,s] of seats)if(Date.now()-s.last>60000){let p=players.find(x=>x.name===s.name);if(p&&p.online!==false){p.online=false;refresh()}}
-emit('alive',{})
+emit('alive',{id:serial,rev:riotRevision})
 }else if(state){conn.send({type:'heartbeat'});if(Date.now()-last>35000&&state.phase!='final')say('Host offline. Check the room.')}
 },10000)
 if(role=='player')last=Date.now()
 }catch{fail()}}
+function requestRoomSync(){if(role!=='player'||Date.now()-lastSyncRequest<1500)return;lastSyncRequest=Date.now();conn?.send({type:'sync'})}
 function fail(msg='Couldn’t connect. Check the code and network, then retry.'){app.innerHTML='<h2>Connection interrupted</h2><p>'+msg+'</p><nav><button onclick="location.reload()">Try again</button></nav>'}
 function valid(s){return /^[\p{L}\p{N} _-]{1,14}$/u.test(s)&&!!s.trim()}
 function join(){me=$('nick').value.trim();if(!valid(me))return say('Use letters, digits, spaces or a dash.');code=$('room').value.toUpperCase();let old=riotStored();uid=old?.role==='player'&&old.code===code&&old.me===me?old.uid:crypto.randomUUID();role='player';riotStore({role,code,me,uid});connect()}
@@ -470,11 +472,16 @@ else deck=lineup.map(x=>mode=='rare'?[10,x]:[x])
 next()}
 function next(){
 clearTimeout(timer);clearAuto();stopChairMusic();stopInterlude();originals.clear();serial++;answers.clear();results=[]
-if(role=='host'&&players.length<2&&round<n){lobby();say('Waiting for more players.');return}if(round>=n){return maybeTie()}
+if(role=='host'&&players.length<2&&round<n){if(riotLedger.length&&players.length){n=riotLedger.length;round=n;finalizeShow();say('Party ended because too few players remain.');return}lobby();say('Waiting for more players.');return}if(round>=n){return maybeTie()}
 let [i,r]=deck[round++],colors=['Red','Blue','Yellow','Green'],k=Math.floor(Math.random()*4),a=pick(quiz[i-6]||[[]])
 q={i,title:games[i][0],hint:games[i][1],sec:games[i][2],color:games[i][3]}
 if(isMini(i))initMini(i,r);else if(i===24)initChairs();else if(i===25)initSpy();else more(i)
 beginPreflight()}
+function skipRound(){if(role!=='host'&&role!=='solo')return;if(confirm('Skip this whole game? No points will be awarded.'))skipActiveRound('Skipped by host')}
+function skipActiveRound(reason='Skipped by host'){
+ if(!q||!['ready','intro','mini-ready','mini-break','play','vote','spy-vote','chair-break'].includes(phase))return
+ clearTimeout(timer);clearAuto();stopChairMusic();stopInterlude();originals.clear();answers.clear();serial++;q.skipped=reason;results=players.map(p=>({name:p.name,points:0,label:reason}));phase='results';startAt=Date.now();broadcast()
+}
 function startGamePlay(i){if(i===24)return startChairStage(q.chair.original);if(i===25)return startSpyPlay();if(q.arc)return startMiniStage();q.sec=paceTime(i,q.sec,10,120);phase='play';startAt=Date.now();broadcast()
  if(role==='solo')for(let p of players.slice(1)){let v=i===22?(p.name==='Pip'?'Ask me after my second chai.':'My CA told me to say nothing.'):botArt(p.name);answers.set(p.name,v)}
  timer=setTimeout(finish,q.sec*1000+1500)}
@@ -518,20 +525,20 @@ label='Table '+(q.groups.indexOf(table)+1)+' · '+v+' vs '+others.join(' + ')}
 }
 p.score+=points;return {name:p.name,label,points}}).sort((a,b)=>b.points-a.points)
 broadcast()}
-function progress(d){if(state&&d.id==state.id&&Array.isArray(d.done))view({...state,done:d.done})}
+function progress(d){if(!state||!Array.isArray(d.done))return;if(d.id!==state.id){if(d.id>state.id)requestRoomSync();return}if(Number.isFinite(d.rev)&&d.rev<=(state.rev||0))return;view({...state,done:d.done,rev:d.rev||state.rev})}
 function broadcast(){clearTimeout(batch);batch=null;
-ledgerRound();updateRiotStats();scheduleAuto();let s={phase,round,n,code,q,players,results,id:serial,done:[...answers.keys()],elapsed:Math.max(0,Date.now()-(startAt||Date.now())),settings:{...riotSettings},autoLeft:Math.max(0,autoUntil-Date.now()),ledger:riotLedger,tie:riotTie,session:riotSession}
+ledgerRound();updateRiotStats();scheduleAuto();let s={phase,round,n,code,q,players,results,id:serial,rev:++riotRevision,lineupPreview:phase==='lobby'?(mode==='rare'?lineup.map(()=>10):lineup):undefined,done:[...answers.keys()],elapsed:Math.max(0,Date.now()-(startAt||Date.now())),settings:{...riotSettings},autoLeft:Math.max(0,autoUntil-Date.now()),ledger:riotLedger,tie:riotTie,session:riotSession}
 if(role==='host'){backupRiot();emit('state',{...s,ledger:phase==='final'?riotLedger:phase==='results'?riotLedger.slice(-8):[],q:publicQuestion(q,phase)});emitSpyWords()}
 view(s)}
 let epoch,locked=false,taps=0,timeout
 function board(s){return teamBoard(s)+'<div class=board>'+rankedPlayers(s.players,s.phase==='final'?s.tie:null).map((p,i)=>`<div class=row><small>${p.rank}</small> ${p.name}${p.name==me&&role!='solo'?' • You':''} ${teamTag(p)}${p.online===false?' · Away':''} ${s.phase=='play'&&s.done.includes(p.name)?'✓':''}<b>${p.score}</b></div>`).join('')+'</div>'}
 function view(s){
 let host=role=='host',same=state?.phase==s.phase&&state.id==s.id
-const previousPhase=state?.phase;state=s;$('exitBtn').hidden=false
+const previousPhase=state?.phase;state=s;if(!same){clearPendingAnswer();if(previousPhase!==s.phase||s.phase!=='lobby')closeGameGuide()}$('exitBtn').hidden=false
 if(same&&s.phase==='results'){showDeadline=performance.now()+(s.autoLeft??SHOW_RESULTS_MS);if($('reactArea'))$('reactArea').innerHTML=partyReactions(s);if($('ranks'))$('ranks').innerHTML=board(s);return}
 if(same&&s.phase==='mini-ready')return;if(same&&s.phase==='ready'){syncReady(s);return}if(same&&s.phase==='tie-play'){if(s.done.includes(me))document.querySelectorAll('.tie-card .mini-options button').forEach(b=>b.disabled=true);return}
 if(same&&['intro','play','vote','spy-vote'].includes(s.phase)){
-if(s.phase==='play'&&s.done.includes(me)&&!locked&&s.q?.arc){locked=true;clearInterval(beat);if($('play'))$('play').innerHTML='<h2>Locked in ✓</h2>'}
+if(s.done.includes(me)&&s.q?.i!==24){if(pendingAnswer||!locked){clearPendingAnswer();locked=true;clearInterval(beat);clearTimeout(timeout);if($('play'))$('play').innerHTML=lockedMarkup(true)}}
 if($('status'))$('status').textContent=s.done.length+' / '+s.players.length+' locked in'
 if($('ranks'))$('ranks').innerHTML=board(s);if(s.q?.i===24&&s.phase==='play')syncChairView(s);if(s.q?.arc)syncMini(s);if(s.q?.i===25)syncSpy();return}
 clearInterval(beat);clearTimeout(timeout);clearShowUI();stopChairMusic();stopInterlude()
@@ -539,15 +546,15 @@ let {phase:f,q:g,round:r,n:total}=s
 document.body.dataset.category=categoryOf(g?.i);document.body.dataset.chair=String(g?.i===24&&['play','chair-break'].includes(f))
 document.body.style.setProperty('--a',g?.color||'#dcff42')
 glow(g?.color||'#ffae3f');if(!['lobby','play','mini-ready','intro','tie-intro','chair-break'].includes(f))wash();document.body.setAttribute?.('data-phase',f);window.scrollTo?.(0,0);let invite=location.href.split(/[?#]/)[0]+'?join='+code
-let side=host?`<aside class=stack><small>${f=="lobby"?"Scan to join":"Room"} · ${code}</small><div id=qr></div>${f=='lobby'?'<input onclick="this.select()" id=invite readonly value="'+invite+'">':'<input id=invite hidden value="'+invite+'">'}<div id=ranks>${board(s)}</div>${f=='play'||f=='intro'||f=='ready'||f=='vote'||f==='chair-break'||f==='mini-break'||f==='mini-ready'||f==='spy-vote'?'<button class=quiet onclick="next()">Skip round →</button>':''}<button class=quiet onclick="partyTV()">⛶ TV screen</button></aside>`:''
+let side=host?`<aside class=stack><small>${f=="lobby"?"Scan to join":"Room"} · ${code}</small><div id=qr></div>${f=='lobby'?'<input onclick="this.select()" id=invite aria-label="Invite link" readonly value="'+invite+'"><button class=quiet onclick="copyInvite()">Copy invite link</button>':'<input id=invite hidden value="'+invite+'">'}<div id=ranks>${board(s)}</div>${f=='play'||f=='intro'||f=='ready'||f=='vote'||f==='chair-break'||f==='mini-break'||f==='mini-ready'||f==='spy-vote'?'<button class=quiet onclick="skipRound()">Skip round →</button>':''}<button class=quiet onclick="partyTV()">⛶ TV screen</button></aside>`:''
 let part='',actions=''
 if(f==='ready'){part=readyMarkup(s)}else if(f==='tie-intro'||f==='tie-play'){part=tieMarkup(s)}else if(f=='lobby'){
-part=host?`<small>${me?"Playing as "+me:"Host only"} / ${total} rounds</small><h1>Room <em>${code}</em></h1><h3>${s.players.length} / 20 players</h3><p>${me?'You’re already in. Invite at least one friend.':'Invite two or more players to start.'} Scan the QR or share the room code.</p>${partyTeamControls(s)}<button class=hot onclick="begin()" ${s.players.length<2?'disabled':''}>${s.players.length<2?'Waiting for players…':'Start the party →'}</button>`:`<h2>You’re in, <em>${me}</em>!</h2><p>Waiting for the host to start.</p>${board(s)}`
+part=host?`<small>${me?"Playing as "+me:"Host only"} / ${total} rounds</small><h1>Room <em>${code}</em></h1><h3>${s.players.length} / 20 players</h3><p>${me?'You’re already in. Invite at least one friend.':'Invite two or more players to start.'} Scan the QR or share the room code.</p>${partyTeamControls(s)}<button class=hot onclick="begin()" ${s.players.length<2?'disabled':''}>${s.players.length<2?'Waiting for players…':'Start the party →'}</button>`:`<h2>You’re in, <em>${me}</em>!</h2><p>Waiting for the host to start.</p>${board(s)}`;part+=lobbyLineup(s)
 }else if(f=='final'){
 
 part=finalShow(s);rememberParty(s);actions=host?'<button class=hot onclick="rematchRiot()">Rematch · same players →</button>':role=='solo'?'<button class=hot onclick="role=\'\';practice()">Play another →</button>':'<p>Waiting for the host</p>';riotFx('win')
 }else if(f=='results'){
-part=`<small>Round ${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><h2>${g.i==10?'Who stood alone?':g.i==16?'The room has voted!':g.i===24?(g.chair.winner?'🏆 '+safeText(g.chair.winner)+' wins Musical Chairs!':'Musical Chairs results'):g.title+' results'}</h2><div id=resultClock class=mini-note>${s.settings?.autoAdvance?'Next round soon':'Host controls next game'}</div>${scoreSwitcher()}<div id=reactArea>${partyReactions(s)}</div>`
+part=`<small>Round ${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><h2>${g.skipped?'Game skipped':g.i==10?'Who stood alone?':g.i==16?'The room has voted!':g.i===24?(g.chair.winner?'🏆 '+safeText(g.chair.winner)+' wins Musical Chairs!':'Musical Chairs results'):g.title+' results'}</h2><div id=resultClock class=mini-note>${s.settings?.autoAdvance?'Next round soon':'Host controls next game'}</div>${scoreSwitcher()}<div id=reactArea>${partyReactions(s)}</div>`
 actions=role=='player'?'<p>Waiting for the host…</p>':`<button class=hot onclick="next()">${r==total?'Final scores':'Next round'} →</button><button class=quiet id=autoLabel onclick="toggleAuto()">${riotSettings.autoAdvance?'Pause auto-next':'Enable auto-next'}</button>`
 
 }else if(f==='mini-ready'){part=miniReadyMarkup(s)}else if(f==='mini-break'){part='<small>Round '+r+' / '+total+' · '+g.title+'</small>'+miniBreak(g);let mineRow=g.arc.stageRows.find(x=>x.name===me);riotFx(mineRow?.points>0?'coin':'miss')
@@ -557,14 +564,14 @@ part='<small>Round '+r+' / '+total+' · Musical Chairs</small>'+chairStageIntro(
 part=countdownMarkup(s)
 }else{
 ballot=[];locked=false;taps=0;epoch=performance.now()-(s.elapsed||0)
-part=g.i===24?'<div class=row><small>Musical Chairs · Stage '+g.chair.stage+(g.chair.retry?' · Replay':'')+'</small><em id=clock>♫ LIVE</em></div><div class=bar hidden id=bar></div><div id=play class=stack></div><small id=status></small>':`<div class=row><small>${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><em id=clock></em></div><div class=bar id=bar></div>${g.arc?'':'<h3>'+g.hint+'</h3>'}<div id=play class=stack></div><small id=status>${s.done.length} / ${s.players.length} locked in</small>`
+part=g.i===24?'<div class=row><small>Musical Chairs · Stage '+g.chair.stage+(g.chair.retry?' · Replay':'')+'</small><em id=clock>♫ LIVE</em></div><div class=bar hidden id=bar></div>'+inGameGuide(s)+'<div id=play class=stack></div><small id=status></small>':`<div class=row><small>${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><em id=clock></em></div><div class=bar id=bar></div>${inGameGuide(s)}<div id=play class=stack></div><small id=status>${s.done.length} / ${s.players.length} locked in</small>`
 }
 app.innerHTML=`<div class="${host?'stage':'narrow'}"><section class="stack pop">${part}${actions}</section>${side}</div>`
 if(host&&f=='lobby')qr()
 playInterlude(f);if(f==='ready')startReadyUI(s);if(f==='intro')startCountdownUI(s);if(f==='mini-ready')startMiniReadyUI(s);if(f==='chair-break')startChairBreakUI(s);if(f==='tie-intro'||f==='tie-play')startTieUI(s);if(f==='results')initRoundShow(s);if(f=='play'||f=='vote'||f==='spy-vote'){
  if(f==='play'){if(![3,9,24].includes(g.i)){if(previousPhase==='intro'||previousPhase==='mini-ready')riotFx('go');else riotFx('game',g.i)}}else riotFx('lock');
  if(s.q?.i===24&&f==='play')renderChairs(s.q,host&&!me)
- else if(me&&s.done.includes(me)){$('play').innerHTML='<h2>Locked in ✓</h2>';locked=true}
+ else if(me&&s.done.includes(me)){$('play').innerHTML=lockedMarkup(true);locked=true}
  else if(s.q?.arc)renderMini(s.q,host&&!me,previousPhase)
  else if(s.q?.i===25)renderSpy(s.q,host&&!me)
  else play(s.q,host&&!me)
@@ -574,17 +581,19 @@ function celebrate(){
 if(!document.querySelectorAll)return
 for(let j=0;j<40;j++){let spark=document.createElement('i');spark.className='spark';spark.style.cssText='left:'+Math.random()*95+'%;background:'+pick(['#ff609e','#cbff48','#ffce55','#31f7fc'])+';animation-delay:'+Math.random()*.55+'s';document.body.append(spark);setTimeout(()=>spark.remove(),2900)}
 }
+function lockedMarkup(received){return '<div class="pop answer-receipt" role=status><div class=mascot>'+(received?'💫':'📨')+'</div><h2><em>'+(received?'Locked in ✓':'Sending answer…')+'</em></h2><p>'+(received?'Received by the host. Waiting for the room…':'Waiting for host confirmation.')+'</p></div>'}
+function clearPendingAnswer(){clearTimeout(pendingTimer);pendingTimer=null;pendingAnswer=null}
 function send(v){
-if(locked||!['play','vote','spy-vote'].includes(state.phase))return
-if(elapsed()>state.q.sec*1000+400)return
-locked=true;clearInterval(beat);clearTimeout(timeout);riotFx('lock')
-$('play').innerHTML='<div class="pop"><div class=mascot>💫</div><h2><em>Locked in ✓</em></h2><p>Waiting for the room…</p></div>'
-
-if(role!='player')record(me,v);else{
- let id=state.id,data={type:'answer',id,value:v}
- conn.send(data)
- setTimeout(()=>{if(state.id==id&&['play','vote','spy-vote'].includes(state.phase)&&!state.done.includes(me))conn.send(data)},950)
-}}
+ if(locked||!state||!['play','vote','spy-vote'].includes(state.phase))return
+ if(elapsed()>state.q.sec*1000+400)return
+ if(state.phase==='vote'&&(!Array.isArray(v)||!v.length))return say('Choose at least one favourite.')
+ locked=true;clearInterval(beat);clearTimeout(timeout);riotFx('lock')
+ $('play').innerHTML=lockedMarkup(role!=='player')
+ if(role!=='player'){record(me,v);return}
+ const id=state.id,data={type:'answer',id,value:v};pendingAnswer=data
+ function attempt(){if(!pendingAnswer||state?.id!==id||!['play','vote','spy-vote'].includes(state.phase))return;if(state.done.includes(me)){clearPendingAnswer();return}if(elapsed()>state.q.sec*1000+350){requestRoomSync();return}conn?.send(data);pendingTimer=setTimeout(attempt,900)}
+ attempt()
+}
 function elapsed(){return Math.round(performance.now()-epoch)}
 function tap(){if(elapsed()>6000||locked)return;$('mash').textContent=++taps;$('mash').animate?.([{transform:'scale(.95)'},{transform:'scale(1)'}],100);ping(320+taps*9,6)}
 function play(g,host){
@@ -612,7 +621,7 @@ let left=Math.max(0,g.sec*1000-elapsed())
 if(i!=9&&left>0&&Math.ceil(left/1000)<tick){tick=Math.ceil(left/1000);$('clock').className='urgent';riotFx('last',tick)}
 if(i!=9){$('clock').textContent=(left/1000).toFixed(1)+'s';$('bar').style.transform='scaleX('+left/(g.sec*1000)+')'}else $('bar').hidden=true
 if(i==3&&!fired&&elapsed()>=g.wait){fired=true;ping(880);if(!host){$('signal').classList.add('hot');$('signal').textContent='GO!'}}
-if(left==0){clearInterval(beat);if(!host&&state.phase=='vote')send(ballot);else if(!host&&i==23)submitArt();else if(!host&&i==22&&$('reply').value.trim())send($('reply').value.trim());else if(!host&&[0,17,18].includes(i))send(taps);else if(!host){locked=true;el.innerHTML='<h2>Time!</h2>'}}
+if(left==0){clearInterval(beat);if(!host&&state.phase=='vote'&&ballot.length)send(ballot);else if(!host&&state.phase=='vote'){locked=true;el.innerHTML='<h2>Time!</h2><p>No vote submitted.</p>'}else if(!host&&i==23)submitArt();else if(!host&&i==22&&$('reply').value.trim())send($('reply').value.trim());else if(!host&&[0,17,18].includes(i))send(taps);else if(!host){locked=true;el.innerHTML='<h2>Time!</h2>'}}
 },25)}
 const joinCode=new URLSearchParams(location.search).get('join')
 joinCode?joinForm(joinCode):landing()
