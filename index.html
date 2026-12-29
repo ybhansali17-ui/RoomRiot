@@ -125,7 +125,7 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 <script src="chairs.js?v=8"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
 <link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-show.js?v=9"></script><script src="riot-fx.js?v=8"></script><script src="riot-arcade.js?v=8"></script><script src="riot-party.js?v=9"></script><script src="riot-spy.js?v=9"></script><script src="riot-guide.js?v=9"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9">
+<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-show.js?v=9.1"></script><script src="riot-fx.js?v=8"></script><script src="riot-arcade.js?v=8"></script><script src="riot-party.js?v=9"></script><script src="riot-spy.js?v=9"></script><script src="riot-guide.js?v=9"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let audioCtx,on=true,role='',conn,state,mode='mix',code='',me='',timer,beat,delay,toast
@@ -535,6 +535,7 @@ function board(s){return teamBoard(s)+'<div class=board>'+rankedPlayers(s.player
 function view(s){
 let host=role=='host',same=state?.phase==s.phase&&state.id==s.id
 const previousPhase=state?.phase;state=s;if(!same){clearPendingAnswer();if(previousPhase!==s.phase||s.phase!=='lobby')closeGameGuide()}$('exitBtn').hidden=false
+if(same&&s.phase==='final'){if($('ranks'))$('ranks').innerHTML=board(s);return}
 if(same&&s.phase==='results'){showDeadline=performance.now()+(s.autoLeft??SHOW_RESULTS_MS);if($('reactArea'))$('reactArea').innerHTML=partyReactions(s);if($('ranks'))$('ranks').innerHTML=board(s);return}
 if(same&&s.phase==='mini-ready')return;if(same&&s.phase==='ready'){syncReady(s);return}if(same&&s.phase==='tie-play'){if(s.done.includes(me))document.querySelectorAll('.tie-card .mini-options button').forEach(b=>b.disabled=true);return}
 if(same&&['intro','play','vote','spy-vote'].includes(s.phase)){
@@ -552,7 +553,7 @@ if(f==='ready'){part=readyMarkup(s)}else if(f==='tie-intro'||f==='tie-play'){par
 part=host?`<small>${me?"Playing as "+me:"Host only"} / ${total} rounds</small><h1>Room <em>${code}</em></h1><h3>${s.players.length} / 20 players</h3><p>${me?'You’re already in. Invite at least one friend.':'Invite two or more players to start.'} Scan the QR or share the room code.</p>${partyTeamControls(s)}<button class=hot onclick="begin()" ${s.players.length<2?'disabled':''}>${s.players.length<2?'Waiting for players…':'Start the party →'}</button>`:`<h2>You’re in, <em>${me}</em>!</h2><p>Waiting for the host to start.</p>${board(s)}`;part+=lobbyLineup(s)
 }else if(f=='final'){
 
-part=finalShow(s);rememberParty(s);actions=host?'<button class=hot onclick="rematchRiot()">Rematch · same players →</button>':role=='solo'?'<button class=hot onclick="role=\'\';practice()">Play another →</button>':'<p>Waiting for the host</p>';riotFx('win')
+part=finalShow(s);rememberParty(s);actions=host?'<button class=hot onclick="rematchRiot()">Rematch · same players →</button>':role=='solo'?'<button class=hot onclick="role=\'\';practice()">Play another →</button>':'<p>Waiting for the host</p>';if(!noScoredParty(s))riotFx('win')
 }else if(f=='results'){
 part=`<small>Round ${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><h2>${g.skipped?'Game skipped':g.i==10?'Who stood alone?':g.i==16?'The room has voted!':g.i===24?(g.chair.winner?'🏆 '+safeText(g.chair.winner)+' wins Musical Chairs!':'Musical Chairs results'):g.title+' results'}</h2><div id=resultClock class=mini-note>${s.settings?.autoAdvance?'Next round soon':'Host controls next game'}</div>${scoreSwitcher()}<div id=reactArea>${partyReactions(s)}</div>`
 actions=role=='player'?'<p>Waiting for the host…</p>':`<button class=hot onclick="next()">${r==total?'Final scores':'Next round'} →</button><button class=quiet id=autoLabel onclick="toggleAuto()">${riotSettings.autoAdvance?'Pause auto-next':'Enable auto-next'}</button>`

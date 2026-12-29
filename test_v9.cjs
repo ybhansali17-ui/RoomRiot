@@ -49,3 +49,6 @@ players=[{name:'Mystery guest',score:0},{name:'B',score:0}];q={i:25};initSpy();a
 let seen=[];view=s=>{seen.push(s.rev);state=s};state={id:50,rev:20,done:['A']};progress({id:50,rev:19,done:[]});assert(seen.length===0);progress({id:50,rev:21,done:['A','B']});assert(seen.length===1&&state.done.length===2);progress({id:50,rev:20,done:[]});assert(seen.length===1);
 `)
 console.log('Skip round, no-score preservation, early end, unique undercover guest, and out-of-order progress tested.')
+
+run(`role='test';players=[{name:'A',score:0},{name:'B',score:0}];riotSettings.suddenDeath=true;riotLedger=[{round:1,i:5,title:'Echo',skipped:'Skipped by host',scores:players.map(p=>({...p,points:0,rank:1}))}];riotTie=null;phase='results';maybeTie();assert(phase==='final'&&!riotTie);assert(finalShow({players,ledger:riotLedger,n:1}).includes('No scored games'));assert(!finalShow({players,ledger:riotLedger,n:1}).includes('Joint champions'))`)
+console.log('Fully skipped party: no false champion and no sudden death.')
