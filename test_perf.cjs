@@ -42,7 +42,7 @@ function compare(base=''){
  return {chairs,answerWithin200ms:early,answers,ready,spyPrivateMessages:spy,final}
 }
 const previous=fs.existsSync('perf-baseline/index.html')?compare('perf-baseline/'):null,updated=compare()
-if(previous)console.log('V11 baseline',JSON.stringify(previous));console.log('V12 optimized',JSON.stringify(updated))
+if(previous)console.log('V11 baseline',JSON.stringify(previous));console.log('V13 optimized',JSON.stringify(updated))
 assert.equal(updated.chairs.messages,1);assert(updated.chairs.backups<=1);assert.equal(updated.answerWithin200ms.events[0],'progress');assert(updated.answers.bytes<1500);assert.equal(updated.ready.messages,1);assert.equal(updated.spyPrivateMessages,19);assert(updated.final.bytes<30000)
 if(previous){assert(updated.chairs.bytes<previous.chairs.bytes/5);assert.equal(previous.chairs.messages,18);assert.equal(previous.answerWithin200ms.messages,0);assert(updated.final.bytes<previous.final.bytes/10)}
 function audioContext(loadDelay){
@@ -50,7 +50,7 @@ function audioContext(loadDelay){
  const gain=()=>({gain:{value:0,setValueAtTime(){},linearRampToValueAtTime(){}},connect(){return this},disconnect(){}})
  const audioCtx={state:'running',currentTime:0,decodeAudioData:async()=>({duration:12.04}),createBufferSource(){return{connect(){return gain()},disconnect(){},start(...args){starts.push({at:performance.now(),args})},stop(){}}},createGain:gain}
  const section={prepend(d){card=d}}
- const ctx={console,assert,Math,Map,Set,Array,Number,Date,AbortController,performance,setTimeout,clearTimeout,fetch:async(url)=>{requests.push(url);inFlight++;peak=Math.max(peak,inFlight);await new Promise(r=>setTimeout(r,loadDelay));inFlight--;return {ok:true,arrayBuffer:async()=>new ArrayBuffer(32)}},audioCtx,on:true,role:'host',riotSettings:{memes:'host'},state:{phase:'lobby',settings:{memes:'host'}},stateLog:[],stopInterlude(){},$:id=>id==='memeMoment'?card:null,app:{querySelector:()=>section,prepend:d=>card=d},document:{createElement:()=>({setAttribute(){},remove(){card=null}})},safeText:s=>String(s)}
+ const ctx={console,assert,Math,Map,Set,Array,Number,Date,AbortController,performance,setTimeout,clearTimeout,fetch:async(url)=>{requests.push(url);inFlight++;peak=Math.max(peak,inFlight);await new Promise(r=>setTimeout(r,loadDelay));inFlight--;return {ok:true,arrayBuffer:async()=>new ArrayBuffer(32)}},audioCtx,on:true,role:'host',riotSettings:{memes:'host'},state:{phase:'lobby',settings:{memes:'host'}},stateLog:[],stopInterlude(){},$:id=>id==='memeMoment'?card:null,app:{querySelector:()=>section,prepend:d=>card=d},document:{createElement:()=>({dataset:{},setAttribute(){},remove(){card=null}})},safeText:s=>String(s)}
  vm.createContext(ctx);vm.runInContext(read('riot-memes.js'),ctx)
  return {run:s=>vm.runInContext(s,ctx),requests,starts,peak:()=>peak,card:()=>card}
 }
@@ -60,6 +60,11 @@ async function testAudio(){
  warm.run("state.phase='results';pumpMemeQueue()");for(let i=0;i<50&&warm.run('memeBuffers.size')<20;i++)await wait(30)
  assert.equal(warm.run('memeBuffers.size'),20);assert.equal(warm.peak(),2);warm.run('prepareMemeClips()');assert.equal(warm.requests.length,20)
  console.log('Audio preload: 20 assets, two concurrent requests, no new background loads during play.')
+ const guestWarm=audioContext(35);guestWarm.run("role='player';state.settings.memes='all';prepareMemeClips();assert.equal(memeLoading,1);state.phase='play'");await wait(100);assert.equal(guestWarm.requests.length,1);assert.equal(guestWarm.run('memeBuffers.size'),1)
+ const sharedEvent="state={id:11,phase:'results',settings:{memes:'all'},meme:{clip:'khatam',name:'P2',kind:'tease',id:11,phase:'results',round:1,key:'shared:11',delay:200,context:{type:'chair',game:'Musical Chairs',winner:'P1'}},memeAge:0};syncMemeMoment(state)"
+ const host=audioContext(50),guest=audioContext(90);host.run(sharedEvent);guest.run("role='player';"+sharedEvent);await wait(370)
+ assert.equal(host.starts.length,1);assert.equal(guest.starts.length,1);assert(Math.abs(host.starts[0].at-guest.starts[0].at)<70);assert.equal(host.card().dataset.audio,'playing');assert.equal(guest.card().dataset.audio,'playing');assert(host.card().innerHTML.includes('P2'));assert.equal(host.card().innerHTML,guest.card().innerHTML);host.run('clearMemeMoment()');guest.run('clearMemeMoment()')
+ console.log('V13 shared cue: independent host and guest contexts start the same audio, name, and moment; guest preload limited to one background request.')
  for(let [delay,expected,cancel] of [[100,1,false],[1300,0,false],[500,0,true]]){
   const a=audioContext(delay),zero=performance.now()
   a.run(`role='player';state={id:9,phase:'results',settings:{memes:'all'},meme:{clip:'totla',name:null,title:'A funny moment',detail:'The room agreed',kind:'hype',id:9,phase:'results',round:4,key:'test:9:totla',delay:200},memeAge:0};syncMemeMoment(state)`)

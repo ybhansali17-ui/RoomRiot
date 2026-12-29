@@ -23,7 +23,7 @@ const RIOT_MEME_CLIPS={
  "prabhu":{"name":"He Prabhu","emoji":"😱","seconds":5.54,"info":"Major leaderboard upset"}
 }
 const MEME_COOLDOWN=45000, MEME_DELAY=2700
-let riotMemeState={session:'',events:[],event:null},memeSeen=new Set(),memeTimer,memeHide,memeAudio,memeToken=0,memeAudioPreview=false
+let riotMemeState={session:'',events:[],event:null},memeSeen=new Set(),memeTimer,memeHide,memeAudio,memeToken=0,memeAudioPreview=false,memeVisibleKey=null
 const memeBuffers=new Map(),memeLoads=new Map(),memeQueue=[],memeRetryAt=new Map()
 let memeLoading=0,memeWarmRequested=false
 const MEME_LOAD_LIMIT=2,MEME_LATE_MS=800
@@ -32,7 +32,8 @@ function pumpMemeQueue(){
  if(!audioCtx||!on)return
  while(memeLoading<MEME_LOAD_LIMIT&&memeQueue.length){
   let pos=memeQueue.findIndex(j=>j.urgent)
-  if(pos<0){if(!memeWarmIdle())return;pos=0}
+  // Remote players warm one background file at a time; an actual event can jump ahead.
+  if(pos<0){if(!memeWarmIdle()||role==='player'&&memeLoading>=1)return;pos=0}
   const job=memeQueue.splice(pos,1)[0];memeLoading++
   // Fire-and-forget; an unavailable asset must never delay a game or a result.
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000)
@@ -47,9 +48,9 @@ function prepareMemeClip(clip,urgent=true){
  const job={clip,urgent};job.promise=new Promise(resolve=>job.resolve=resolve);memeLoads.set(clip,job);memeQueue.push(job);pumpMemeQueue();return job.promise
 }
 function prepareMemeClips(){if(!audioCtx||!on||memeWarmRequested)return;memeWarmRequested=true;for(const clip of Object.keys(RIOT_MEME_CLIPS))prepareMemeClip(clip,false)}
-function resumeMemeWarm(){if((role==='host'||role==='solo')&&memePartyMode(state?.settings||riotSettings)!=='off'&&on)prepareMemeClips();pumpMemeQueue()}
+function resumeMemeWarm(){if(on&&memeAudioAllowed(state||{settings:riotSettings}))prepareMemeClips();pumpMemeQueue()}
 function resetMemeSession(session){riotMemeState={session,events:[],event:null}}
-function memePartyMode(settings){return settings?.memes==='off'?'off':settings?.memes==='all'?'all':'host'}
+function memePartyMode(settings){return settings?.memes==='off'?'off':settings?.memes==='host'?'host':'all'}
 function memeChoice(clip,name,title,detail,kind='celebrate'){return {clip,name,title,detail,kind}}
 function chooseMeme(s,m=riotMemeState,at=Date.now()){
  if(memePartyMode(s.settings)==='off'||!s.session||!['results','final'].includes(s.phase)||s.q?.skipped)return null
@@ -119,12 +120,43 @@ function chooseMeme(s,m=riotMemeState,at=Date.now()){
   for(const clip of top.points===100?['baburao','wah']:['wah','baburao'])add(clip,top.name,top.points===100?'Absolutely flawless!':'Outstanding performance',top.correct+'/'+top.attempt+' correct · '+top.points+' points')
  }
  const knowledge=new Set([7,8,12,13,14,15,20,34,35,36,37,38,39])
- if(uniqueBottom&&rows.length>=3&&top.points>=65&&bottom.attempt>=3&&bottom.correct===0&&bottom.points===0){
+ if(uniqueBottom&&rows.length>=2&&top.points>=65&&bottom.attempt>=3&&bottom.correct===0&&bottom.points===0){
   add(knowledge.has(g.i)?'padhaai':'nonsense',bottom.name,knowledge.has(g.i)?'Back to the classroom':'Tough challenge!',bottom.attempt+' attempts without a correct answer','tease')
  }
+ // Meaningful head-to-head / small-room swings and repeated last-place performances.
+ if(uniqueBottom&&top.points>=75&&bottom.points<=30&&bottom.attempt>=2&&old(bottom.name)&&now(bottom.name)){
+  const previousPoints=old(bottom.name).points
+  const losses=s.ledger?.filter(x=>!x.skipped&&x.round<=s.round).slice(-2)
+  const consecutive=losses?.length===2&&losses.every(l=>{const sorted=[...l.scores].sort((a,b)=>a.points-b.points);return sorted[0]?.name===bottom.name&&sorted[0].points<sorted[1]?.points&&sorted[0].points<=35})
+  if(previousPoints>=75||consecutive)add('damage',bottom.name,'Last place shock',bottom.points+' points this game','tease')
+ }
+ if(uniqueTop&&top.points>=85&&top.points-runner.points>=45&&top.attempt>=2&&top.correct>0)add('wah',top.name,'Dominant win',top.points+' points this game')
  // No arbitrary reaction for a normal round. Even eligible moments may be
  // suppressed by the session budget/cooldown.
  return candidates[0]||null
+}
+function memeContext(s,c){
+ const rows=[...(s.results||[])],row=rows.find(r=>r.name===c.name),snap=s.ledger?.find(x=>x.round===s.round),prev=s.ledger?.filter(x=>x.round<s.round&&!x.skipped).at(-1),current=snap?.scores.find(x=>x.name===c.name),old=prev?.scores.find(x=>x.name===c.name),player=s.players.find(p=>p.name===c.name)
+ const ctx={game:s.q?.title||'',focus:'round',points:row?.points,rank:row?1+rows.filter(x=>x.points>row.points).length:undefined,total:player?.score,overallRank:current?.rank,previousRank:old?.rank,previousPoints:old?.points,attempt:row?.attempt,correct:row?.correct,votes:row?.votes}
+ if(s.phase==='final'){ctx.type='champion';ctx.focus='overall';ctx.rank=1;ctx.total=player?.score;return ctx}
+ if(!c.name){
+  ctx.type='group'
+  if(c.clip==='totla'){
+   const last=s.q?.arc?.history?.at(-1)||[];ctx.groupCount=last.length
+   if(s.q?.i===10){ctx.groupPick=String(last[0]?.label||'').split(' · ')[0];ctx.groupStatus='same pick'}
+   else ctx.groupStatus='0% match'
+  }else if(c.clip==='abhi-maja'){ctx.type='finale';ctx.game='';ctx.next=c.title==='Sudden death incoming'?'Sudden death':'Final game';ctx.tied=c.title==='Sudden death incoming'?snap?.scores.filter(r=>r.rank===1).map(r=>r.name):undefined}
+  return ctx
+ }
+ if(s.q?.i===24&&['khatam','uthale'].includes(c.clip)){ctx.type='chair';ctx.status='OUT';ctx.game='Musical Chairs';ctx.winner=s.q.chair?.winner;return ctx}
+ if(s.q?.i===25&&c.clip==='fbi'){ctx.type='undercover';ctx.status='CAUGHT';ctx.game='Undercover';ctx.votes=s.q.spy?.votes?.find(x=>x.name===c.name)?.count;return ctx}
+ if(['laugh','beautiful','eww'].includes(c.clip)&&[22,23].includes(s.q?.i)){ctx.type='creative';return ctx}
+ if(c.title==='What a comeback!'||c.title==='Lead lost!'||c.title==='A brutal round'){ctx.type='rank';ctx.focus='overall';return ctx}
+ if(c.clip==='baigan'){ctx.type='swing';return ctx}
+ ctx.type='round'
+ if(c.clip==='bulati'){ctx.status='SAFE PLAY';ctx.correct=undefined;ctx.attempt=undefined}
+ if(c.clip==='paisa')ctx.status='RISK PAID OFF'
+ return ctx
 }
 function scheduleMemeEvent(s,at=Date.now()){
  if(riotMemeState.session!==s.session)resetMemeSession(s.session)
@@ -134,16 +166,16 @@ function scheduleMemeEvent(s,at=Date.now()){
  if(m.event)return m.event
  const check=s.phase+':'+s.id;if(m.checked===check||m.events.some(e=>e.id===s.id&&e.phase===s.phase))return null;m.checked=check
  const c=chooseMeme(s,m,at);if(!c)return null
- const ev={...c,id:s.id,phase:s.phase,round:s.round,key:s.session+':'+s.id+':'+c.clip,at,delay:MEME_DELAY}
+ const ev={...c,context:memeContext(s,c),id:s.id,phase:s.phase,round:s.round,key:s.session+':'+s.id+':'+c.clip,at,delay:MEME_DELAY}
  m.events.push(ev);m.event=ev;return ev
 }
 function stopMemeAudio(){memeToken++;try{memeAudio?.stop()}catch{}memeAudio=null;memeAudioPreview=false}
-function clearMemeMoment(){clearTimeout(memeTimer);clearTimeout(memeHide);stopMemeAudio();$('memeMoment')?.remove?.()}
-function memeAudioAllowed(s){return on&&memePartyMode(s.settings)!=='off'&&(role==='host'||role==='solo'||memePartyMode(s.settings)==='all')}
+function clearMemeMoment(){clearTimeout(memeTimer);clearTimeout(memeHide);memeVisibleKey=null;stopMemeAudio();$('memeMoment')?.remove?.();const slot=$('memeSlot');if(slot)slot.hidden=true;clearMemeHighlights()}
+function memeAudioAllowed(s){return on&&['host','solo','player'].includes(role)&&memePartyMode(s.settings)!=='off'&&(role==='host'||role==='solo'||memePartyMode(s.settings)==='all')}
 async function playMemeClip(clip,offset=0,preview=false,scheduledAt=null){
  if(!on||!RIOT_MEME_CLIPS[clip])return false
  stopMemeAudio();const token=memeToken
- try{audioCtx??=new AudioContext();if(preview&&audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});const b=memeBuffers.get(clip)||await prepareMemeClip(clip);if(!b||token!==memeToken||!on||audioCtx.state!=='running')return false
+ try{audioCtx??=new AudioContext();if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});const b=memeBuffers.get(clip)||await prepareMemeClip(clip);if(!b||token!==memeToken||!on||audioCtx.state!=='running')return false
  if(!preview&&scheduledAt!==null){let late=Math.max(0,performance.now()-scheduledAt);if(late>MEME_LATE_MS)return false;offset=late/1000}if(offset>=b.duration)return false
  // Cancel incidental music for the voice. Counts and gameplay cues are untouched.
  if(!preview)stopInterlude()
@@ -151,26 +183,59 @@ async function playMemeClip(clip,offset=0,preview=false,scheduledAt=null){
  const duration=Math.min(b.duration,preview?b.duration:RIOT_MEME_CLIPS[clip].gameplaySeconds||b.duration)-offset
  if(duration<=0){stopMemeAudio();return false}
  if(!preview&&RIOT_MEME_CLIPS[clip].gameplaySeconds&&duration>.15){const end=audioCtx.currentTime+duration;gain.gain.setValueAtTime(.86,end-.15);gain.gain.linearRampToValueAtTime(0,end)}
- a.onended=()=>{a.disconnect?.();gain.disconnect?.();if(token===memeToken){memeAudio=null;memeAudioPreview=false}};a.start(0,offset,duration);return true
+ a.onended=()=>{a.disconnect?.();gain.disconnect?.();if(token===memeToken){memeAudio=null;memeAudioPreview=false;if(!preview)setMemePlaybackStatus('played')}};a.start(0,offset,duration);return true
  }catch{return false}
 }
-function memeMarkup(ev){let c=RIOT_MEME_CLIPS[ev?.clip];if(!c)return '';return '<div class="meme-top"><span>'+c.emoji+'</span><div><small>MEME MOMENT</small><strong>'+safeText(ev.title)+'</strong></div></div>'+(ev.name?'<div class=meme-name>'+safeText(ev.name)+'</div>':'')+'<p>'+safeText(ev.detail)+'</p><div class=meme-caption><span>🔊</span> '+safeText(c.name)+'</div>'}
+function memePlayerAttr(name){return ' data-riot-player="'+encodeURIComponent(name)+'"'}
+function clearMemeHighlights(){if(!document.querySelectorAll)return;document.querySelectorAll('.meme-row-active').forEach(el=>{el.classList.remove('meme-row-active','meme-row-tease','meme-row-celebrate')})}
+function markMemeLeaderboard(s=state){
+ if(!document.querySelectorAll||!s?.meme?.name||s.meme.key!==memeVisibleKey)return
+ const target=encodeURIComponent(s.meme.name),kind=s.meme.kind==='tease'?'meme-row-tease':'meme-row-celebrate'
+ document.querySelectorAll('[data-riot-player]').forEach(el=>{const selected=el.dataset.riotPlayer===target;el.classList.toggle('meme-row-active',selected);el.classList.toggle(kind,selected)})
+}
+function memePlaybackLabel(status){return {playing:'Playing on this device',played:'Played on this device',muted:'Sound muted',host:'Host audio',unavailable:'Audio unavailable',pending:'Getting audio ready…',ready:'Sound on · next meme'}[status]||''}
+function setMemePlaybackStatus(status){let card=$('memeMoment'),label=$('memeAudioStatus');if(card)card.dataset.audio=status;if(label)label.textContent=memePlaybackLabel(status)}
+function memeLobbyAudio(s){const mode=memePartyMode(s.settings);if(mode==='off')return '';if(mode==='host'&&role==='player')return '<div class=meme-lobby-audio><span>🔊 Meme audio on host</span></div>';return '<div class=meme-lobby-audio><span id=memeLobbyStatus>'+(!on?'🔇 Meme sound muted':'🔊 Meme sound on this phone')+'</span><button class=quiet onclick="testRoomAudio()">Test sound</button></div>'}
+function testRoomAudio(){if(!on){on=true;$('sound').textContent='Sound on'};if(typeof unlockRoomAudio==='function')unlockRoomAudio();ping(660,0);resumeMemeWarm();const status=$('memeLobbyStatus');if(status)status.textContent='🔊 Testing meme sound…';playMemeClip('wah',0,true).then(ok=>{const current=$('memeLobbyStatus');if(current)current.textContent=ok?'🔊 Meme audio ready':'🔊 Tap Test sound again'})}
+function memeMarkup(ev,s=state){
+ const clip=RIOT_MEME_CLIPS[ev?.clip];if(!clip)return ''
+ const x=ev.context||((s?.meme?.key===ev.key&&s?.players)?memeContext(s,ev):{}),chips=[]
+ const chip=(v,label,cls='')=>{if(v===undefined||v===null||v==='')return;chips.push('<div class="meme-stat '+cls+'"><strong>'+safeText(v)+'</strong>'+(label?'<small>'+safeText(label)+'</small>':'')+'</div>')}
+ const pts=()=>chip(Number.isFinite(x.points)?'+'+x.points:undefined,'round pts')
+ const rank=()=>chip(Number.isFinite(x.rank)?'#'+x.rank:undefined,'this game')
+ const game=x.game||'Round '+ev.round
+ if(x.type==='champion'){chip('#1','champion','gold');chip(x.total,'total pts')}
+ else if(x.type==='rank'){if(Number.isFinite(x.previousRank)&&Number.isFinite(x.overallRank))chip('#'+x.previousRank+' → #'+x.overallRank,'overall rank',x.overallRank<x.previousRank?'gold':'pink');chip(x.total,'total pts')}
+ else if(x.type==='swing'){chip(x.previousPoints+' → '+x.points,'game pts','pink');rank()}
+ else if(x.type==='chair'){chip('OUT','final chair','pink');chip(x.winner,'last standing')}
+ else if(x.type==='undercover'){chip('CAUGHT','undercover','pink');chip(x.votes,'votes')}
+ else if(x.type==='creative'){chip(x.votes,'votes',ev.kind==='celebrate'?'gold':'pink');rank();pts()}
+ else if(x.type==='group'){chip(x.groupStatus==='same pick'?x.groupCount+'/'+x.groupCount:'0%','match');if(x.groupPick)chip(x.groupPick,'room pick');else chip(x.groupCount,'players')}
+ else if(x.type==='finale'){chip(x.next,'up next','gold');if(x.tied?.length)chip(x.tied.join(' vs '),'tied leaders')}
+ else{rank();pts();if(x.status)chip(x.status,'',ev.kind==='celebrate'?'gold':'pink');else if(Number.isFinite(x.attempt)&&x.attempt>0&&Number.isFinite(x.correct))chip(x.correct+'/'+x.attempt,'correct')}
+ const who=ev.name|| (x.type==='finale'?'The room':'Everyone')
+ const audioStatus=!on?'muted':memeAudioAllowed(s||{settings:{memes:'all'}})?'pending':'host'
+ return '<div class=meme-ribbon><span class=meme-emblem aria-hidden=true>'+clip.emoji+'</span><div class=meme-identity><small>'+safeText(x.type==='champion'?'FINAL STANDINGS':game)+'</small><div class=meme-name>'+safeText(who)+' <em>be like…</em></div><div class=meme-stats>'+chips.join('')+'</div></div></div><div class=meme-voice><span class=meme-wave aria-hidden=true><i></i><i></i><i></i><i></i></span><strong>'+safeText(clip.name)+'</strong><small id=memeAudioStatus>'+memePlaybackLabel(audioStatus)+'</small></div>'
+}
 function syncMemeMoment(s){
  const ev=s.meme,clip=RIOT_MEME_CLIPS[ev?.clip]
  if(!ev||!clip||!['results','final'].includes(s.phase)||s.id!==ev.id||memePartyMode(s.settings)==='off'||memeSeen.has(ev.key))return
  const age=Number.isFinite(s.memeAge)?s.memeAge:0,delay=Math.max(0,ev.delay-age),elapsedSinceStart=Math.max(0,age-ev.delay)
  if(elapsedSinceStart>MEME_LATE_MS||age>ev.delay+(clip.gameplaySeconds||clip.seconds)*1000)return
  const scheduledAt=performance.now()+ev.delay-age
- // Warm only the chosen clip on guest phones; host keeps a bounded cache.
+ // Priority-load the chosen clip if idle warmup has not reached it yet.
  if(memeAudioAllowed(s))prepareMemeClip(ev.clip,true)
  memeSeen.add(ev.key);if(memeSeen.size>80)memeSeen=new Set([...memeSeen].slice(-50))
  clearTimeout(memeTimer)
  memeTimer=setTimeout(()=>{
   if(state?.id!==ev.id||state.phase!==ev.phase||memePartyMode(state.settings)==='off')return
   $('memeMoment')?.remove?.()
-  const d=document.createElement('div');d.id='memeMoment';d.className='meme-moment '+ev.kind;d.setAttribute('role','status');d.setAttribute('aria-live','polite');d.innerHTML=memeMarkup(ev)
-  const section=app.querySelector('section.stack');if(section)section.prepend(d);else app.prepend(d)
-  if(memeAudioAllowed(state))playMemeClip(ev.clip,elapsedSinceStart/1000,false,scheduledAt)
+  const d=document.createElement('div');d.id='memeMoment';d.className='meme-moment '+ev.kind;d.setAttribute('role','status');d.setAttribute('aria-live','polite');d.innerHTML=memeMarkup(ev,state)
+  const slot=$('memeSlot'),section=app.querySelector('section.stack')
+  if(slot){slot.hidden=false;slot.append(d)}else if(section)section.prepend(d);else app.prepend(d)
+  memeVisibleKey=ev.key;markMemeLeaderboard(state)
+  if(memeAudioAllowed(state)){setMemePlaybackStatus('pending');playMemeClip(ev.clip,elapsedSinceStart/1000,false,scheduledAt).then(ok=>{if(state?.id===ev.id&&memeVisibleKey===ev.key)setMemePlaybackStatus(ok?'playing':on?'unavailable':'muted')})}
+  else setMemePlaybackStatus(on?'host':'muted')
   // Keep the reaction visible until the next screen; no disappearing content or shifting buttons.
  },delay)
 }
@@ -182,5 +247,5 @@ function previewMeme(clip){
 function memePreviewPage(){
  clearMemeMoment();wash();document.body.removeAttribute('data-phase');document.body.style.setProperty('--a','#dcff42')
  const info={'abhi-maja':'Final game or sudden death','khatam':'Final Musical Chairs elimination','damage':'Major rank drop','hey-ma':'Lost lead','nonsense':'A really tough challenge','padhaai':'Trivia or maths miss','cha-maila':'Comeback or champion','laugh':'Comedy winner','eww':'Creative vote surprise','fbi':'Undercover exposed'}
- app.innerHTML='<section class="stack meme-preview-page"><button class=quiet onclick="stopMemeAudio();landing()">← Back</button><h2>Meme moments</h2><p>20 voices, rare event-triggered reactions. Preview the voices here, then choose where the audio plays when you set up a room.</p><div class=meme-preview-grid>'+Object.entries(RIOT_MEME_CLIPS).map(([id,c])=>'<button class=meme-preview-button onclick="previewMeme(\''+id+'\')"><span>'+c.emoji+'</span><div><strong>'+safeText(c.name)+'</strong><small>'+safeText(c.info||info[id]||'Reaction clip')+'</small></div><b>▶</b></button>').join('')+'</div><button class=quiet onclick="stopMemeAudio()">Stop preview</button></section>'
+ app.innerHTML='<section class="stack meme-preview-page"><button class=quiet onclick="stopMemeAudio();landing()">← Back</button><h2>Meme moments</h2><p>20 voices, timed to the scoreboard. Everyone hears the same reaction unless they mute their phone.</p><div class=meme-preview-grid>'+Object.entries(RIOT_MEME_CLIPS).map(([id,c])=>'<button class=meme-preview-button onclick="previewMeme(\''+id+'\')"><span>'+c.emoji+'</span><div><strong>'+safeText(c.name)+'</strong><small>'+safeText(c.info||info[id]||'Reaction clip')+'</small></div><b>▶</b></button>').join('')+'</div><button class=quiet onclick="stopMemeAudio()">Stop preview</button></section>'
 }
