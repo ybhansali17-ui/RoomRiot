@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs')
 const ctx={console,assert,Math,Date,Map,Set,Array,Number,crypto:require('node:crypto').webcrypto,document:{getElementById:()=>({}),body:{style:{setProperty(){}},dataset:{}},createElement:()=>({})},window:{},addEventListener(){},setTimeout(){return 1},clearTimeout(){},clearInterval(){},location:{search:''},performance:{now:()=>0}}
 vm.createContext(ctx)
-for(const f of ['chairs.js','riot-content.js','riot-expansion.js','riot-show.js','riot-fx.js','riot-arcade.js','riot-party.js','riot-spy.js','riot-guide.js','riot-memes.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx)
+for(const f of ['chairs.js','riot-content.js','riot-expansion.js','riot-social-fun.js','riot-show.js','riot-fx.js','riot-arcade.js','riot-party.js','riot-spy.js','riot-guide.js','riot-memes.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx)
 vm.runInContext(fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0].split('const joinCode=')[0],ctx)
 let run=s=>vm.runInContext(s,ctx)
 run(`broadcast=()=>{};refresh=()=>{};role='test';players=Array.from({length:20},(_,j)=>({name:'P'+j,score:0}));`)

@@ -34,11 +34,11 @@ function makeMini(i,stage,diff){
  if(i===7){let item=mixedContent('facts',riotFacts,generatedFacts);return {type:'quiz',prompt:item[0],options:shuffle(['True','False']),key:item[1],sec:5.8}}
  if(i===8)return miniChoices(uniquePrompt('emoji',riotEmoji),'quiz',8)
  if(i===9){let target=uniquePrompt('target-time',[3000,4000,5000,6000,7000,8000]);return {type:'target',prompt:'Tap after exactly '+(target/1000)+' seconds',target,sec:target/1000+4}}
- if(i===10){let row=stage===1&&q.arc.entry?rememberPrompt('rare',q.arc.entry):uniquePrompt('rare',[...rare,...riotRare]);return {type:'rare',prompt:row[0],options:shuffle(row.slice(1)),sec:9}}
+ if(i===10){let row=stage===1&&q.arc.entry?rememberPrompt('rare',q.arc.entry):funPrompt('rare','rare',[...rare,...riotRare]);return {type:'rare',prompt:row[0],options:shuffle(row.slice(1)),sec:14}}
  if(i===11){let [id,variant]=uniquePrompt('memes',Array.from({length:riotMemes.length*riotMemes[0].length},(_,j)=>[j%riotMemes.length,Math.floor(j/riotMemes.length)]));let key=riotMemes[id][variant],other=shuffle(riotMemes.map((v,j)=>({v,j})).filter(x=>x.j!==id)).slice(0,3).map(x=>x.v[variant]);return {type:'meme',prompt:'Which moment matches this reaction?',portrait:id,options:shuffle([key,...other]),key,sec:11}}
  if(i===13)return miniChoices(mixedContent('bank13',riotBank(13),generatedCricket),'quiz',12)
  if([12,14,15].includes(i))return miniChoices(uniquePrompt('bank'+i,riotBank(i)),'quiz',11)
- if(i===16){let row=uniquePrompt('crowd',riotBank(i));return {type:'crowd',prompt:row[0],options:shuffle(row.slice(1)),sec:9}}
+ if(i===16){let row=funPrompt('crowd','vote',riotBank(i));return {type:'crowd',prompt:row[0],options:shuffle(row.slice(1)),sec:14}}
  if(i===17){let size=[9,12,16][level];return {type:'number',prompt:'Tap the numbers in order',display:shuffle(Array.from({length:size},(_,j)=>j+1)),size,sec:9+level*2}}
  if(i===18)return {type:'mango',prompt:'🥭 +10 · ✨ Golden mango +20 · 🌶️ −8',size:9,goal:60+level*20,sec:7+level}
  if(i===19)return {type:'duel',prompt:'Rock, paper or scissors?',options:['🪨 Rock','📄 Paper','✂️ Scissors'],sec:6}
@@ -56,7 +56,7 @@ function makeMini(i,stage,diff){
  if(i===28){let item=mixedContent('risk',[
   ['Which number comes next? 2, 6, 18, 54, …','162','108','216','81'],['If 5 friends split ₹850 equally, each pays…','170','150','175','185'],['What number comes next? 1, 4, 9, 16, …','25','20','24','32'],['Which has the most seconds?','2 hours','100 minutes','5000 seconds','1.5 hours'],['Three 20% discounts on three separate ₹100 items save…','₹60','₹20','₹30','₹80'],['A box has 4 red and 6 blue balls. Red fraction?','2/5','3/5','1/4','1/6'],['A clock shows 3:00. Angle between hands?','90°','60°','120°','180°'],['What is 15% of 240?','36','24','48','30'],['Sequence: 3, 5, 9, 17, …','33','25','27','31'],['A train covers 90 km in 90 minutes. Average speed?','60 km/h','90 km/h','45 km/h','30 km/h'],['What is 12 × 13?','156','144','146','166'],['A square has perimeter 36. Area?','81','72','36','18'],['3.5 hours is how many minutes?','210','180','230','350'],...logicRows],generatedLogic);return {...miniChoices(item,'risk',12),prompt:item[0]}
  }
- if(i===29){let item=uniquePrompt('mind',riotSocial);return {type:'mind',prompt:item[0],options:shuffle(item.slice(1)),sec:9}}
+ if(i===29){let item=funPrompt('mind','mind',riotSocial);return {type:'mind',prompt:item[0],options:shuffle(item.slice(1)),sec:14}}
  if(i===30){let item=mixedContent('timeline',riotTimeline,generatedOrders);return {type:'timeline',prompt:item[0],options:shuffle(item.slice(1)),key:item.slice(1),sec:12}}
  if(i===32||i===33){let opts=['🔴','🟦','🟡','🟩','🟣','🔶'],size=[5,6,8][level],display=Array.from({length:size},()=>pick(opts));return {type:'pattern',prompt:i===33?'Remember, then reverse the sequence':'Memorise the colour sequence',display,options:opts,key:i===33?[...display].reverse():display.slice(),reverse:i===33,reveal:[4400,5000,5800][level],sec:17}}
  if(i===34){let word=uniquePrompt('scramble',scrambleWords.filter(w=>w.length<=9)),mixed=shuffle(word.split('')).join('');if(mixed===word)mixed=word.slice(1)+word[0];let possible=shuffle(scrambleWords.filter(w=>w!==word&&w.split('').sort().join('')!==word.split('').sort().join(''))),similar=w=>20*(w.length===word.length)+[...w].filter(ch=>word.includes(ch)).length;let distract=possible.sort((a,b)=>similar(b)-similar(a)).slice(0,3);return {type:'quiz',prompt:'Unscramble: '+mixed.split('').join(' '),key:word,options:shuffle([word,...distract]),sec:11}}
@@ -65,7 +65,7 @@ function makeMini(i,stage,diff){
  if(i===37)return miniChoices(mixedContent('logic',logicRows,generatedLogic),'quiz',12)
  if(i===38)return miniChoices(uniquePrompt('globe',globeRows),'quiz',12)
  if(i===39)return miniChoices(uniquePrompt('lie',lieRows),'quiz',14)
- if(i===40)return {type:'meter',prompt:uniquePrompt('meter',meterPrompts),sec:12}
+ if(i===40)return {type:'meter',prompt:funPrompt('meter','meter',meterPrompts),sec:18}
  throw Error('Unknown arcade game '+i)
 }
 function startMiniStage(){

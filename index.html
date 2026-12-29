@@ -125,7 +125,7 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 <script src="chairs.js?v=8"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
 <link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-show.js?v=10"></script><script src="riot-fx.js?v=8"></script><script src="riot-arcade.js?v=8"></script><script src="riot-party.js?v=10"></script><script src="riot-spy.js?v=9"></script><script src="riot-guide.js?v=9"></script><script src="riot-memes.js?v=10.1"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=10">
+<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-social-fun.js?v=11"></script><script src="riot-show.js?v=11"></script><script src="riot-fx.js?v=8"></script><script src="riot-arcade.js?v=11"></script><script src="riot-party.js?v=11"></script><script src="riot-spy.js?v=11"></script><script src="riot-guide.js?v=9"></script><script src="riot-memes.js?v=11"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=10">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let audioCtx,on=true,role='',conn,state,mode='mix',code='',me='',timer,beat,delay,toast
@@ -139,8 +139,8 @@ const india=[11,12,13,14,15,16],arcade=icons.map((_,i)=>i).filter(i=>i!=10)
 function landing(){clearMemeMoment();glow("#ff529d");
 document.body.style.setProperty('--a','#dcff42')
 app.innerHTML=`<div class="hero pop"><small>✦ &nbsp; Party arcade &nbsp; • &nbsp; 2–20 players &nbsp; ✦</small><h1>Pick your <em>chaos!</em></h1></div>
-<div class="cards">${['Arcade shuffle','Rare dare'].map((t,i)=>`<button class="poster" onclick="setup('${i?'rare':'mix'}')"><div class="scene ${i?'sheep':'bolt'}"><span>${i?(rare.length+riotRare.length)+' prompts':arcade.length+' games'}</span></div><div class=copy><h2>${t}</h2><p>${i?'Think differently. Score big when nobody copies your pick.':'Custom lineups, teams, game-show reveals and sudden-death finales.'}</p><b>${i?'Set up Rare Dare':'Choose your rounds'} <span>→</span></b></div></button>`).join('')}</div>
-<nav><button class=quiet onclick="joinForm()">Join with a code ↗</button><button class=quiet onclick="gameLibrary()">📖 Game library</button><button class=quiet onclick="practice()">▶ Solo practice</button><button class=quiet onclick="memePreviewPage()">😂 Meme moments</button><button class=quiet onclick="partyHistory()">🏆 Party history</button>${resumeButton()}</nav>`}
+<div class="cards">${['Arcade shuffle','Rare dare'].map((t,i)=>`<button class="poster" onclick="setup('${i?'rare':'mix'}')"><div class="scene ${i?'sheep':'bolt'}"><span>${i?funPool('rare',[...rare,...riotRare],'mixed').length+' prompts':arcade.length+' games'}</span></div><div class=copy><h2>${t}</h2><p>${i?'Think differently. Score big when nobody copies your pick.':'Custom lineups, teams, game-show reveals and sudden-death finales.'}</p><b>${i?'Set up Rare Dare':'Choose your rounds'} <span>→</span></b></div></button>`).join('')}</div>
+<nav><button class=quiet onclick="setup('mix');partyChoosePack('party')">🎉 Party Laughs</button><button class=quiet onclick="joinForm()">Join with a code ↗</button><button class=quiet onclick="gameLibrary()">📖 Game library</button><button class=quiet onclick="practice()">▶ Solo practice</button><button class=quiet onclick="memePreviewPage()">😂 Meme moments</button><button class=quiet onclick="partyHistory()">🏆 Party history</button>${resumeButton()}</nav>`}
 function setup(m){partySetup(m)}
 function seat(b){participate=b;$('both').className=b?'hot':'';$('screen').className=b?'':'hot';$('hostName').hidden=!b;$('tip').textContent=b?'Play on this device and control the rounds. Friends join on their phones.':'Use this device as a shared scoreboard. At least two players must join.';ping()}
 const rare=`A Mumbai street snack|Vada pav|Pani puri|Bhel|Dabeli|Sev puri|Pav bhaji
@@ -174,13 +174,13 @@ const games=[
 ['Fact check','Read the statement. Choose True if it is correct or False if it is wrong.',10,'#95ffcd'],
 ['Emoji decoder','Which English phrase do the emojis represent? Tap your answer.',12,'#ffa5cd'],
 ['Target time','Start counting when STOP appears. Tap it after exactly 5 seconds. The closer you get, the more you score.',10,'#c7a7ff'],
-['Rare dare','Which answer will nobody else pick? A unique pick earns 100 points. Matching players split 100.',16,'#bc98ff'],
+['Rare dare','Which answer will nobody else pick? A unique pick earns 100 points. Matching players split 100.',14,'#bc98ff'],
 ['Meme masala','Look at the reaction picture. Which viral line best matches what is happening?',18,'#ffab5d'],
 ['Filmi emoji','Read the emojis as clues to a Hindi film title. Pick the film.',15,'#ff82be'],
 ['Gully cricket','Read the match situation and pick the right answer. Assume a standard six-ball over.',16,'#bcff4e'],
 ['India on a plate','Match the dish or food clue to the correct answer.',14,'#ffcb61'],
 ['Bollywood buff','Which Hindi film fits the plot clue? Choose one title.',16,'#91cfff'],
-['Janta vote','Guess the most popular choice in this room. Everyone who picks a top answer gets 100, including ties.',13,'#df97ff'],
+['Janta vote','Guess the most popular choice in this room. Everyone who picks a top answer gets 100, including ties.',14,'#df97ff'],
 ['Number rush','Tap the numbers from 1 to 9 in order. Each correct tap scores points. Finish all nine for 100.',10,'#62f5d4'],
 ['Catch the mango','Tap the mango for 10 points. A chilli costs 5. Reach 100 to finish early.',9,'#ffb751'],
 ['Rock paper remix','Play only your table. Rock beats scissors, scissors beat paper, paper beats rock. Wins earn 100, ties 50. Trios average both duels.',12,'#f994ef'],
@@ -192,7 +192,7 @@ const games=[
 ['Memory Room','Study an illustrated room, then answer three questions from memory.',25,'#74e2d6'],
 ['Double Trouble','Find two identical people among the portraits.',9,'#ffadce'],
 ['Risk It','Bank 50 guaranteed points or risk the lot for 100.',12,'#ffd65a'],
-['Mind Match','Think like your table. Matching answers earns points.',9,'#f7a5e8'],
+['Mind Match','Think like your table. Matching answers earns points.',14,'#f7a5e8'],
 ['Timeline','Put the shuffled cards in the right order.',12,'#a2d5ff'],
 ['Buzzer Battle','Race to buzz first, then answer the question before the clock expires.',12,'#ff7359'],
 ['Colour Code','Memorise the coloured symbols in order, then recreate the sequence by tapping the tiles. Repeats are allowed.',16,'#c6a3ff'],
@@ -203,7 +203,7 @@ const games=[
 ['Logic Rush','Solve a quick reasoning puzzle. Correct answers score more when you are fast.',12,'#b5ff72'],
 ['Globe Trotter','Match landmarks, cities, countries and geography clues.',12,'#78dff5'],
 ['Two truths, one lie','Read all three statements and select the one that is false.',13,'#ffa264'],
-['Room Meter','Enter your own answer and predict the median of the other players’ answers. The closest prediction wins.',12,'#fcb8f2']]
+['Room Meter','Enter your own answer and predict the median of the other players’ answers. The closest prediction wins.',18,'#fcb8f2']]
 const riotHints={0:'Chase the moving lightning tile. Chain taps for bonus combos.',1:'Choose the ink colour, not the written word.',2:'Spot the odd emoji as the grid grows.',3:'Wait for GREEN. A yellow fake-out is not the signal.',4:'Count only the target emoji during WATCH. When ANSWER NOW appears, enter the count.',5:'Watch the digits or letters. When the screen says ANSWER NOW, type them in the same order.',6:'Get closest to the actual number.',7:'Decide whether each statement is true or false.',8:'Decode the emoji clues.',9:'A separate 3–2–1 countdown reveals GO. Start counting ONLY at GO, then tap STOP after the displayed target seconds.',11:'Match an original reaction portrait to the situation that best fits its expression.',17:'Tap all numbers in ascending order.',18:'Catch moving mangoes and golden bonuses. Avoid chillies.',19:'Best of three duels. Rock beats scissors, scissors beat paper, paper beats rock.',20:'Solve mixed arithmetic as the difficulty rises.',21:'Watch all the objects. When ANSWER NOW appears, choose the one that disappeared.'};for(const [i,h] of Object.entries(riotHints))games[i][1]=h;
 const bank={
 11:[
@@ -241,7 +241,7 @@ const prompts=[
 const words=['Flying auto','Dancing mango','Sleepy sun','Cricket bat','Rocket','Chai stall','Ice cream','Cactus','Birthday cake','Mumbai local','Kite','Peacock','Rainbow','Elephant','Pizza slice','Umbrella','Taj Mahal','Butterfly','Sandcastle','Samosa','Hot air balloon','Guitar','Vada pav','Coconut tree','Robot','Scared ghost','Angry cloud','Cow in sunglasses']
 function groups(names,drawing=false){
  let a=shuffle(names),out=[]
- while(a.length)out.push({members:a.splice(0,a.length==3?3:2),word:drawing?uniquePrompt('drawing',[...words,...riotDrawing]):null})
+ while(a.length)out.push({members:a.splice(0,a.length==3?3:2),word:drawing?funPrompt('drawing','drawing',[...words,...riotDrawing]):null})
  return out
 }
 const mine=(g,name=me)=>g.groups?.find(t=>t.members.includes(name))
@@ -368,8 +368,8 @@ addEventListener('pointerdown',e=>{
  }
 })
 function more(i){
-if(i==22)q.prompt=uniquePrompt('punchline',[...prompts,...riotPunchlines])
-if(i==19||i==23){q.groups=groups(players.map(p=>p.name),i===23);if(role=='solo'&&i==23)q.groups[0].word=uniquePrompt('drawing',[...words,...riotDrawing])}
+if(i==22)q.prompt=funPrompt('punchline','punchline',[...prompts,...riotPunchlines])
+if(i==19||i==23){q.groups=groups(players.map(p=>p.name),i===23);if(role=='solo'&&i==23)q.groups[0].word=funPrompt('drawing','drawing',[...words,...riotDrawing])}
 
 if(i>=11&&i<=16){
 let item=pick(bank[i]),[prompt,...options]=item
@@ -397,7 +397,7 @@ const quiz=[
 [['A square has four lines of symmetry.',1],['A leap year has 365 days.',0],['A kilogram is 100 grams.',0],['17 is a prime number.',1],['A standard cricket over has six legal balls.',1]],
 [['🌧️🐱🐶','Raining cats and dogs','Animal shelter','Dog days','Storm chasers'],['🧊🪓','Break the ice','Cold shoulder','Ice cream','Frozen lake'],['⏰🪰','Time flies','Alarm clock','Bed bugs','Fly away'],['🍰👌','Piece of cake','Bake off','Sweet tooth','Birthday party'],['🐝➡️🔙','Be right back','Honey bee','Back seat','Go left']]]
 let deck=[],players=[],n=0,q,results=[],phase='',startAt,answers=new Map(),round=0,serial=0,chosen=0
-function practice(){stopChairMusic();stopInterlude();clearAuto();wash();state=null;document.body.removeAttribute('data-phase');document.body.style.setProperty('--a','#dcff42');app.innerHTML='<section class="stack practice-panel"><h2>Solo practice</h2><p>Play against simulated rivals, with the full round mechanics.</p><label class=setting>Difficulty <select id=practiceDiff onchange="riotSettings.difficulty=this.value"><option value=easy>Chill</option><option value=normal selected>Party</option><option value=hard>Chaos</option></select></label><button class=hot onclick="solo(-1)">Shuffle 5 rounds</button>'+riotCategories.map(([cat,ids])=>'<div class=picker-category><small>'+cat+'</small><div class=party-picker>'+ids.map(i=>'<button onclick="openGameGuide('+i+',\'practice\')">'+icons[i]+' '+games[i][0]+'</button>').join('')+'</div></div>').join('')+'<button class=quiet onclick="landing()">Back</button></section>';document.getElementById('practiceDiff').value=riotSettings.difficulty}
+function practice(){riotSettings.vibe='mixed';riotSettings.difficulty='normal';stopChairMusic();stopInterlude();clearAuto();wash();state=null;document.body.removeAttribute('data-phase');document.body.style.setProperty('--a','#dcff42');app.innerHTML='<section class="stack practice-panel"><h2>Solo practice</h2><p>Play against simulated rivals, with the full round mechanics.</p><label class=setting>Difficulty <select id=practiceDiff onchange="riotSettings.difficulty=this.value"><option value=easy>Chill</option><option value=normal selected>Party</option><option value=hard>Chaos</option></select></label><label class=setting>Question vibe <select aria-label="Question vibe" onchange="riotSettings.vibe=this.value"><option value=mixed>Everyone</option><option value=friends>Friends</option><option value=family>Family</option><option value=cousins>Cousins</option></select></label><button class=hot onclick="solo(-1)">Shuffle 5 rounds</button>'+riotCategories.map(([cat,ids])=>'<div class=picker-category><small>'+cat+'</small><div class=party-picker>'+ids.map(i=>'<button onclick="openGameGuide('+i+',\'practice\')">'+icons[i]+' '+games[i][0]+'</button>').join('')+'</div></div>').join('')+'<button class=quiet onclick="landing()">Back</button></section>';document.getElementById('practiceDiff').value=riotSettings.difficulty}
 function solo(i){role='solo';me='You';riotSettings.teamCount=0;players=([24,25,-1].includes(i)?['You','Nova','Pip','Ziggy','Mochi']:['You','Nova','Pip']).map(name=>({name,score:0}));mode=i==10?'rare':'mix';n=i<0?5:1;chosen=i;ping();prepareChairMusic();prepareInterlude();if(memePartyMode(riotSettings)!=='off')prepareMemeClips();begin()}
 function joinForm(c=''){wash();app.innerHTML=`<form class="stack narrow panel" onsubmit="event.preventDefault();join()"><small>Player entrance</small><h2>Get in the room</h2><input id=room placeholder="Room code" required maxlength=5 pattern="[A-Za-z0-9]{5}" style="text-transform:uppercase" value="${/^[A-Z0-9]{5}$/.test(c)?c:''}"><input id=nick placeholder="Nickname" required maxlength=14><button class=hot>Join →</button><button type=button class=quiet onclick="home()">Back</button></form>`;let saved=riotStored();if(saved?.role==='player'&&saved.code===c){$('nick').value=saved.me;let btn=document.createElement('button');btn.className='hot';btn.textContent='Resume your seat';btn.onclick=resumeRiot;app.append(btn)}}
 function load(src){return new Promise((ok,no)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/'+src;s.onload=ok;s.onerror=no;document.head.append(s)})}
@@ -467,7 +467,7 @@ function lobby(){clearTimeout(timer);clearAuto();stopChairMusic();phase='lobby';
 function begin(){
 if(role=='host'&&players.length<2)return say('Waiting for 2 players.')
 if(riotSettings.teamCount>0&&new Set(players.map(p=>p.team)).size<2)return say('Assign players to at least 2 teams.');resetRiotPrompts();resetShow();resetMemeSession(riotSession);round=0
-if(role=='solo')deck=chosen<0?shuffle(arcade).slice(0,n).map(i=>[i]):chosen==10?[[10,pick([...rare,...riotRare])]]:[[chosen]]
+if(role=='solo')deck=chosen<0?shuffle(arcade).slice(0,n).map(i=>[i]):chosen==10?[[10,funPrompt('rare','rare',[...rare,...riotRare])]]:[[chosen]]
 else deck=lineup.map(x=>mode=='rare'?[10,x]:[x])
 next()}
 function next(){

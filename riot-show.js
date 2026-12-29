@@ -14,7 +14,8 @@ function effectiveChallenge(i,c){
  if(c.type==='pattern')min=c.reveal/1000+6
  if(c.type==='reaction')min=c.wait/1000+1.6
  if(c.type==='target')min=c.target/1000+2.5
- if(c.type==='meter')min=10
+ if(['rare','crowd','mind'].includes(c.type))min=9
+ if(c.type==='meter')min=12
  if(c.type==='buzzer'){c.buzzReadMs=2000;c.buzzSec=paceTime(i,7.5,5.5,17);c.answerSec=paceTime(i,5.3,3.5,12,'vote');c.sec=c.buzzSec+c.answerSec;return c}
  c.sec=paceTime(i,c.sec,min,90)
  return c

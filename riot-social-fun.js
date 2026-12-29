@@ -1,0 +1,339 @@
+/* Original party-night prompts. All choices are playful, no private disclosures required. */
+const funText=s=>s.trim().split('\n').map(x=>x.trim()).filter(Boolean)
+const FUN_PROMPTS={
+ common:{
+ vote:lines(`
+The group finally makes a plan. What ruins it?|Nobody books anything|Someone changes the venue|Everyone says five more minutes|The group chat goes silent
+What should be an Olympic sport at an Indian wedding?|Finding the photographer|Holding a plate while greeting relatives|Getting a good group selfie|Saving a chair at dinner
+What is the ultimate sign that a party is over?|Someone starts washing dishes|The playlist repeats|The host puts leftovers in boxes|Everyone searches for their shoes
+Which superpower would be most useful on a family holiday?|Teleport to the hotel|Find clean toilets instantly|Make queues disappear|Always find the best snack
+What is the worst thing to hear just as you leave home?|Wait, take a photo|Did you switch off the lights?|We changed the plan|Come back for one small thing
+What deserves a dramatic background score?|Opening the restaurant bill|Finding the last samosa|Seeing the group photo|Getting the final car seat
+Which group-chat message is most suspicious?|Anyone free tomorrow?|Trust me, it's nearby|Just a small plan|I have a surprise
+What is the funniest thing to discover in an old photo?|Matching haircuts|Unbelievably tiny sunglasses|A legendary pose|Everyone staring elsewhere
+What should every party have a backup supply of?|Phone chargers|Extra ice|Emergency snacks|A spare playlist
+Which item would mysteriously disappear first at a picnic?|The chips|The good seats|The only charger|The person holding the camera
+What would be the worst job at a wedding?|Keeping kids still for photos|Finding matching footwear|Guarding the dessert counter|Explaining directions to everybody
+Which unofficial title would you award your group?|Certified snack department|Ministry of delayed plans|Professional photo retakers|International gossip bureau
+What is the best excuse to avoid doing dishes?|I'm supervising|I'm still digesting|I'm picking the music|I'm looking for a towel
+What is the ultimate small victory?|A perfectly round roti|Getting the last piece of dessert|Finding a close parking spot|Nobody asks you to repeat the story
+Which announcement makes everyone suddenly alert?|Dessert is served|The bill is here|The Wi-Fi password changed|The photographer is leaving
+What should be banned from a group road trip?|Backseat DJs with no requests|Mystery bathroom stops|Opening the snack bag too early|Asking are we there yet
+What is the most dangerous phrase at a buffet?|Just one more plate|Save me some|I only came for dessert|Let's try everything
+What would a comedy film about this room be called?|Five Minutes Away|Mission: Last Samosa|The Great Plan That Never Happened|Everybody Wants the Window Seat
+Which thing would start a silly household debate?|Fan speed|Where to order food|Who gets the remote|How to cut the cake
+What makes a party photo instantly iconic?|An accidental blink|A wildly dramatic pose|Someone holding food|One person looking the wrong way
+`),
+ mind:lines(`
+The pizza arrives. Which slice goes first?|The biggest one|The cheesiest one|The one without olives|Whatever is closest
+Pick the most dramatic way to announce dinner.|Ring a bell|Play a victory song|Send a group message|Shout from the kitchen
+Which snack would you take on a secret midnight mission?|Chips|Chocolate|Biscuits|Popcorn
+Choose a silly group mascot.|A dancing potato|A confused penguin|A dramatic pigeon|A sleepy panda
+What would you name a magical flying rickshaw?|Hover Wala|Turbo Tuk Tuk|Rickshaw Express|Auto Pilot
+Pick a reward for winning game night.|A golden spoon|A crown made of paper|The last brownie|Bragging rights
+You find an extra chair at a crowded party. What happens next?|Reserve it for someone|Sit immediately|Use it for bags|Offer it to the host
+Pick a sound to play when someone arrives late.|Doorbell remix|Royal trumpet|Clapping|Dramatic drumroll
+Which food is best to share without plates?|Popcorn|French fries|Pakoras|Mini sandwiches
+Choose a group selfie pose.|Serious film poster|Invisible moustaches|Hands in the air|Superhero stance
+What would you pack first for a surprise trip?|Snacks|Charger|Sunglasses|Comfy shoes
+Which imaginary shop should exist?|Emergency nap cafe|Instant party planner|Unlimited chutney bar|Lost charger museum
+What should the winner of a silly argument receive?|A tiny trophy|A sticker|A victory dance|One extra dessert
+What's the best rainy-day plan?|Chai and pakoras|Board games|Movie marathon|Indoor picnic
+Which household item deserves a fan club?|The remote|The air conditioner|The fridge|The pressure cooker
+`),
+ rare:lines(`
+Pick an object to carry down a wedding stage like a trophy.|A tiffin|A slipper|A water bottle|An umbrella|A pillow|A ladle
+Pick a ridiculous name for a group chat.|Snack Patrol|Plan Pending|Photo Committee|Sofa Squad|Chai Champions|No Context Club
+Pick a snack to smuggle into a movie night.|Chakli|Makhana|Fruit|Khakhra|Cookies|Popcorn
+Pick a dramatic excuse for losing a game.|Mercury was distracted|My chair was unlucky|The snack distracted me|My thumbs need training|I was saving my energy|The Wi-Fi was jealous
+Pick a strange theme for a birthday party.|Pajama Olympics|Potato Parade|Reverse Day|Pillow Palace|Tiny Hats|Mismatched Socks
+Pick a job for a lazy superhero.|Remote finder|Nap protector|Chutney tester|Fan adjuster|Blanket distributor|Phone charger detective
+Pick a dance move that should have a silly name.|The Wobbly Dosa|The Elevator Button|The Flying Chappal|The Chai Stir|The Spinning Tiffin|The Sleepy Penguin
+Pick an absurd prize for a trivia champion.|A plastic ladle|A gold paper crown|A framed receipt|A rainbow sock|A giant pencil|A cup of ice
+Pick a fictional taxi service.|Auto Potter|Snack Cab|Rickshaw Rocket|Sofa Shuttle|Chai Wheels|Zoom Tiffin
+Pick a thing to name your group after.|A pressure cooker|A wet umbrella|A remote control|A cheeseball|A traffic cone|A tiny spoon
+You must wear one silly accessory all day. Which one?|Paper moustache|Glitter bow tie|Oversized glasses|Tiny hat|Flower garland|Neon socks
+Pick something to turn into a disco ball.|Watermelon|Coconut|Helmet|Lunchbox|Potato|Teapot
+Pick a funny excuse for arriving early.|I heard snacks|I forgot the time|I wanted the best seat|My auto was a rocket|I misread the invite|I wanted to test the music
+Pick a mystery ingredient for an imaginary pizza.|Pani puri|Chikki|Dhokla|Papad|Jalebi|Banana
+Pick an unusual sound for a doorbell.|Pressure cooker whistle|Duck quack|Bike horn|Tabla solo|Cartoon boing|Tiny trumpet
+Pick a silly talent for your group mascot.|Juggling spoons|Folding napkins|Whistling backwards|Dancing in slippers|Balancing lemons|Speed-peeling stickers
+Pick an item to make into a party medal.|A bottle cap|A biscuit wrapper|A fridge magnet|A paperclip|A ribbon|A cardboard coin
+Pick a snack to name a spacecraft.|Rocket Samosa|Saturn Sev|Dosa Explorer|Orbit Jalebi|Galaxy Chaat|Cosmic Kachori
+Pick a room to turn into a dance floor.|Kitchen|Balcony|Hallway|Parking garage|Study|Dining room
+Pick the most unexpected karaoke prop.|A broom|A banana|A remote|A hairbrush|A rolling pin|A spatula
+`),
+ punchline:funText(`
+The group chat's official motto is: ______.
+I arrived five minutes late because ______.
+The last samosa disappeared. My alibi is ______.
+My secret talent would be useful only if ______.
+An Indian wedding without photos is basically ______.
+If my couch could speak, it would say ______.
+A dramatic movie trailer for our road trip would begin with ______.
+Introducing the world's least useful app: ______.
+If the fridge charged admission, the ticket would include ______.
+The unexpected item in my travel bag was ______.
+My award acceptance speech for Best Snack Eater: ______.
+The Wi-Fi password at our imaginary hotel is ______.
+The worst name for a luxury restaurant: ______.
+The wedding DJ announced one last song, then ______.
+The detective solved the missing dessert case by discovering ______.
+Our group should start a business selling ______.
+One thing that should never be followed by trust me: ______.
+The secret ingredient in my famous imaginary recipe: ______.
+The group photo was delayed because ______.
+My personal trainer is a potato. Its first instruction: ______.
+`),
+ drawing:funText(`A samosa wearing sunglasses
+A rickshaw powered by balloons
+A dancing pressure cooker
+A penguin eating pani puri
+A dramatic potato on a movie poster
+A superhero looking for a charger
+A cat stealing a slice of pizza
+A pigeon at a wedding buffet
+A tiny elephant carrying a huge umbrella
+A robot dancing garba
+A banana conducting an orchestra
+A ghost ordering chai
+A spoon winning a medal
+A sloth racing a scooter
+A disco ball made of laddoos
+A popcorn rocket
+A happy coconut on holiday
+A traffic light wearing a crown`),
+ meter:funText(`How many seconds before someone checks their phone during a group photo?
+How many minutes does a just-five-minutes friend actually take?
+How many selfies before the group agrees on one?
+How many minutes would it take this group to decide where to eat?
+How many seconds would a plate of jalebis survive in this room?
+How many people could fit on the sofa if everyone squeezes?
+How many photos would a dancing potato post on holiday?
+How many minutes could this room survive without Wi-Fi?
+How many snacks should be packed for a one-hour road trip?
+How many seconds should a royal entrance at game night take?
+How many messages before a group chat actually confirms a plan?
+How many seconds would you give a penguin to learn garba?
+How many pillows would a pillow fort palace need?
+How many songs would it take for everyone to join the dance floor?
+How many times should the host be allowed to say one last round?`),
+ spy:lines(`
+Samosa|Kachori
+Group selfie|Passport photo
+Wedding buffet|Hotel breakfast
+Rickshaw|Taxi
+Pillow fort|Tent
+Mango lassi|Mango shake
+Dhol|Tabla
+Remote control|Game controller
+Chakli|Sev
+Party hat|Birthday crown
+Chutney|Dip
+Popcorn|Makhana
+Tiffin|Picnic basket
+Umbrella|Raincoat
+Paper plane|Paper boat
+`)
+ },
+ friends:{
+ vote:lines(`
+A friend says five minutes away. Where are they?|Still at home|In the lift|Looking for the keys|Actually nearby
+What is our group's unofficial weekend hobby?|Making plans|Cancelling plans|Ordering food|Sending reels
+What would be the worst punishment for losing a friendly bet?|Pick the next playlist|Tell a terrible joke|Do a silly victory dance for the winner|Carry everyone's snack bags
+What happens when four friends split a restaurant bill?|Calculator appears|Someone opens a spreadsheet|Everyone remembers extra fries|One person says round it off
+Which friend-group role is essential?|The planner|The photographer|The snack expert|The one who says yes
+What is the defining feature of a great group trip?|Unplanned food stops|Chaotic playlists|Matching terrible photos|Laughing at the same joke
+Which message should trigger a five-minute siren?|I'm leaving now|Let's meet early|Where are you guys?|Just checking prices
+What is the best way to celebrate a friend's win?|Make a fake award speech|Start a terrible chant|Confetti from paper|Give them the best snack
+`),
+ mind:lines(`
+Pick the best activity for friends with no plan.|Chai|Cards|Late-night drive|Movie
+The playlist is awful. Choose a replacement genre.|Retro Bollywood|Disco|Party pop|Road-trip classics
+Which group-trip seat gets claimed first?|Front|Window|Back middle|Anywhere near the snacks
+Choose a friendship achievement trophy.|Best planner|Best storyteller|Best snack supplier|Best laugh
+Which snack belongs on the table at a marathon gossip session?|Fries|Nachos|Pakoras|Cookies
+Choose a ridiculous name for a friends' band.|The Late Arrivals|Chai and Chill|The Misplaced Keys|Snack Break
+What would you send after the group finally confirms a plan?|Confetti emoji|Screenshot for proof|A dancing GIF|A dramatic voice note
+Pick a fake souvenir from your friends' trip.|A tiny traffic cone|A hotel keychain|A fridge magnet|A framed group selfie
+`),
+ rare:lines(`
+A friend is late. Choose a harmless welcome ceremony.|Royal wave|Slow clap|An imaginary red carpet|Drumroll|A silly salute|A fake press conference
+Pick a weird group trip destination.|A giant spoon museum|A pillow factory|A miniature railway|A mango farm|A puppet theatre|A rooftop garden
+Pick a friendship club uniform.|Matching hats|Neon socks|Retro sunglasses|Printed scarves|Tie-dye tees|Paper crowns
+Choose an excuse for an unfinished group plan.|Calendar rebellion|Snack emergency|Autocorrect disaster|The weather had opinions|The map got shy|The planner fell asleep
+Pick a strange souvenir for all friends.|A tiny whisk|A funny keychain|A cartoon bookmark|A toy auto|A paper medal|A novelty pen
+Name a pretend award for your group.|Most Dramatic Entry|Top Snack Strategist|Best Fake Drumroll|Quickest Selfie|Finest Group Chant|Greatest Plan Rescue
+`),
+ punchline:funText(`Our group makes plans with the efficiency of ______.
+Five minutes away translates to ______.
+Our friendship survived ______.
+A museum about this group would display ______.
+The one thing that should never be in charge of our itinerary: ______.
+A friend sent me 47 reels; the 48th was ______.
+The unofficial soundtrack of our group trip is ______.
+The group finally agreed on a restaurant, but ______.
+The Wi-Fi went out during game night, so we ______.
+Our fictional startup's pitch: ______.
+If we had a group mascot, its embarrassing hobby would be ______.
+Our group invented a new holiday called ______.`),
+ drawing:funText(`A friend sprinting towards a pizza box
+A group selfie with a surprise llama
+A pizza slice riding a scooter
+A microphone made of french fries
+A road trip car full of pillows
+A dancing friend in enormous sunglasses`),
+ meter:funText(`How many minutes before a friend sends another reel?
+How many seconds to invent a song about your friends?
+How many chips would vanish during a ten-minute chat?
+How many messages to organise a surprise birthday?
+How many attempts before the friends' selfie is approved?
+How many stops should a snack-only road trip have?`),
+ spy:lines(`Road trip|Train trip
+Group chat|Video call
+Karaoke|Dance-off`)
+ },
+ family:{
+ vote:lines(`
+Which announcement gets a family to the living room fastest?|Cake is ready|The Wi-Fi is back|Old photos are here|Someone found the remote
+What is the classic family packing strategy?|Pack everything twice|Forget the charger|Take emergency snacks|Bring a bag inside a bag
+Which household object is secretly the most powerful?|The remote|The good chair|The pressure cooker|The dining table
+A family gets one magical household helper. What should it do?|Fold laundry|Find lost keys|Refill snack jars|Untangle chargers
+What must happen before everyone can eat at a gathering?|A photo|An extra plate|A second round of greetings|One more person arrives
+Which family tradition deserves its own festival?|Sunday breakfast|Birthday cake cutting|Holiday movies|Afternoon chai
+What would make a family group chat even funnier?|A weekly quiz|A photo from the archives|A silly sticker contest|A recipe mix-up
+What would be the best family game-night trophy?|Golden remote|Silver tiffin|Crown of cushions|Tiny rolling pin
+`),
+ mind:lines(`
+Pick the best part of a family get-together.|Food|Stories|Games|Photos
+Which home comfort would you take to a hotel?|Favourite pillow|Chai cup|Blanket|Slippers
+Pick a surprise gift for the whole family.|Board game|Huge cake|Photo album|Movie tickets
+What should be the soundtrack to Sunday cleaning?|Retro hits|Garba|Drum beats|Funny radio jingles
+Which dessert should be the centrepiece of a family feast?|Gulab jamun|Shrikhand|Jalebi|Ice cream
+Choose a family holiday souvenir.|Fridge magnet|Group photo|Local snack|Little keychain
+What gets a special place at the family table?|The pickle jar|The big serving spoon|The special chutney|The dessert bowl
+Choose the family movie-night theme.|Comedy|Adventure|Mystery|Musical
+`),
+ rare:lines(`
+Pick a silly honorary family title.|Chief Chai Officer|Minister of Memories|Cushion Captain|Snack Inspector|Remote Sheriff|Photo Director
+Pick a surprise use for a giant steel plate.|Moon disguise|Disco prop|Medal|Steering wheel|Drum|Flying saucer
+Choose a new imaginary family ritual.|Friday funny hats|Sunday paper crown|Monday joke circle|Wednesday chai toast|Saturday dance minute|Tuesday sock contest
+Pick an object to hide a tiny surprise gift inside.|Empty tiffin|Pillow cover|Recipe book|Paper bag|Shoe box|Tea tin
+Choose a cartoon appliance to host a family party.|Chatty fridge|Dancing kettle|Singing toaster|Cheerful fan|Juggling mixer|Smiling microwave
+Pick a funny name for the family home theatre.|Cushion Cinema|Chai Multiplex|Remote Royale|Sofa Screen|Popcorn Palace|Homeflix
+`),
+ punchline:funText(`At a family lunch, just a little more means ______.
+The family's most mysterious cupboard contains ______.
+My imaginary household robot keeps asking ______.
+The remote disappeared again because ______.
+If the family WhatsApp group had a news anchor, today's headline: ______.
+The family album's funniest forgotten caption: ______.
+Our Sunday breakfast deserves an award for ______.
+Grandma's magical recipe book has one unusual instruction: ______.
+A family holiday packing list should include ______.
+The household declared a national holiday when ______.
+We planned a quiet movie night, but ______.
+Our dining table would be a reality show called ______.`),
+ drawing:funText(`A pressure cooker conducting a choir
+A giant family tiffin
+A grandparent riding a cartoon rocket
+A sofa wearing a royal crown
+A remote control on a throne
+A family gathering under a giant jalebi`),
+ meter:funText(`How many good-morning stickers could appear in a family chat in a week?
+How many minutes to get everyone seated for a family photo?
+How many spoons would a family-sized ice cream sundae need?
+How many stories could fit into one tea break?
+How many cushions would make the perfect family movie fort?
+How many minutes before someone says have some more at dinner?`),
+ spy:lines(`Dining table|Coffee table
+Family album|Scrapbook
+Pressure cooker|Rice cooker`)
+ },
+ cousins:{
+ vote:lines(`
+The cousins reunite after months. What's the first group activity?|Recreate an old photo|Order snacks|Play cards|Tell childhood stories
+What is the biggest cousin sleepover dilemma?|Who gets the mattress|What to watch|When to order food|Who turns off the light
+What deserves a cousins-only trophy?|Best inside joke|Best childhood memory|Best silly dance|Best snack discovery
+What happens when cousins are asked to take one group picture?|Twenty pictures happen|Everyone swaps positions|A dramatic pose appears|Someone laughs too soon
+Where does a spontaneous cousin competition usually happen?|At the dining table|In the car|On the sofa|On the dance floor
+Which cousin mission would make the best tiny heist movie?|Find the last dessert|Reserve a good seat|Sneak in a midnight snack|Locate the lost charger
+What is the essential ingredient for a cousins' game night?|Snacks|Music|Friendly arguments|Silly nicknames
+Which childhood game should come back for a family gathering?|Hide and seek|Antakshari|Drawing contest|Musical chairs
+`),
+ mind:lines(`
+Pick the best cousins-only outing.|Street food|Bowling|Arcade|Movie
+You find old cousin photos. What should you do?|Recreate the poses|Make an album|Frame the funniest|Create a slideshow
+Pick a midnight snack for a cousin sleepover.|Maggi|Popcorn|Ice cream|Toast
+Choose a cousin squad colour.|Neon green|Electric purple|Sunshine yellow|Bright blue
+Which silly challenge should happen at the next reunion?|Dance freeze|Paper-plane race|Tongue twister|Drawing with closed eyes
+Pick a name for the cousins' imaginary café.|Reunion Cafe|Midnight Maggi|Cousin Corner|Chai Circle
+Which board-game victory deserves a dance?|A lucky dice roll|A perfect guess|A last-second comeback|A clean sweep
+Choose the soundtrack for an old-photo slideshow.|Tiny trumpet|Disco song|Funny drums|Movie trailer music
+`),
+ rare:lines(`
+Pick a cousin reunion theme.|Retro photos|Neon night|Pajama party|Mini Olympics|Silly hats|Snack fest
+Choose a silly cousin tournament event.|Tissue toss|Spoon balancing|Sock matching|Paper-plane flight|Balloon volleyball|Pillow stack
+Pick a funny cousin team mascot.|Disco duck|Sleepy leopard|Flying squirrel|Proud potato|Chai cat|Party parrot
+Pick a bizarre prize for the cousins' winner.|Golden noodle|Cardboard throne|Glitter spoon|Tiny whistle|Fake crown|Giant sticker
+Choose a made-up cousins' secret handshake ending.|Finger drumroll|Mini wave|Jazz hands|Thumb salute|Invisible high five|Air trumpet
+Pick a cousin club password.|Midnight Maggi|Operation Papad|Cushion Kingdom|Mission Chutney|Pillow Patrol|Snack Express
+`),
+ punchline:funText(`The cousins' group chat should be classified as ______.
+Our childhood photos prove that ______.
+The secret cousin treaty says ______.
+At our reunion, the most competitive event will be ______.
+The midnight snack expedition failed because ______.
+If cousins had a national anthem, the chorus would be about ______.
+We were told to sit nicely for the picture, so we ______.
+The cousins-only award for lifetime achievement is ______.
+A cousin sleepover requires one vital survival item: ______.
+The group invented an entirely new dance called ______.
+Family gatherings have a secret bonus level called ______.
+Our cousin team mascot was fired for ______.`),
+ drawing:funText(`Cousins holding a giant snack trophy
+A midnight Maggi mission
+A balloon volleyball champion
+A paper plane with tiny sunglasses
+A pillow fort with a royal flag
+A cousin squad as dancing robots`),
+ meter:funText(`How many seconds until cousins laugh during a serious photo?
+How many minutes to build the ultimate sleepover pillow fort?
+How many packets of noodles would a midnight cousin café stock?
+How many games before a cousin demands a rematch?
+How many old photos are needed for a reunion slideshow?
+How many seconds to invent a cousin squad handshake?`),
+ spy:lines(`Sleepover|Campout
+Antakshari|Karaoke
+Maggi|Pasta`)
+ }
+}
+const FUN_VIBES=['mixed','friends','family','cousins']
+function selectedFunVibe(){return typeof riotSettings!=='undefined'&&FUN_VIBES.includes(riotSettings.vibe)?riotSettings.vibe:'mixed'}
+function themedFunRows(kind,vibe=selectedFunVibe()){return (vibe==='mixed'?['common','friends','family','cousins']:['common',vibe]).flatMap(k=>FUN_PROMPTS[k]?.[kind]||[])}
+function funPool(kind,classic=[],vibe=selectedFunVibe()){return [...themedFunRows(kind,vibe),...classic]}
+function funPrompt(key,kind,classic=[]){
+ const pool=themedFunRows(kind),recent=new Set(recentPrompts()),used=riotUsed.get(key)||new Set()
+ if(pool.some(row=>{const id=promptFingerprint(key,row);return !recent.has(id)&&!used.has(id)}))return uniquePrompt(key,pool)
+ return uniquePrompt(key,funPool(kind,classic))
+}
+function funRareLineup(count,classic){
+ const themed=themedFunRows('rare'),seen=new Set(recentPrompts()),known=new Set(themed.map(x=>promptFingerprint('rare',x))),allClassic=classic.filter(x=>!known.has(promptFingerprint('rare',x))),fresh=x=>!seen.has(promptFingerprint('rare',x))
+ return [themed.filter(fresh),allClassic.filter(fresh),themed.filter(x=>!fresh(x)),allClassic.filter(x=>!fresh(x))].flatMap(shuffle).slice(0,count)
+}
+const funMemeCaptions=[
+ ['Your jaw drops when the bill includes six extra desserts.','You gasp as your childhood photo appears on the big screen.','You stare wide-eyed as the last samosa vanishes.'],
+ ['Victory cheer: everyone finally confirms the road-trip dates.','Arms raised in triumph as your cousin wins the dance-off.','You do a victory dance as the buffet opens.'],
+ ['The group suggests the same restaurant for the tenth time.','Your friend plays a song you hear every day.','Someone says the selfie needs to be retaken again.'],
+ ['The family gives you three different directions to the same shop.','The group chat has 80 messages but no actual plan.','Someone gives you a snack recipe with no measurements.'],
+ ['Bouncing with excitement when the birthday cake arrives.','You can hardly contain your excitement for the dance challenge.','You jump up excitedly when the snack delivery arrives.'],
+ ['The cousins insist on another movie after midnight.','The family road trip starts before sunrise.','Someone gives a twenty-minute speech before dinner.'],
+ ['A friend says the restaurant will definitely have no queue.','Someone claims the missing chips ate themselves.','The group insists this will be the last selfie.'],
+ ['You beam as the waiter brings complimentary dessert.','A delighted smile: your seat has the only working charger.','You smile warmly as the family finds a long-lost group photo.'],
+ ['You are elected to choose food for fifteen people.','The photographer asks everyone to stand perfectly still.','All the cousins ask for a different song at once.'],
+ ['The serious group photo turns into a ridiculous pose.','Someone invents a dance named after a vegetable.','A friend tells a joke that makes the whole table giggle.'],
+ ['You guessed the room vote without even thinking.','You found the ideal parking spot on the first try.','You remembered the lyrics when everyone else forgot.'],
+ ['Someone takes a blurry photo after ten minutes of posing.','Your friend packed everything except their shoes.','The group plans a picnic and forgets the picnic basket.']
+]
+riotMemes.forEach((row,i)=>row.push(...funMemeCaptions[i]))
+function partyFunStats(){return Object.fromEntries(Object.keys(FUN_PROMPTS.common).map(k=>[k,themedFunRows(k,'mixed').length]).concat([['meme',funMemeCaptions.flat().length]]))}

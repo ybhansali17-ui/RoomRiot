@@ -14,7 +14,7 @@ const RIOT_MEME_CLIPS={
  "baburao":{"name":"Ye Baburao Ka Style Hai","emoji":"😎","seconds":1.8,"info":"Flawless game or champion"},
  "beautiful":{"name":"So Beautiful","emoji":"✨","seconds":5.22,"info":"Winning drawing"},
  "aloo-sona":{"name":"Aloo Sona Machine","emoji":"🥔","seconds":6.35,"info":"Exceptional comeback"},
- "totla":{"name":"Totla Seth","emoji":"🎙️","seconds":12.04,"info":"Preview only · never targets a player","previewOnly":true},
+ "totla":{"name":"Totla Seth","emoji":"🎙️","seconds":12.04,"gameplaySeconds":7.5,"info":"Room-wide mind-match chaos or unanimous Rare Dare"},
  "paisa":{"name":"Paisa Hi Paisa","emoji":"💰","seconds":2.66,"info":"Perfect Risk It score"},
  "baigan":{"name":"Ai Baigan","emoji":"🍆","seconds":2.59,"info":"Unexpected slump after a great game"},
  "wah":{"name":"Wah Sab Ji Wah","emoji":"👏","seconds":1.52,"info":"Outstanding performance"},
@@ -60,6 +60,14 @@ function chooseMeme(s,m=riotMemeState,at=Date.now()){
  if(s.round===s.n&&s.settings?.suddenDeath&&tieLead.length>1&&s.n>=2)add('abhi-maja',null,'Sudden death incoming',tieLead.map(p=>p.name).join(' vs '),'hype')
  // Reserve the last ordinary results screen for the champion reveal.
  if(s.n>=3&&s.round===s.n&&tieLead.length<2)return null
+ // The whole room gets the comedic reaction; never a named player.
+ if([10,29].includes(g.i)&&rows.length>=4&&g.arc?.history?.length>=(g.i===10?1:3)){
+  const lastStage=g.arc.history.at(-1).filter(r=>active(r.name))
+  if(lastStage.length===rows.length&&rows.length===s.players.filter(p=>p.online!==false).length&&lastStage.every(r=>r.attempt===1)){
+   if(g.i===29&&lastStage.every(r=>r.points===0))add('totla',null,'Zero mind-meld!','Every group disagreed on the final challenge.','hype')
+   if(g.i===10&&new Set(lastStage.map(r=>r.label)).size===1)add('totla',null,'One brain cell!','Everyone picked the same answer in Rare Dare.','hype')
+  }
+ }
  if(g.i===25&&g.spy?.caught)add('fbi',g.spy.undercover,'Undercover exposed','The room figured it out!','tease')
  if(g.i===24&&g.chair?.winner){
   const eliminated=(g.chair.history||[]).filter(x=>x.stage===g.chair.stage&&['taken','early','missed'].includes(x.status)&&active(x.name))
@@ -118,7 +126,10 @@ async function playMemeClip(clip,offset=0,preview=false){
  // Cancel incidental music for the voice. Counts and gameplay cues are untouched.
  if(!preview)stopInterlude()
  const a=audioCtx.createBufferSource(),gain=audioCtx.createGain();a.buffer=b;gain.gain.value=.86;a.connect(gain).connect(audioCtx.destination);memeAudio=a;memeAudioPreview=preview
- a.onended=()=>{if(token===memeToken){memeAudio=null;memeAudioPreview=false}};a.start(0,offset);return true
+ const duration=Math.min(b.duration,preview?b.duration:RIOT_MEME_CLIPS[clip].gameplaySeconds||b.duration)-offset
+ if(duration<=0){stopMemeAudio();return false}
+ if(!preview&&RIOT_MEME_CLIPS[clip].gameplaySeconds&&duration>.15){const end=audioCtx.currentTime+duration;gain.gain.setValueAtTime(.86,end-.15);gain.gain.linearRampToValueAtTime(0,end)}
+ a.onended=()=>{if(token===memeToken){memeAudio=null;memeAudioPreview=false}};a.start(0,offset,duration);return true
  }catch{return false}
 }
 function memeMarkup(ev){let c=RIOT_MEME_CLIPS[ev?.clip];if(!c)return '';return '<div class="meme-top"><span>'+c.emoji+'</span><div><small>MEME MOMENT</small><strong>'+safeText(ev.title)+'</strong></div></div>'+(ev.name?'<div class=meme-name>'+safeText(ev.name)+'</div>':'')+'<p>'+safeText(ev.detail)+'</p><div class=meme-caption><span>🔊</span> '+safeText(c.name)+'</div>'}
@@ -126,7 +137,7 @@ function syncMemeMoment(s){
  const ev=s.meme,clip=RIOT_MEME_CLIPS[ev?.clip]
  if(!ev||!clip||!['results','final'].includes(s.phase)||s.id!==ev.id||memePartyMode(s.settings)==='off'||memeSeen.has(ev.key))return
  const age=Number.isFinite(s.memeAge)?s.memeAge:0,delay=Math.max(0,ev.delay-age),elapsedSinceStart=Math.max(0,age-ev.delay)
- if(elapsedSinceStart>1000||age>ev.delay+clip.seconds*1000)return
+ if(elapsedSinceStart>1000||age>ev.delay+(clip.gameplaySeconds||clip.seconds)*1000)return
  memeSeen.add(ev.key);if(memeSeen.size>80)memeSeen=new Set([...memeSeen].slice(-50))
  clearTimeout(memeTimer)
  memeTimer=setTimeout(()=>{
