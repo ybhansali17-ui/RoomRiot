@@ -29,8 +29,8 @@ function makeMini(i,stage,diff){
  if(i===2)return oddVisualQuestion(level)
  if(i===3){let wait=1900+Math.floor(Math.random()*3500);return {type:'reaction',prompt:'Only tap on GREEN',wait,fake:Math.floor(wait*.45),sec:(wait+2500)/1000}}
  if(i===4){let [target,...other]=uniquePrompt('count',RIOT_VISUAL_THEMES),size=[20,25,30][level],key=4+Math.floor(Math.random()*(Math.floor(size/2)-2)),display=shuffle(Array.from({length:size},(_,j)=>j<key?target:pick(other)));return {type:'count',prompt:'Count '+target,target,display,key:String(key),reveal:[4100,3600,3300][level],moving:level===2,sec:11}}
- if(i===5){let len=[8,8,10][level],symbols=stage%2===0&&level>0?'23456789ABCDEFGHJKLMNPQRSTUVWXYZ':'0123456789',display=Array.from({length:len},()=>symbols[Math.floor(Math.random()*symbols.length)]);if(display[0]==='0')display[0]='8';return {type:'echo',prompt:'Memorise the exact sequence',display,key:display.join(''),reveal:[5200,5000,4500][level],sec:13}}
- if(i===6){if(level>0&&stage%2===0)return everydayNear(stage,level===2);let item=mixedContent('near',riotNear,generatedNear);return {type:'near',prompt:item[0],key:Number(item[1]),sec:9}}
+ if(i===5){let len=[8,9,11][level],symbols=stage%2===0&&level>0?'23456789ABCDEFGHJKLMNPQRSTUVWXYZ':'0123456789',display=Array.from({length:len},()=>symbols[Math.floor(Math.random()*symbols.length)]);if(display[0]==='0')display[0]='8';return {type:'echo',prompt:'Memorise the exact sequence',display,key:display.join(''),reveal:[5200,5000,4500][level],sec:13}}
+ if(i===6){if(stage%2===0)return qualityContextPuzzle(level,'near');let item=mixedContent('near',riotNear,generatedNear);return {type:'near',prompt:item[0],key:Number(item[1]),sec:9}}
  if(i===7){let item=mixedContent('facts',riotFacts,generatedFacts);return {type:'quiz',prompt:item[0],options:shuffle(['True','False']),key:item[1],sec:5.8}}
  if(i===8)return miniChoices(uniquePrompt('emoji',riotEmoji),'quiz',8)
  if(i===9){let target=uniquePrompt('target-time',[3000,4000,5000,6000,7000,8000]);return {type:'target',prompt:'Tap after exactly '+(target/1000)+' seconds',target,sec:target/1000+4}}
@@ -62,7 +62,7 @@ function makeMini(i,stage,diff){
  if(i===34){let word=uniquePrompt('scramble',scrambleWords.filter(w=>w.length<=9)),mixed=shuffle(word.split('')).join('');if(mixed===word)mixed=word.slice(1)+word[0];let possible=shuffle(scrambleWords.filter(w=>w!==word&&w.split('').sort().join('')!==word.split('').sort().join(''))),similar=w=>20*(w.length===word.length)+[...w].filter(ch=>word.includes(ch)).length;let distract=possible.sort((a,b)=>similar(b)-similar(a)).slice(0,3);return {type:'quiz',prompt:'Unscramble: '+mixed.split('').join(' '),key:word,options:shuffle([word,...distract]),sec:11}}
  if(i===35)return miniChoices(mixedContent('compare',compareRows,generatedCompare),'quiz',10)
  if(i===36)return outlierQuestion(level)
- if(i===37)return miniChoices(mixedContent('logic',logicRows,generatedLogic),'quiz',12)
+ if(i===37)return stage%2===0?qualityContextPuzzle(level):miniChoices(mixedContent('logic',logicRows,generatedLogic),'quiz',12)
  if(i===38)return miniChoices(uniquePrompt('globe',globeRows),'quiz',12)
  if(i===39)return miniChoices(uniquePrompt('lie',lieRows),'quiz',14)
  if(i===40)return roomMedianQuestion()
@@ -72,7 +72,7 @@ function startMiniStage(){
  clearTimeout(timer);stopChairMusic()
  const a=q.arc
  if(a.stage>=a.total)return finishMiniGame()
- a.stage++;a.buzzer=null;a.buzzAt=null;a.challenge=effectiveChallenge(q.i,makeMini(q.i,a.stage,{easy:0,normal:1,hard:2}[a.settings]??1));a.stageRows=[];a.distribution=[];a.median=null
+ a.stage++;a.buzzer=null;a.buzzAt=null;a.breakMs=null;const rank={easy:0,normal:1,hard:2}[a.settings]??1;let challenge=makeMini(q.i,a.stage,rank);challenge.level=Math.min(2,rank+Math.floor((a.stage-1)/2));a.challenge=effectiveChallenge(q.i,challenge);a.stageRows=[];a.distribution=[];a.median=null
  q.sec=a.challenge.type==='buzzer'?a.challenge.buzzSec:a.challenge.sec;serial++;answers.clear()
  // The initial game intro already counts down; timing games still need a
  // target-specific cue. Every subsequent challenge gets its own three beats.
@@ -170,7 +170,7 @@ function finishMiniStage(){
  const a=q.arc,c=a.challenge;if(isStoryEntry(c))return launchStoryGuess();const sc=miniStageScores(c)
  a.stageRows=sc.rows;a.distribution=sc.distribution;a.median=sc.median;a.history.push(sc.rows);a.stageDetails??=[];let key=c.key,answer=c.type==='scene'?c.questions.map((x,i)=>(i+1)+'. '+x.key).join(' · '):c.type==='odd'?'Tile '+(key+1):c.type==='double'?'Portraits '+key.map(x=>x+1).join(' & '):Array.isArray(key)?key.join(' → '):key==null?(c.type==='target'?c.target/1000+'s':c.type==='meter'?(sc.median!=null?'Room median: '+sc.median+' '+c.unit:'No median scored (need 3 estimates)'):''):String(key);a.stageDetails.push({type:c.type,prompt:c.prompt,answer,explain:c.type==='meter'?'The room’s middle estimate, not an official real-world fact.':c.explain||'',pair:c.type==='double'?c.key.map(j=>c.display[j]):undefined,distribution:sc.distribution,buzzer:a.buzzer,buzzAt:a.buzzAt})
  if(a.stage>=a.total)return finishMiniGame()
- phase='mini-break';startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='mini-break')startMiniStage()},['double','meter','odd','quiz'].includes(c.type)?4200:MINI_BREAK_MS)
+ phase='mini-break';a.breakMs=qualityBreakDuration(c);startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='mini-break')startMiniStage()},a.breakMs)
 }
 function finishMiniGame(){
  clearTimeout(timer);phase='results'
@@ -182,8 +182,10 @@ function finishMiniGame(){
  broadcast()
 }
 function miniBreak(g){
- const a=g.arc,own=a.stageRows.find(x=>x.name===me),best=a.stageRows[0],dist=a.distribution||[],c=a.challenge
- return '<div class="mini-reveal"><div class="mini-stars">✷</div><small>Challenge '+a.stage+' / '+a.total+' complete</small><h2>'+safeText(own?own.label:(best?.name||'No answer'))+'</h2><div class="mini-points">'+(own?own.points:best?.points||0)+'<small> / 100</small></div>'+(c.type==='meter'?medianReveal(a,c):c.type==='double'?pairReveal(c.key.map(j=>c.display[j])):c.type==='odd'?'<div class=outlier-reveal>'+photoArt(c.options[c.key])+'<strong>Tile '+(c.key+1)+'</strong></div>':'')+(dist.length&&c.type!=='meter'?'<div class="vote-distribution">'+dist.map(([label,count])=>'<div><span>'+safeText(label)+'</span><i><b style="width:'+100*count/Math.max(1,...dist.map(x=>x[1]))+'%"></b></i><strong>'+count+'</strong></div>').join('')+'</div>':'')+(c.type==='target'?'<p>Target: <em>'+c.target/1000+'s</em></p>':c.key!==undefined&&!['odd','double','scene','timeline'].includes(c.type)?'<p>Answer: <em>'+gameArtText(c.key)+'</em></p>'+(c.explain?'<p class=answer-explain>'+safeText(c.explain)+'</p>':''):'')+'<p>Next challenge in a moment…</p></div>'
+ const a=g.arc,own=a.stageRows.find(x=>x.name===me),best=a.stageRows[0],dist=a.distribution||[],c=a.challenge,feedback=qualityBreakOutcome(own,c),shown=own||best
+ const visual=c.type==='meter'?medianReveal(a,c):c.type==='double'&&c.key?pairReveal(c.key.map(j=>c.display[j])):c.type==='odd'?'<div class=outlier-reveal>'+photoArt(c.options[c.key])+'<strong>Tile '+(c.key+1)+'</strong></div>':''
+ const detail=c.type==='target'?'<div class=answer-reveal><span>Target time</span><strong>'+c.target/1000+'s</strong></div>':c.type==='scene'&&Array.isArray(c.key)?'<div class=answer-reveal><span>Correct details</span><strong>'+c.key.map(x=>gameArtText(x)).join(' · ')+'</strong></div>':c.type==='timeline'&&Array.isArray(c.key)?'<div class=answer-reveal><span>Correct order</span><strong>'+c.key.map(x=>gameArtText(x)).join(' → ')+'</strong></div>':c.key!==undefined&&!['odd','double','scene','timeline'].includes(c.type)?'<div class=answer-reveal><span>'+(['pattern','echo'].includes(c.type)?'Sequence':'Correct answer')+'</span><strong>'+gameArtText(Array.isArray(c.key)?c.key.join(' '):String(c.key))+'</strong></div>':''
+ return '<div class="mini-reveal quality-reveal tone-'+feedback.tone+'"><small>Challenge '+a.stage+' / '+a.total+' complete</small><h2>'+safeText(feedback.label)+'</h2><div class="mini-points">'+(shown?.points||0)+'<small> / 100</small></div><p class=own-result>'+safeText(own?own.label:best?best.name+' leads this challenge':'No answers')+'</p>'+visual+detail+(c.explain?'<p class=answer-explain>'+safeText(c.explain)+'</p>':'')+(dist.length&&c.type!=='meter'?'<div class="vote-distribution">'+dist.map(([label,count])=>'<div><span>'+safeText(label)+'</span><i><b style="width:'+100*count/Math.max(1,...dist.map(x=>x[1]))+'%"></b></i><strong>'+count+'</strong></div>').join('')+'</div>':'')+'<div class=break-next>Next challenge <strong id=miniBreakClock>'+Math.ceil((a.breakMs||qualityBreakDuration(c))/1000)+'</strong></div></div>'
 }
 function miniSubmit(v){
  if(locked||miniLocal?.watch||state?.phase!=='play')return
@@ -191,12 +193,12 @@ function miniSubmit(v){
 }
 function miniRaw(data){
  if(role!=='player')recordMini(me,data)
- else {const id=state.id,p={type:'answer',id,value:data};conn.send(p);setTimeout(()=>{if(state?.id===id&&state.phase==='play'&&!state.done.includes(me)&&!(data.kind==='buzz'&&state.q.arc.buzzer))conn.send(p)},400)}
+ else {const id=state.id,p={type:'answer',id,value:data};conn?.send(p);const retry=()=>{if(state?.id===id&&state.phase==='play'&&!state.done.includes(me)&&!state.q.arc.buzzer&&elapsed()<state.q.sec*1000)conn?.send(p)};setTimeout(retry,350);setTimeout(retry,800);setTimeout(()=>{if(state?.id===id&&state.phase==='play'&&!state.q.arc.buzzer)requestRoomSync()},1250)}
 }
 function portraitTile(id,extra=''){return '<span class="riot-portrait '+extra+'" style="--px:'+(id%4*100/3)+'%;--py:'+(Math.floor(id/4)*50)+'%" aria-hidden=true></span>'}
 function sceneTile(id){return '<div class="riot-scene" role=img aria-label="Study the illustrated room" style="--sx:'+(id%2*100)+'%;--sy:'+(Math.floor(id/2)*100)+'%"></div>'}
 function miniButtons(opts,cls=''){
- const odd=cls.includes('odd-grid');return '<div class="mini-options '+cls+'">'+opts.map((v,j)=>'<button '+(miniLocal.watch?'disabled':'')+' '+(odd?'aria-label="Tile '+(j+1)+'" class="'+(miniLocal.c.flips?.[j]?'art-flipped':'')+'"':'')+' onclick="miniPick('+j+')">'+gameArtText(v,{hide:odd,prop:miniLocal.c.type==='duel'})+'</button>').join('')+'</div>'
+ const odd=cls.includes('odd-grid');return '<div class="mini-options '+cls+qualityOptionClass(state.q.i,miniLocal.c)+'">'+opts.map((v,j)=>'<button '+(miniLocal.watch?'disabled':'')+' '+(odd?'aria-label="Tile '+(j+1)+'" class="'+(miniLocal.c.flips?.[j]?'art-flipped':'')+'"':'')+' data-choice="'+(v==='True'?'true':v==='False'?'false':v==='Invented'?'invented':'option')+'" onclick="miniPick('+j+')">'+gameArtText(v,{hide:odd,prop:miniLocal.c.type==='duel'})+'</button>').join('')+'</div>'
 }
 function miniPick(j){
  if(locked||miniLocal.watch)return
@@ -212,15 +214,17 @@ function miniPick(j){
  else miniSubmit(c.type==='odd'?j:c.options[j])
 }
 function miniAnswerForm(){
- return '<form class="mini-form" onsubmit="event.preventDefault();miniText(this.answer.value)"><input name=answer id=miniInput autocomplete=off required '+(miniLocal.c.type==='echo'?'maxlength=14 pattern="[A-Za-z0-9]+"':'inputmode=numeric pattern="[0-9]{1,8}" maxlength=8')+' placeholder="Your answer" '+(miniLocal.watch?'disabled':'')+'><button class=hot '+(miniLocal.watch?'disabled':'')+'>Lock in →</button></form>'
+ const t=miniLocal.c.type,echo=t==='echo',count=t==='count',label=echo?'Your sequence':count?'Number of matching pictures':state.q.i===42?'Total bill (₹)':'Your best estimate'
+ return '<form class="mini-form studio-answer-form" onsubmit="event.preventDefault();miniText(this.answer.value)"><label for=miniInput>'+label+'</label><input name=answer id=miniInput autocomplete=off spellcheck=false required '+(echo?'maxlength=14 pattern="[A-Za-z0-9]+" autocapitalize=characters':'inputmode=numeric pattern="[0-9]{1,8}" maxlength=8')+' placeholder="'+(echo?'Enter sequence':count?'0':'Enter a number')+'" '+(miniLocal.watch?'disabled':'')+'><button class=hot '+(miniLocal.watch?'disabled':'')+'>Lock in →</button></form>'
 }
 function miniText(v){let c=miniLocal.c;if(c.type==='near'||c.type==='meter')miniSubmit(Number(v));else miniSubmit(v.trim().toUpperCase())}
 function miniMemory(items,cls=''){return '<div class="memory '+cls+'">'+items.map((x,j)=>'<b style="--delay:'+j*18+'ms">'+gameArtText(x)+'</b>').join('')+'</div>'}
 function miniRenderBody(){
  const g=state.q,a=g.arc,c=a.challenge,m=miniLocal,t=c.type,el=$('play')
  if(!el)return
- let prompt='<h2 class="mini-question">'+gameArtText(c.prompt,{prop:t==='mango'||t==='tap'})+'</h2>',body=''
- if(isStoryEntry(c)){el.innerHTML=prompt+storyEntryMarkup(c,m.watch);return}if(t==='tap'||t==='mango'||t==='number'){el.innerHTML='<div class="mini-action-header"><strong id=miniScore>0</strong><small>'+(t==='number'?'NEXT NUMBER':'SCORE')+'</small><span id=miniCombo></span></div>'+prompt+'<div id=miniPads class="mini-pads"></div>';miniDrawPads();return}
+ el.dataset.mechanic=t;el.dataset.themed=qualityProfile(g.i)[0];
+ let prompt=qualityQuestion(c,g.i),body=''
+ if(isStoryEntry(c)){el.innerHTML=prompt+storyEntryMarkup(c,m.watch);return}if(t==='tap'||t==='mango'||t==='number'){el.innerHTML='<div class="mini-action-header"><strong id=miniScore>0</strong><small>'+(t==='number'?'NEXT NUMBER':'POINTS · GOAL '+c.goal)+'</small><span id=miniCombo></span></div>'+prompt+'<div id=miniPads class="mini-pads"></div>';miniDrawPads();return}
  if(t==='ink')body='<div class="ink-word" style="color:'+c.ink+'">'+safeText(c.prompt)+'</div>'+miniButtons(c.options),prompt='<h2 class="mini-question">Choose the INK colour</h2>'
  else if(t==='odd')body=miniButtons(c.options,'odd-grid cols-'+c.cols)
  else if(t==='reaction')body='<button id=miniSignal class="reaction-pad" '+(m.watch?'disabled':'')+' onpointerdown="if(event.isPrimary&&event.button===0)miniSignalTap()" onclick="miniSignalTap()">WAIT…</button>'
@@ -240,7 +244,7 @@ function miniRenderBody(){
  else if(t==='timeline'){body='<div class="timeline-picked">'+(m.selected.length?m.selected.map((v,j)=>'<div><b>'+(j+1)+'</b>'+safeText(v)+'</div>').join(''):'<p>Tap cards in the correct order</p>')+'</div><div class="mini-options">'+c.options.map((v,j)=>'<button '+(m.watch||m.selected.includes(v)?'disabled':'')+' onclick="miniOrder('+j+')">'+safeText(v)+'</button>').join('')+'</div><div class=pair><button class=quiet '+(m.watch?'disabled':'')+' onclick="miniLocal.selected.pop();miniRenderBody()">Undo</button><button class=hot '+(m.watch||m.selected.length!==c.options.length?'disabled':'')+' onclick="miniSubmit(miniLocal.selected)">Lock order</button></div>'}
  else if(t==='buzzer'){
   prompt='<h2 class="mini-question">'+gameArtText(c.prompt)+'</h2>'
-  if(!a.buzzer){let reading=elapsed()<c.buzzReadMs;body='<button id=buzzerButton class=buzzer-pad '+(m.watch||m.buzzed||reading?'disabled':'')+' onpointerdown="if(event.isPrimary&&event.button===0)miniBuzz()" onclick="miniBuzz()">'+(reading?'READ FIRST':'BUZZ!')+'</button><p class=mini-note id=buzzerNote>'+(reading?'Read the question. Buzz opens in a moment.':'First to buzz gets the answer box.')+'</p>'}
+  if(!a.buzzer){let reading=elapsed()<c.buzzReadMs;body='<button id=buzzerButton class=buzzer-pad '+(m.watch||m.buzzed||reading?'disabled':'')+' onpointerdown="if(event.isPrimary&&event.button===0)miniBuzz()" onclick="miniBuzz()">'+(m.buzzed?'BUZZING…':reading?'READ FIRST':'BUZZ!')+'</button><p class=mini-note id=buzzerNote>'+(m.buzzed?'Checking who buzzed first…':reading?'Read the question. Buzz opens in a moment.':'First to buzz gets the answer box.')+'</p>'}
   else if(a.buzzer===me&&!m.watch)body='<p class=mini-note>⚡ You won the buzzer. Answer now!</p>'+miniButtons(c.options)
   else body='<div class="mini-locked"><span>⚡</span><h2>'+safeText(a.buzzer)+' has the buzzer!</h2></div>'
  }
@@ -265,8 +269,8 @@ function miniDrawPads(){
 }
 function miniPad(j){
  const m=miniLocal,c=m.c;if(locked||m.watch||elapsed()>=c.sec*1000)return
- if(c.type==='number'){if(c.display[j]!==m.step){m.misses++;riotFx('miss');return}m.step++;m.combo++;m.hits++;m.bestCombo=Math.max(m.bestCombo,m.combo);riotFx('tap',m.combo);if(m.step>c.size)return miniSubmit(Math.max(70,100-Math.round(elapsed()/(c.sec*1000)*20)-m.misses*2));miniDrawPads();return}
- if(j===m.target){m.combo++;m.hits++;m.bestCombo=Math.max(m.bestCombo,m.combo);m.raw+=c.type==='tap'?1+(m.combo%4===0?1:0):m.gold?20:10;riotFx('tap',m.combo)}else{m.combo=0;m.misses++;m.raw=Math.max(0,m.raw-(c.type==='mango'?8:1));riotFx('miss')}
+ if(c.type==='number'){qualityPadFeedback(j,c.display[j]===m.step);if(c.display[j]!==m.step){m.misses++;riotFx('miss');return}m.step++;m.combo++;m.hits++;m.bestCombo=Math.max(m.bestCombo,m.combo);riotFx('tap',m.combo);if(m.step>c.size)return miniSubmit(Math.max(70,100-Math.round(elapsed()/(c.sec*1000)*20)-m.misses*2));miniDrawPads();return}
+ qualityPadFeedback(j,j===m.target);if(j===m.target){m.combo++;m.hits++;m.bestCombo=Math.max(m.bestCombo,m.combo);m.raw+=c.type==='tap'?1+(m.combo%4===0?1:0):m.gold?20:10;riotFx('tap',m.combo)}else{m.combo=0;m.misses++;m.raw=Math.max(0,m.raw-(c.type==='mango'?8:1));riotFx('miss')}
  m.target=pick(Array.from({length:c.size},(_,x)=>x).filter(x=>x!==m.target));m.gold=Math.random()<.19;miniDrawPads()
  if(m.raw>=c.goal)miniSubmit(100)
 }
@@ -279,9 +283,9 @@ function renderMini(g,watch,previousPhase){
   // Time from the actual local GO render, not from when the host sent the packet.
   const fresh=previousPhase==='mini-ready'||previousPhase==='intro',lag=Math.max(0,elapsed())
   miniLocal.targetStart=performance.now()-(fresh?0:lag)
-  if(!fresh&&lag>1200&&$('targetCue'))$('targetCue').textContent='Timer already started — count from the room cue'
+  if(!fresh&&lag>1500&&$('targetCue')){$('targetCue').textContent='You rejoined after GO · watch this challenge';miniLocal.watch=true;let b=$('miniSignal');if(b)b.disabled=true}
   if(fresh||lag<1200){riotFx('go');$('targetCue')?.classList.add('go-flash')}
- }else if(c.type!=='reaction'&&!c.reveal&&elapsed()<1200){const el=$('play');let cue=document.createElement('div');cue.className='live-cue';cue.textContent='GO!';el.prepend(cue);setTimeout(()=>{if(cue.isConnected)cue.textContent='IN PLAY'},850)}
+ }else if(c.reveal&&!miniLocal.revealed&&elapsed()<1200){riotFx('watch')}else if(c.type!=='reaction'&&!c.reveal&&elapsed()<1200){const el=$('play');let cue=document.createElement('div');cue.className='live-cue';cue.textContent='GO!';el.prepend(cue);setTimeout(()=>{if(cue.isConnected)cue.textContent='IN PLAY'},850)}
  miniTick();beat=setInterval(miniTick,40)
 }
 function syncMini(s){
@@ -294,9 +298,9 @@ function miniTick(){
  setRoomText($('clock'),c.type==='target'?'TIMER HIDDEN':c.reveal&&!m.revealed?'WATCH':c.type==='reaction'&&t<c.wait?'WAIT':c.type==='buzzer'&&!a.buzzer?(t<c.buzzReadMs?'READ':'BUZZ'):(left/1000).toFixed(1)+'s')
  if($('bar')){$('bar').hidden=c.type==='target'||c.type==='reaction'&&t<c.wait||c.type==='buzzer'&&!a.buzzer;let fraction=c.reveal&&!m.revealed?Math.max(0,(c.reveal-t)/c.reveal):left/(state.q.sec*1000);$('bar').style.transform='scaleX('+fraction+')'}
  setRoomText($('memoryClock'),Math.max(0,Math.ceil((c.reveal-t)/1000))+'s');if(c.type==='target'&&$('targetCue')&&performance.now()-m.targetStart>1300&&$('targetCue').classList.contains('go-flash')){$('targetCue').classList.remove('go-flash');$('targetCue').textContent='TIMER RUNNING · Tap STOP at the target'}
- if(c.type==='buzzer'&&!a.buzzer&&$('buzzerButton')&&t>=c.buzzReadMs&&!m.buzzed&&!m.buzzOpened){m.buzzOpened=true;$('buzzerButton').textContent='BUZZ!';$('buzzerButton').disabled=m.watch;if($('buzzerNote'))$('buzzerNote').textContent='BUZZ NOW · First to buzz gets the answer box';riotFx('buzzer')}
+ if(c.type==='buzzer'&&!a.buzzer&&t<c.buzzReadMs&&$('buzzerNote'))setRoomText($('buzzerNote'),'Read first · buzz opens in '+Math.ceil((c.buzzReadMs-t)/1000)+'s');if(c.type==='buzzer'&&!a.buzzer&&$('buzzerButton')&&t>=c.buzzReadMs&&!m.buzzed&&!m.buzzOpened){m.buzzOpened=true;$('buzzerButton').textContent='BUZZ!';$('buzzerButton').disabled=m.watch;if($('buzzerNote'))$('buzzerNote').textContent='BUZZ NOW · First to buzz gets the answer box';riotFx('buzzer')}
  if(c.type==='reaction'&&$('miniSignal')){let sig=$('miniSignal'),cue=t>=c.wait?'GO':t>=c.fake&&t<c.fake+320?'FAKE':'WAIT';if(sig.dataset.cue!==cue){sig.dataset.cue=cue;sig.textContent=cue==='GO'?'GO!':cue==='FAKE'?'NOT YET!':'WAIT…';if(cue==='GO')riotFx('go');else if(cue==='FAKE')riotFx('miss')}}
- if(c.reveal&&!m.revealed&&t>=c.reveal){m.revealed=true;riotFx('memory');miniRenderBody()}if(left>0&&Math.ceil(left/1000)<m.lastTick&&c.type!=='target'&&c.type!=='reaction'){m.lastTick=Math.ceil(left/1000);riotFx('last',m.lastTick)}
+ if(c.reveal&&!m.revealed&&t>=c.reveal){m.revealed=true;riotFx('answer');miniRenderBody()}qualitySyncCue(c,m,t);if(left>0&&Math.ceil(left/1000)<m.lastTick&&c.type!=='target'&&c.type!=='reaction'){m.lastTick=Math.ceil(left/1000);riotFx('last',m.lastTick)}
  if(c.type==='mango'&&t-m.lastMove>650&&!locked){m.lastMove=t;m.target=pick(Array.from({length:c.size},(_,j)=>j).filter(x=>x!==m.target));m.gold=Math.random()<.19;miniDrawPads()}
  if(left<=0){clearInterval(beat);if(m.watch||locked)return;riotFx('miss')
   if(['tap','mango'].includes(c.type))miniSubmit(Math.min(100,Math.round(100*m.raw/c.goal)))
@@ -305,13 +309,13 @@ function miniTick(){
   else if(c.type==='pattern'&&m.selected.length)miniSubmit(m.selected)
   else if(c.type==='timeline'&&m.selected.length)miniSubmit(m.selected)
   else if(c.type==='double'&&m.selected.length===2)miniSubmit(m.selected)
-  else {locked=true;$('play').innerHTML='<div class="mini-locked"><span>⏳</span><h2>Time!</h2><p>Waiting for the room…</p></div>'}
+  else {locked=true;$('play').innerHTML=qualityWaitMarkup('expired');startQualityWaiting(state,'expired')}
  }
 }
 function miniReadyMarkup(s){
  const a=s.q.arc,c=a.challenge,t=c.type
- let hint=t==='target'?'Start counting only at GO. Tap STOP after the target time.':t==='reaction'?'Wait for the green signal. A yellow flash is not GO.':c.reveal?'Study the display first. Enter your answer when it changes.':t==='buzzer'?'Read the question, then buzz first for the right to answer.':s.q.hint
- return '<div class=mini-ready-card><small>'+safeText(s.q.title)+' · CHALLENGE '+a.stage+' / '+a.total+'</small><h2>'+ (t==='target'?'Get ready to count':'Next challenge')+'</h2>'+(t==='target'?'<div class=target-preview>'+c.target/1000+'s</div><small>TARGET TIME</small>':'<span class=show-icon>'+icons[s.q.i]+'</span>')+'<p>'+safeText(hint)+'</p><div class=count-orbit><div id=miniReadyCount class=big>3</div></div><div class=count-pips>'+[3,2,1].map(x=>'<i data-count="'+x+'" class=pending></i>').join('')+'</div><small>Wait for the start signal</small></div>'
+ let hint=t==='story-guess'?'Read the anonymous response. Choose your answer when the challenge opens.':t==='target'?'Start counting only at GO. Tap STOP after the target time.':t==='reaction'?'Wait for the green signal. A yellow flash is not GO.':c.reveal?'Study the display first. Enter your answer when it changes.':t==='buzzer'?'Read the question, then buzz first for the right to answer.':s.q.hint
+ return '<div class=mini-ready-card><small>'+safeText(s.q.title)+' · CHALLENGE '+a.stage+' / '+a.total+'</small><h2>'+ (t==='target'?'Get ready to count':'Next challenge')+'</h2>'+(t==='target'?'<div class=target-preview>'+c.target/1000+'s</div><small>TARGET TIME</small>':'<span class=show-icon>'+gameArtText(icons[s.q.i],{prop:true})+'</span>')+'<p>'+safeText(hint)+'</p><div class=count-orbit><div id=miniReadyCount class=big>3</div></div><div class=count-pips>'+[3,2,1].map(x=>'<i data-count="'+x+'" class=pending></i>').join('')+'</div><small>Wait for the start signal</small></div>'
 }
 function startMiniReadyUI(s){
  const origin=performance.now()-(s.elapsed||0);let last=-1

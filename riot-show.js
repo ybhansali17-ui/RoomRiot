@@ -8,16 +8,23 @@ function paceTime(i,base,min=3,max=120,stage='play'){
  return Math.max(min,Math.min(max,Math.round(v*10)/10))
 }
 function effectiveChallenge(i,c){
- let min=3
- if(c.reveal)min=c.reveal/1000+4
- if(c.type==='scene')min=c.reveal/1000+10
- if(c.type==='pattern')min=c.reveal/1000+6
- if(c.type==='reaction')min=c.wait/1000+1.6
+ let min=3,words=String(c.prompt||'').trim().split(/\s+/).length,optionWords=(c.options||[]).reduce((n,x)=>n+String(x).trim().split(/\s+/).length,0),level=c.level??difficultyRank(),scale=[1.12,1,.94][level]||1
+ if(c.reveal)min=c.reveal/1000+5
+ if(c.type==='scene')min=c.reveal/1000+12
+ if(c.type==='pattern')min=c.reveal/1000+7
+ if(c.type==='reaction')min=c.wait/1000+1.8
  if(c.type==='target')min=c.target/1000+2.5
- if(['rare','crowd','mind'].includes(c.type))min=9;if(isStoryEntry(c))min=12;if(i===50){c.sec=5;return c}
- if(c.type==='meter')min=12;if(c.type==='double')min=10;if(i===36)min=10
- if(c.type==='buzzer'){c.buzzReadMs=2000;c.buzzSec=paceTime(i,7.5,5.5,17);c.answerSec=paceTime(i,5.3,3.5,12,'vote');c.sec=c.buzzSec+c.answerSec;return c}
- c.sec=paceTime(i,c.sec,min,90)
+ if(['quiz','near','risk','meme','meter','rare','crowd','mind','story-guess'].includes(c.type)){
+  // Read at a comfortable mobile pace, allow choice time and never reward a
+  // rapid tap merely because a long prompt was impossible to read.
+  const read=Math.ceil((words+optionWords*.55)/4.5)+3
+  min=Math.max(min,Math.min(22,read)+(c.type==='risk'?2:0))
+ }
+ if(['rare','crowd','mind'].includes(c.type))min=Math.max(min,10)
+ if(isStoryEntry(c))min=14;if(i===50){c.sec=5;return c}
+ if(c.type==='meter')min=Math.max(min,12);if(c.type==='double')min=11;if(i===36)min=Math.max(min,10)
+ if(c.type==='buzzer'){c.buzzReadMs=Math.min(5000,Math.max(2000,Math.ceil(words/4)*1000));c.buzzSec=paceTime(i,7.5,c.buzzReadMs/1000+3,17);c.answerSec=paceTime(i,5.3,Math.max(3.5,Math.min(8,Math.ceil(optionWords/4)+2)),12,'vote');c.sec=c.buzzSec+c.answerSec;return c}
+ c.sec=paceTime(i,c.sec*scale,min,90)
  return c
 }
 function timingTitle(i){if(i===24)return 'Music per elimination stage (randomized)';if(i===25)return 'Clue writing time';if(i===31)return 'Buzz window';if(isCreativeGame(i))return 'Submission time';return 'Seconds per challenge'}
@@ -34,10 +41,10 @@ function beginPreflight(){
 function readyTap(){if(state?.phase!=='ready'||!me)return;riotFx('ready');if(role==='player'){const id=state.id,b=$('readyBtn');if(b){b.disabled=true;b.textContent='Sending…'}conn?.send({type:'ready',id});setTimeout(()=>{if(state?.id===id&&state.phase==='ready'&&!state.q.ready?.includes(me))conn?.send({type:'ready',id})},600);setTimeout(()=>{if(state?.id===id&&state.phase==='ready'&&!state.q.ready?.includes(me)&&$('readyBtn')){$('readyBtn').disabled=false;$('readyBtn').textContent='I’m ready ✓'}},1400)}else recordReady(me)}
 function recordReady(name){if(phase!=='ready'||!players.some(p=>p.name===name)||q.ready.includes(name))return;q.ready.push(name);if(role==='solo'||readyPeople().every(p=>q.ready.includes(p)))startCountdown();else queueRoomUpdate('full',180)}
 function startCountdown(){clearTimeout(timer);if(phase==='ready'&&beginChaosDuel())return;phase='intro';serial++;startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(phase==='intro'&&serial===id)startGamePlay(q.i)},(q.introSec||5)*1000)}
-function readyMarkup(s){return '<div class=ready-card><span class=show-icon>'+icons[s.q.i]+'</span><small>UP NEXT · GAME '+s.round+' OF '+s.n+'</small><h2>'+safeText(s.q.title)+'</h2>'+guideMarkup(s.q.i,{compact:true,example:true})+'<div id=readyCount class=ready-count></div><div id=readyRoster class=ready-roster></div><div id=chaosControls>'+chaosControls(s)+'</div>'+(me?'<button class=hot id=readyBtn onclick="readyTap()">I’m ready ✓</button>':'')+(role==='host'?'<button class=quiet onclick="startCountdown()">Start countdown now →</button>':'')+'<p class=mini-note>Starts when everyone is ready, or automatically in <b id=readyClock>'+READY_SECONDS+'</b>s.</p></div>'}
-function syncReady(s){if($('readyCount'))$('readyCount').textContent=s.players.filter(p=>p.online!==false&&s.q.ready?.includes(p.name)).length+' / '+s.players.filter(p=>p.online!==false).length+' ready';if($('readyRoster'))$('readyRoster').innerHTML=s.players.map(p=>'<span class="'+(s.q.ready?.includes(p.name)?'is-ready':'')+'">'+(s.q.ready?.includes(p.name)?'✓ ':'○ ')+safeText(p.name)+'</span>').join('');if($('readyBtn')){$('readyBtn').disabled=s.q.ready?.includes(me);$('readyBtn').textContent=s.q.ready?.includes(me)?'Ready ✓':'I’m ready ✓'}}
+function readyMarkup(s){let g=guideFor(s.q.i);return '<div class="ready-card studio-ready"><div class=ready-header><span class=ready-game-art>'+gameArtText(icons[s.q.i],{prop:true})+'</span><div><small>UP NEXT · GAME '+s.round+' OF '+s.n+'</small><h2>'+safeText(s.q.title)+'</h2></div></div><p class=ready-goal>'+safeText(g[0])+'</p>'+qualityDemo(s.q.i)+'<div class=ready-score><strong>How to score</strong><span>'+safeText(g[4])+'</span></div><div id=chaosControls>'+chaosControls(s)+'</div><div class=ready-actions>'+(me?'<button class=hot id=readyBtn onclick="readyTap()">I’m ready ✓</button>':'')+(role==='host'?'<button class=quiet onclick="startCountdown()">Start countdown now →</button>':'')+'<div class=ready-timer><span>Starts when everyone is ready</span><strong><b id=readyClock>'+READY_SECONDS+'</b>s max</strong></div></div><div id=readyCount class=ready-count></div><div id=readyRoster class=ready-roster></div><details class=ready-full-rules><summary>Full rules</summary>'+guideMarkup(s.q.i,{compact:true,example:false})+'</details></div>'}
+function syncReady(s){if($('readyCount'))$('readyCount').textContent=s.players.filter(p=>p.online!==false&&s.q.ready?.includes(p.name)).length+' / '+s.players.filter(p=>p.online!==false).length+' ready';if($('readyRoster')){let e=$('readyRoster'),html=s.players.map(p=>'<span class="'+(s.q.ready?.includes(p.name)?'is-ready':'')+'">'+(s.q.ready?.includes(p.name)?'✓ ':'○ ')+safeText(p.name)+'</span>').join('');if(e._riotRoster!==html){e._riotRoster=html;e.innerHTML=html}}if($('readyBtn')){$('readyBtn').disabled=s.q.ready?.includes(me);$('readyBtn').textContent=s.q.ready?.includes(me)?'Ready ✓':'I’m ready ✓'}}
 function startReadyUI(s){syncReady(s);const origin=performance.now()-(s.elapsed||0);beat=setInterval(()=>{if($('readyClock'))$('readyClock').textContent=Math.max(0,Math.ceil(READY_SECONDS-(performance.now()-origin)/1000))},100)}
-function countdownMarkup(s){let g=s.q,remain=Math.max(1,Math.ceil((g.introSec||5)-(s.elapsed||0)/1000));return '<div class="flash stack show-countdown"><small>'+(s.round===s.n?'FINAL GAME':'GAME '+s.round+' / '+s.n)+'</small><div class=mascot>'+icons[g.i]+'</div><h2>'+safeText(g.title)+'</h2><p>'+safeText(guideFor(g.i)[0])+'</p>'+(me?vs(g):'')+'<div class=count-orbit><div class=big id=count>'+remain+'</div></div><div class=count-pips>'+[5,4,3,2,1].map(x=>'<i data-count="'+x+'" class="'+(x<=remain?'pending':'')+'"></i>').join('')+'</div><small>GET READY</small></div>'}
+function countdownMarkup(s){let g=s.q,remain=Math.max(1,Math.ceil((g.introSec||5)-(s.elapsed||0)/1000));return '<div class="flash stack show-countdown studio-countdown"><small>'+(s.round===s.n?'FINAL GAME':'GAME '+s.round+' / '+s.n)+'</small><div class=count-game-art>'+gameArtText(icons[g.i],{prop:true})+'</div><h2>'+safeText(g.title)+'</h2><p>'+safeText(guideFor(g.i)[0])+'</p>'+(me?vs(g):'')+(s.settings?.readyCheck===false&&!s.settings?.chaos?qualityDemo(g.i,true):'')+'<div class=count-orbit><div class=big id=count>'+remain+'</div></div><div class=count-pips>'+[5,4,3,2,1].map(x=>'<i data-count="'+x+'" class="'+(x<=remain?'pending':'')+'"></i>').join('')+'</div><small>GET READY · Game starts at GO</small></div>'}
 function startCountdownUI(s){let origin=performance.now()-(s.elapsed||0),last=-1;function tick(){if(!$('count'))return;let left=Math.max(0,Math.ceil((s.q.introSec||5)-(performance.now()-origin)/1000));if(left===last)return;let c=$('count');c.textContent=left||'…';c.classList.remove('count-burst');void c.offsetWidth;c.classList.add('count-burst');document.querySelectorAll('.count-pips i').forEach(x=>x.classList.toggle('pending',+x.dataset.count<=left));if(left>0)riotFx('count',left);last=left}tick();beat=setInterval(tick,45)}
 function rankedPlayers(ps,tie=null){let list=[...ps].sort((a,b)=>b.score-a.score||(tie?.winner===a.name?-1:tie?.winner===b.name?1:0)||a.name.localeCompare(b.name));return list.map((p,i)=>({...p,rank:tie?.winner===p.name?1:tie?.winner&&p.score===list[0]?.score?2:1+list.filter(x=>x.score>p.score).length}))}
 function ledgerRound(){

@@ -178,7 +178,7 @@ async function playMemeClip(clip,offset=0,preview=false,scheduledAt=null){
  try{audioCtx??=new AudioContext();if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});const b=memeBuffers.get(clip)||await prepareMemeClip(clip);if(!b||token!==memeToken||!on||audioCtx.state!=='running')return false
  if(!preview&&scheduledAt!==null){let late=Math.max(0,performance.now()-scheduledAt);if(late>MEME_LATE_MS)return false;offset=late/1000}if(offset>=b.duration)return false
  // Cancel incidental music for the voice. Counts and gameplay cues are untouched.
- if(!preview)stopInterlude()
+ if(!preview){stopInterlude();stopRiotFx()}
  const a=audioCtx.createBufferSource(),gain=audioCtx.createGain();a.buffer=b;gain.gain.value=.86;a.connect(gain).connect(audioCtx.destination);memeAudio=a;memeAudioPreview=preview
  const duration=Math.min(b.duration,preview?b.duration:RIOT_MEME_CLIPS[clip].gameplaySeconds||b.duration)-offset
  if(duration<=0){stopMemeAudio();return false}

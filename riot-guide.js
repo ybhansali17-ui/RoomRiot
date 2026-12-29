@@ -44,7 +44,7 @@ const RIOT_GUIDES=[
 ]
 RIOT_GUIDES.push(...RIOT_NEW_GUIDES);function guideFor(i){return RIOT_GUIDES[i]||['Read the challenge.','Read the prompt.','Choose an answer.','Lock it.','Scores are shown after the game.','']}
 function guideMarkup(i,{compact=false,example=true}={}){
- const g=guideFor(i);return '<div class="rules-card '+(compact?'compact-rules':'')+'"><strong class=rules-goal>'+safeText(g[0])+'</strong><ol class=rules-steps>'+g.slice(1,4).map((x,j)=>'<li><b>'+ (j+1)+'</b><span>'+safeText(x)+'</span></li>').join('')+'</ol><div class=rules-score><span>🏆</span><div><strong>How to score</strong><p>'+safeText(g[4])+'</p></div></div>'+(example&&g[5]?'<div class=rules-example><strong>Example</strong><span>'+safeText(g[5])+'</span></div>':'')+'</div>'
+ const g=guideFor(i);return '<div class="rules-card '+(compact?'compact-rules':'')+'"><strong class=rules-goal>'+safeText(g[0])+'</strong><ol class=rules-steps>'+g.slice(1,4).map((x,j)=>'<li><b>'+ (j+1)+'</b><span>'+safeText(x)+'</span></li>').join('')+'</ol><div class=rules-score><span>🏆</span><div><strong>How to score</strong><p>'+safeText(g[4])+'</p></div></div>'+(example&&g[5]?qualityDemo(i):'')+'</div>'
 }
 function guideStageCount(i){if(i===24)return 'Elimination stages';if(i===25)return 'Clue + vote';if(isCreativeGame(i))return 'Create + vote';return 'Multiple challenges'}
 let libraryQuery='',libraryCategory='All',guideDialog=null
@@ -59,13 +59,13 @@ function renderLibrary(){
  const cats=['All',...riotCategories.map(x=>x[0])],query=libraryQuery.trim().toLowerCase()
  $('libraryFilters').innerHTML=cats.map(cat=>'<button class="'+(libraryCategory===cat?'hot':'quiet')+'" aria-pressed="'+(libraryCategory===cat)+'" onclick="libraryCategory=\''+cat+'\';renderLibrary()">'+cat+'</button>').join('')
  const ids=games.map((_,i)=>i).filter(i=>(libraryCategory==='All'||categoryOf(i)===libraryCategory)&&(!query||[games[i][0],categoryOf(i),...guideFor(i)].join(' ').toLowerCase().includes(query)))
- $('libraryResults').innerHTML=ids.length?ids.map(i=>'<article class=library-game style="--game-colour:'+games[i][3]+'"><div class=library-card-head><span class=library-icon>'+icons[i]+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h3>'+safeText(games[i][0])+'</h3></div></div><p>'+safeText(guideFor(i)[0])+'</p><div class=pair><button class=quiet onclick="openGameGuide('+i+',\'library\')">How to play</button><button class=hot onclick="openGameGuide('+i+',\'practice\')">Try solo →</button></div></article>').join(''):'<p class=empty-library>No matching games. Try another search.</p>'
+ $('libraryResults').innerHTML=ids.length?ids.map(i=>'<article class=library-game style="--game-colour:'+games[i][3]+'"><div class=library-card-head><span class=library-icon>'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h3>'+safeText(games[i][0])+'</h3></div></div><p>'+safeText(guideFor(i)[0])+'</p><div class=pair><button class=quiet onclick="openGameGuide('+i+',\'library\')">How to play</button><button class=hot onclick="openGameGuide('+i+',\'practice\')">Try solo →</button></div></article>').join(''):'<p class=empty-library>No matching games. Try another search.</p>'
 }
 function closeGameGuide(){if(guideDialog){try{guideDialog.close()}catch{}guideDialog.remove();guideDialog=null}}
 function openGameGuide(i,context='library'){
  closeGameGuide();const g=games[i];if(!g)return
  const dialog=document.createElement('dialog');guideDialog=dialog;dialog.className='game-guide-dialog';dialog.setAttribute('aria-labelledby','guideTitle')
- let active=context==='active';dialog.innerHTML='<div class=guide-modal-head><div class=guide-modal-title><span class=library-icon style="--game-colour:'+g[3]+'">'+icons[i]+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h2 id=guideTitle>'+safeText(g[0])+'</h2></div></div><button class=quiet aria-label="Close rules" onclick="closeGameGuide()">×</button></div>'+(active?'<p class=guide-running>⏱️ The round timer continues while rules are open.</p>':'')+guideMarkup(i)+(context==='practice'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':context==='library'?'<button class=hot onclick="closeGameGuide();openGameGuide('+i+',\'practice\')">Try this game →</button>':'<button class=hot onclick="closeGameGuide()">Got it</button>')
+ let active=context==='active';dialog.innerHTML='<div class=guide-modal-head><div class=guide-modal-title><span class=library-icon style="--game-colour:'+g[3]+'">'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h2 id=guideTitle>'+safeText(g[0])+'</h2></div></div><button class=quiet aria-label="Close rules" onclick="closeGameGuide()">×</button></div>'+(active?'<p class=guide-running>⏱️ The round timer continues while rules are open.</p>':'')+guideMarkup(i)+(context==='practice'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':context==='library'?'<button class=hot onclick="closeGameGuide();openGameGuide('+i+',\'practice\')">Try this game →</button>':'<button class=hot onclick="closeGameGuide()">Got it</button>')
  document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();closeGameGuide()});dialog.addEventListener('click',e=>{if(e.target===dialog)closeGameGuide()})
  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')
 }
@@ -81,10 +81,156 @@ function playRule(s){
  if(c?.reveal)return g[1]+' '+g[2]
  return g[0]
 }
-function inGameGuide(s){return '<div class=play-rule><span>'+safeText(playRule(s))+'</span><button class=quiet onclick="openGameGuide('+s.q.i+',\'active\')" aria-label="How to play '+safeText(s.q.title)+'">? Rules</button></div>'}
+function inGameGuide(s){return '<div class=play-rule><span id=liveRuleText>'+safeText(playRule(s))+'</span><button class=quiet onclick="openGameGuide('+s.q.i+',\'active\')" aria-label="How to play '+safeText(s.q.title)+'">? Rules</button></div>'}
 function lobbyLineup(s){
  let gamesList=s.lineupPreview||[];if(!gamesList.length)return ''
  const adjust=s.lineupAdjustment,note=adjust?.restricted?'<div class=duel-plan-note><strong>⚔️ Two-player lineup</strong>'+ (adjust.switched?'<span>Rare Dare needs 3+. Arcade duels are ready instead.</span>':adjust.replaced?'<span>Group-only games swapped for head-to-head games.</span>':'<span>All selected games work with two players.</span>')+'</div>':''
- return note+'<details class=lobby-lineup'+(role==='host'?' open':'')+'><summary>Party lineup · '+gamesList.length+' game'+(gamesList.length===1?'':'s')+'</summary><div>'+gamesList.map((i,j)=>'<div class=lobby-game><b>'+ (j+1)+'</b><span>'+icons[i]+'</span><div><strong>'+safeText(games[i][0])+'</strong><small>'+safeText(guideFor(i)[0])+'</small></div><button class=quiet onclick="openGameGuide('+i+',\'lobby\')" aria-label="Rules for '+safeText(games[i][0])+'">Rules</button></div>').join('')+'</div></details>'
+ return note+'<details class=lobby-lineup'+(role==='host'?' open':'')+'><summary>Party lineup · '+gamesList.length+' game'+(gamesList.length===1?'':'s')+'</summary><div>'+gamesList.map((i,j)=>'<div class=lobby-game><b>'+ (j+1)+'</b><span>'+gameArtText(icons[i],{prop:true})+'</span><div><strong>'+safeText(games[i][0])+'</strong><small>'+safeText(guideFor(i)[0])+'</small></div><button class=quiet onclick="openGameGuide('+i+',\'lobby\')" aria-label="Rules for '+safeText(games[i][0])+'">Rules</button></div>').join('')+'</div></details>'
 }
 async function copyInvite(){let link=location.href.split(/[?#]/)[0]+'?join='+code;try{await navigator.clipboard.writeText(link);say('Invite link copied!')}catch{let e=$('invite');if(e){e.focus();e.select()}say('Select and copy the invite link. Room code: '+code)}}
+
+/* V17: a compact, authored visual example and action identity for every game.
+   The examples are fixed teaching examples, never the upcoming challenge. */
+const RIOT_GAME_STUDIO=[
+ ['arcade','CHASE THE TARGET','Tap only the lit tile', ['Find','⚡ · ·'],['Tap','· ⚡ ·'],['Repeat','· · ⚡']],
+ ['ink','COLOUR LAB','Ignore the written word', ['Read','RED'],['Look at ink','Blue'],['Choose','BLUE ✓']],
+ ['tiles','SPOT THE DIFFERENCE','Tap the one different picture', ['Scan','🍎 🍎 🍏'],['Find','🍏'],['Choose','Tile 3 ✓']],
+ ['signal','REACTION TRACK','Wait for the GO signal', ['Wait','WAIT'],['Signal','GO!'],['React','TAP ✓']],
+ ['count','COUNT LAB','Watch the target objects', ['Target','🍓'],['Count','🍓 🍒 🍓'],['Answer','2']],
+ ['memory','MEMORY VAULT','Remember the exact sequence', ['Watch','3 7 2 9'],['Hide','• • • •'],['Enter','3729']],
+ ['estimate','ESTIMATION LAB','Enter one numerical guess', ['Question','How many?'],['Your guess','58'],['Closest','60']],
+ ['fact','TRUTH CHECK','Decide whether the statement is true', ['Read','7 days in a week'],['Decide','True / False'],['Choose','TRUE ✓']],
+ ['rebus','PICTURE PUZZLE','Decode the picture clues', ['Clue','⏰ 🪰'],['Think','Time + flies'],['Answer','Time flies']],
+ ['stopwatch','HIDDEN STOPWATCH','Count silently from GO', ['Ready','3 · 2 · 1'],['Start','GO!'],['After 8s','STOP']],
+ ['social','UNIQUE PICK','Pick what nobody else will choose', ['Room','🥭 🍎 🍌'],['Others','🥭 🥭'],['You','🍎 ✓']],
+ ['portrait','REACTION STUDIO','Match the visible details', ['Observe','🤔'],['Notice','Hand on chin'],['Choose','Thinking ✓']],
+ ['cinema','BOLLYWOOD PICTURE CLUE','Decode a Hindi film', ['Clue','🏏 🌾 🇬🇧'],['Think','Cricket + village'],['Film','Lagaan']],
+ ['cricket','GULLY CRICKET','Solve the cricket situation', ['Need','13 runs'],['Hit','6 + 4'],['Remain','3 runs']],
+ ['food','DESI FOOD QUIZ','Match the food clue', ['Clue','Potato + pav'],['Think','Street snack'],['Dish','Vada pav']],
+ ['cinema','BOLLYWOOD PLOT','Identify the film', ['Clue','3 engineering students'],['Think','College story'],['Film','3 Idiots']],
+ ['social','ROOM POLL','Predict the room’s popular pick', ['Pick','Chai / Coffee'],['Room result','3 vs 1'],['Winner','Chai']],
+ ['arcade','NUMBER RUN','Tap in ascending order', ['Find','4 1 3 2'],['Start','1 → 2'],['Finish','3 → 4']],
+ ['arcade','MANGO MAYHEM','Catch mangoes, avoid chillies', ['Catch','🥭 +10'],['Bonus','✨ +20'],['Avoid','🌶️ −8']],
+ ['duel','HEAD TO HEAD','Pick secretly; reveal together', ['You','🪨'],['Rival','✂️'],['Reveal','Rock wins']],
+ ['math','SPEED CALCULATOR','Solve the expression', ['Read','12 × 4'],['Calculate','12 + 12 + 12 + 12'],['Choose','48']],
+ ['memory','MISSING OBJECT','Watch what disappears', ['Watch','🎸 🧁 🌵'],['After','🎸 🌵'],['Missing','🧁']],
+ ['write','COMEDY MIC','Write a funny reply, then vote', ['Prompt','Why are you late?'],['Reply','My socks held a meeting'],['Vote','Funniest wins']],
+ ['draw','SKETCH STUDIO','Draw your prompt, then vote', ['Prompt','Dancing mango'],['Draw','✏️ 🥭'],['Vote','Favourite sketch']],
+ ['chairs','DANCE FLOOR','Wait for SIT; claim a chair', ['Music on','💃 🪑 🪑'],['Music stops','SIT!'],['Claim','🪑 ✓']],
+ ['spy','SECRET WORDS','Give a clue, then find the spy', ['Private word','Chai'],['Clue','Hot drink'],['Vote','Find the spy']],
+ ['memory','MEMORY ROOM','Remember details and positions', ['Study','🎧 📚 🎈'],['Hidden','• • •'],['Detail','Books in middle']],
+ ['portrait','FACE MATCH','Find the same person twice', ['Scan','portraits'],['Match','portraitpair'],['Choose','Two poses ✓']],
+ ['risk','RISK TABLE','Bank 50 or risk for 100', ['Safe','50 points'],['Risk','100 or 0'],['Result','Correct = 100']],
+ ['duel','MIND MATCH','Think like your tablemate', ['You','🍿'],['Partner','🍿'],['Match','100 pts']],
+ ['order','ORDER THE CARDS','Tap cards in the correct order', ['Mixed','24 7 53'],['First','7'],['Lock','7 → 24 → 53']],
+ ['buzzer','QUIZ SHOW','Read, buzz, then answer', ['Read','12 + 8'],['Race','BUZZ!'],['Answer','20']],
+ ['memory','COLOUR CODE','Repeat the sequence', ['Watch','🔴 🟦 🔴'],['Hide','• • •'],['Repeat','🔴 🟦 🔴']],
+ ['memory','REVERSE RELAY','Recreate the sequence backwards', ['Watch','🔴 🟦 🔶'],['Reverse','🔶 🟦 🔴'],['Lock','🔶 🟦 🔴 ✓']],
+ ['word','WORD LAB','Use every letter once', ['Scramble','G O M A N'],['Reorder','M A N G O'],['Answer','MANGO']],
+ ['compare','COMPARE VALUES','Check which value the question asks for', ['Compare','60 min | 70 min'],['Higher','70 min'],['Choose','70 ✓']],
+ ['logic','RULE BREAKER','Find the single exception', ['Rule','Divisible by 6, not 4'],['Choices','18 · 30 · 42 · 24'],['Exception','24']],
+ ['logic','LOGIC LAB','Work out the pattern', ['Sequence','2 · 4 · 8'],['Rule','× 2'],['Next','16']],
+ ['world','WORLD QUIZ','Recognise the place', ['Clue','Eiffel Tower'],['Think','Paris'],['Country','France']],
+ ['fact','TWO TRUTHS, ONE LIE','Select only the false statement', ['Read','2 truths'],['Spot','“Sun is a planet”'],['Choose','The lie ✓']],
+ ['estimate','ROOM MEDIAN','One estimate; closest to the middle wins', ['Estimates','10 · 15 · 20 · 24'],['Median','17.5'],['Closest','15 & 20']],
+ ['spy','BLUFF DETECTOR','Submit a story, then guess', ['Story','Wore odd shoes'],['Guess','True / Invented'],['Reveal','Author confirms']],
+ ['receipt','INDIAN CAFÉ','Work out the fictional bill', ['Menu','Chai ₹20 · Samosa ₹30'],['Order','2 chai + 1 samosa'],['Total','₹70']],
+ ['social','ROOM TWIST','Check majority or minority first', ['Rule','MINORITY'],['Room','🥭 🥭 🍎'],['Unique','🍎 wins']],
+ ['write','WRONG ANSWERS ONLY','Invent a silly wrong answer', ['Question','What are clouds?'],['Reply','Rejected cotton candy'],['Vote','Funniest wins']],
+ ['duel','TELEPATHY','Match your partner without speaking', ['You','Maggi'],['Partner','Maggi'],['Match','100 pts']],
+ ['social','FRIENDLY NOMINATIONS','Vote for the player who fits', ['Prompt','Who packs first?'],['Pick','A friend'],['Reveal','Room favourite']],
+ ['draw','BLIND ART STUDIO','Draw without seeing your ink', ['Prompt','Mango'],['Draw blind','✏️ • •'],['Reveal','🥭']],
+ ['estimate','EVERYDAY ESTIMATION','Calculate or estimate one number', ['Question','12 cousins × 3 snacks'],['Guess','36'],['Closest','36 ✓']],
+ ['spy','ANONYMOUS STORIES','Identify the author', ['Confession','I pack snacks first'],['Guess','A participant'],['Reveal','Author']],
+ ['panic','FIVE SECOND PANIC','Read the rule, pick quickly', ['Rule','NOT a snack'],['Choices','🍿 ☂️ 🍪'],['Choose','☂️']]
+]
+function qualityProfile(i){return RIOT_GAME_STUDIO[i]||['quiz','QUICK QUIZ','Choose one answer',['Read','Question'],['Think','Options'],['Choose','Answer']]}
+function qualityArt(text,i,j){
+ if(text==='portraits')return '<div class=demo-faces>'+[0,6,14].map(p=>pairedPortrait(p)).join('')+'</div>';
+ if(text==='portraitpair')return '<div class=demo-faces>'+[0,1].map(p=>pairedPortrait(p)).join('')+'</div>';
+ const special=i===1&&j===0?' demo-ink':i===3&&j===1||i===9&&j===1||i===24&&j===1||i===31&&j===1?' demo-go':i===9&&j===2?' demo-stop':''
+ return '<div class="demo-value'+special+'">'+gameArtText(text,{prop:true})+'</div>'
+}
+function qualityDemo(i,compact=false){
+ let p=qualityProfile(i);return '<section class="game-demo demo-'+p[0]+(compact?' demo-compact':'')+'" aria-label="Practice example, not scored"><div class=demo-title><strong>See how it works</strong><span>Example · not scored</span></div><div class=demo-track>'+p.slice(3).map(([label,value],j)=>'<div class=demo-frame style="--demo-delay:'+j*350+'ms"><span>'+safeText(label)+'</span>'+qualityArt(value,i,j)+'</div>').join('')+'</div></section>'
+}
+function qualityGameIdentity(i){const p=qualityProfile(i);return '<div class="game-identity"><span class=game-identity-icon>'+gameArtText(icons[i]||'⭐',{prop:true})+'</span><div><small>'+safeText(categoryOf(i))+'</small><strong>'+safeText(games[i]?.[0]||'Party game')+'</strong></div><span class=game-identity-action>'+safeText(p[2])+'</span></div>'}
+function qualityStateTheme(s){let p=qualityProfile(s.q?.i);document.body.dataset.game=s.q?.i??'';document.body.dataset.gameTheme=p[0]}
+function qualityGameHud(s){
+ const g=s.q,challenge=g.arc,chair=g.chair,watch=s.phase==='vote'||s.phase==='spy-vote',current=chair?.stage||challenge?.stage,total=chair?null:challenge?.total
+ let gameLabel='Game '+s.round+' / '+s.n,stageLabel=watch?'VOTE':current?'Challenge '+current+(total?' / '+total:''):(s.phase==='play'?'LIVE':'VOTE')
+ if(chair)stageLabel='Stage '+chair.stage
+ return '<div class=game-hud><div class=game-hud-top><span class=game-hud-game>'+safeText(gameLabel)+'</span><span class=game-hud-stage>'+safeText(stageLabel)+'</span><span class=game-hud-clock id=clock aria-label="Game timer"></span></div><div class=game-progress><i style="width:'+Math.max(0,Math.min(100,100*(s.round-1)/Math.max(1,s.n)))+'%"></i></div><div class="bar game-clock-bar" id=bar '+(chair?'hidden':'')+'></div></div>'
+}
+function qualityGameStatus(s){
+ const active=s.players.filter(p=>p.online!==false),done=active.filter(p=>s.done.includes(p.name)).length
+ return done+' / '+active.length+' locked in'
+}
+function qualityCue(t,c,m,elapsedMs){
+ if(t==='target')return 'Count silently from GO. Tap STOP at the target.'
+ if(t==='reaction')return elapsedMs>=c.wait?'GO! Tap now.':'Wait for GREEN. Do not tap on yellow.'
+ if(t==='buzzer')return elapsedMs<c.buzzReadMs?'Read the question first.':'Buzz when the button opens; the first player answers.'
+ if(c.reveal&&!m.revealed)return t==='count'?'Count only the matching picture.':t==='pattern'&&c.reverse?'Remember the sequence. You will enter it backwards.':'Watch carefully. The answer area will appear next.'
+ if(c.reveal&&m.revealed)return t==='missing'?'Pick the object that disappeared.':t==='scene'?'Answer using what you remember.':t==='pattern'?(c.reverse?'Recreate the sequence backwards.':'Recreate the sequence in the same order.'):t==='count'?'Enter how many matching pictures you counted.':'Enter the exact sequence you remember.'
+ return null
+}
+function qualitySyncCue(c,m,time){let e=$('liveRuleText'),copy=qualityCue(c.type,c,m,time);if(e&&copy)setRoomText(e,copy)}
+function qualityOptionClass(i,c){let t=c.type,theme=qualityProfile(i)[0];return ' studio-options studio-'+theme+(i===7||i===41&&t==='story-guess'?' studio-binary':'')+(i===35?' studio-compare':'')+(t==='duel'?' studio-duel':'')+(t==='crowd'||t==='rare'||t==='mind'?' studio-polls':'')+(i===34?' studio-words':'')+(t==='scene'?' studio-detail':'')}
+function qualityQuestion(c,i){
+ if(i===42&&c.menu)return '<h2 class=mini-question>What is the total for this order?</h2>'+qualityReceipt(c)
+ if(i===43){let v=c.type==='rare'?'MINORITY':'MAJORITY';return '<div class="crowd-rule '+(c.type==='rare'?'minority':'majority')+'"><strong>'+v+'</strong><span>'+(c.type==='rare'?'Choose what nobody else will pick.':'Choose what most people will pick.')+'</span></div><h2 class=mini-question>'+gameArtText(c.prompt.replace(/^(MAJORITY|MINORITY) · /,''))+'</h2>'}
+ if(i===34&&c.prompt.startsWith('Unscramble: '))return '<h2 class=mini-question>Unscramble the word</h2><div class=letter-tray>'+c.prompt.slice(12).trim().split(/\s+/).map(x=>'<b>'+safeText(x)+'</b>').join('')+'</div>'
+ if(i===20)return '<div class=math-board><h2 class=mini-question>'+safeText(c.prompt)+'</h2></div>'
+ if(i===35&&c.options?.length===2)return '<h2 class=mini-question>'+gameArtText(c.prompt)+'</h2><div class=compare-divider><span>Pick one value</span></div>'
+ return '<h2 class="mini-question">'+gameArtText(c.prompt,{prop:c.type==='mango'||c.type==='tap'})+'</h2>'
+}
+function qualityReceipt(c){
+ return '<div class=menu-receipt><div class=receipt-heading><strong>ROOMRIOT CAFÉ</strong><span>Fictional prices · no extra charges</span></div><div class=receipt-cols><span>Item</span><span>Qty</span><span>Each</span></div>'+c.menu.map(x=>'<div class=receipt-line><span>'+safeText(x.name)+'</span><b>×'+x.qty+'</b><strong>₹'+x.price+'</strong></div>').join('')+'<div class=receipt-total><strong>Total</strong><b>₹ ?</b></div></div>'
+}
+function qualityBreakDuration(c){
+ if(!c)return 3500
+ if(['meter','double','odd','quiz','near','timeline','scene','pattern','story-guess','rare','crowd','mind','duel','risk','missing','echo','count'].includes(c.type))return c.explain?.length>95?6500:5200
+ return 3500
+}
+function qualityBreakOutcome(own,c){
+ if(!own)return {label:'Room results',tone:'neutral'}
+ if(own.eligible===false)return {label:'Your story · not scored',tone:'neutral'}
+ if(!own.attempt)return {label:own.label.startsWith('No answer')?'Time expired':'Not scored',tone:'neutral'}
+ if(own.points===100)return {label:'Perfect!',tone:'win'}
+ if(own.points>=75)return {label:'Great round!',tone:'win'}
+ if(own.points>0)return {label:'Points on the board',tone:'partial'}
+ return {label:c.type==='reaction'&&own.label==='Too early'?'Too early!':'Next chance is coming',tone:'miss'}
+}
+function qualityBreakClock(s){const started=performance.now()-(s.elapsed||0),duration=s.q.arc.breakMs||qualityBreakDuration(s.q.arc.challenge);function draw(){let e=$('miniBreakClock');if(e)setRoomText(e,Math.max(0,Math.ceil((duration-(performance.now()-started))/1000))||'Starting…')}draw();beat=setInterval(draw,200)}
+
+/* Feedback is local; no extra realtime messages on each touch. */
+function qualityPadFeedback(j,good){
+ const b=$('miniPads')?.children?.[j];if(!b||!b.animate)return
+ if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ b.animate(good?[{filter:'brightness(1.55)',transform:'scale(.88)'},{filter:'brightness(1)',transform:'scale(1)'}]:[{backgroundColor:'#ff536780',transform:'translateX(-3px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:good?170:190,easing:'ease-out'})
+}
+/* The host remains authoritative. Waiting feedback never creates a second
+   answer or reveals a hidden target clock. */
+let qualityWaitBeat=null,qualityWaitId=null,qualityWaitMode=''
+function stopQualityWaiting(){clearInterval(qualityWaitBeat);qualityWaitBeat=null;qualityWaitId=null;qualityWaitMode=''}
+function qualityWaitMarkup(mode){
+ const title=mode==='confirmed'?'Locked in!':mode==='expired'?'Time is up':'Sending answer…';
+ const copy=mode==='confirmed'?'Your answer reached the host.':mode==='expired'?'Waiting for the host to reveal this challenge.':'Checking that your answer reached the host.';
+ return '<div class="answer-receipt studio-receipt state-'+mode+'" role=status><div class=receipt-symbol aria-hidden=true>'+(mode==='confirmed'?'✓':mode==='expired'?'⌛':'⋯')+'</div><h2>'+title+'</h2><p>'+copy+'</p><div class=wait-progress><i id=waitingFill></i></div><strong id=waitingPlayers>Checking room…</strong><div id=waitingClock class=waiting-clock></div></div>'
+}
+function updateQualityWaiting(s){
+ if(!s||qualityWaitId!==s.id||!$('waitingPlayers'))return
+ const active=s.players.filter(p=>p.online!==false),done=active.filter(p=>s.done.includes(p.name)).length,bar=$('waitingFill');
+ setRoomText($('waitingPlayers'),done+' / '+active.length+' players locked in')
+ if(bar&&bar.style)bar.style.width=Math.round(100*done/Math.max(1,active.length))+'%'
+ const t=s.q?.arc?.challenge?.type,hidden=['target','reaction'].includes(t)||s.q?.i===24,remaining=Math.max(0,Math.ceil((s.q.sec*1000-elapsed())/1000))
+ if(!hidden&&$('clock'))setRoomText($('clock'),remaining+'s');if(!hidden&&$('bar')?.style)$('bar').style.transform='scaleX('+Math.max(0,Math.min(1,(s.q.sec*1000-elapsed())/Math.max(1,s.q.sec*1000)))+')';
+ if(qualityWaitMode==='sending'&&remaining===0)setRoomText($('waitingClock'),'Checking with the host…')
+ else if(remaining===0)setRoomText($('waitingClock'),'Waiting for the reveal…')
+ else if(hidden)setRoomText($('waitingClock'),'Next: challenge results')
+ else setRoomText($('waitingClock'),remaining+'s maximum until the challenge closes')
+}
+function startQualityWaiting(s,mode){
+ if(!s)return
+ stopQualityWaiting();qualityWaitId=s.id;qualityWaitMode=mode;updateQualityWaiting(s);qualityWaitBeat=setInterval(()=>{if(state?.id!==qualityWaitId||!['play','vote','spy-vote'].includes(state.phase)||!$('waitingPlayers'))return stopQualityWaiting();updateQualityWaiting(state)},250)
+}

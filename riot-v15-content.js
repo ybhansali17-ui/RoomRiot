@@ -180,3 +180,19 @@ function everydayNear(stage,hard=false){
  if(x===4)return {type:'near',prompt:'A cinema charges ₹'+a*25+' for each ticket and ₹'+b*10+' for a snack combo. What does a group of '+c+' pay if everyone buys both?',key:c*(a*25+b*10),explain:c+' × (₹'+a*25+' + ₹'+b*10+') = ₹'+c*(a*25+b*10),sec:14}
  return {type:'near',prompt:'A quiz has '+a+' rounds with '+b+' questions each. Every correct answer earns '+c+' points. Maximum possible points?',key:a*b*c,explain:a+' × '+b+' × '+c+' = '+a*b*c,sec:13}
 }
+
+/* V17: contextual reasoning questions have generated answers and explanations,
+   never open-ended factual assumptions. More steps in harder modes. */
+function qualityContextPuzzle(level=1,type='quiz'){
+ const a=3+Math.floor(Math.random()*7),b=2+Math.floor(Math.random()*6),c=1+Math.floor(Math.random()*3),kind=Math.floor(Math.random()*6);
+ let prompt,key,explain,unit='';
+ if(kind===0){const price=a*20,fee=b*10,people=c+2;key=people*price+fee;prompt='A group buys '+people+' tickets at ₹'+price+' each. There is one total booking fee of ₹'+fee+'. What is the final bill?';explain=people+' × '+price+' + '+fee+' = ₹'+key;unit='₹'}
+ else if(kind===1){const length=a+b,width=b;key=level===2?length*width:2*(length+width);prompt='A rectangular dance floor is '+length+' m long and '+width+' m wide. What is its '+(level===2?'area in square metres':'perimeter in metres')+'?';explain=level===2?length+' × '+width+' = '+key+' m²':'2 × ('+length+' + '+width+') = '+key+' m'}
+ else if(kind===2){const per=b+3,guests=a*per-c;key=level===2?Math.ceil(guests/per):guests;prompt=level===2?'A wedding has '+guests+' guests. Each table seats '+per+'. What is the minimum number of tables?':'A hall has '+a+' tables with '+per+' chairs each. '+c+' chairs are empty and every other chair is occupied. How many people are seated?';explain=level===2?'Round '+guests+' ÷ '+per+' up to '+key+' tables.':a+' × '+per+' − '+c+' = '+key}
+ else if(kind===3){key=(a+b)*60;prompt='The group spends '+a+' minutes taking photos, then '+b+' minutes choosing the best one. How many seconds in total?';explain='('+a+' + '+b+') × 60 = '+key+' seconds'}
+ else if(kind===4){const slices=b+4,ate=c+1;key=a*slices-ate;prompt='There are '+a+' pizzas, each cut into '+slices+' slices. '+ate+' slices are eaten. How many are left?';explain=a+' × '+slices+' − '+ate+' = '+key}
+ else {let start=100+a*10,disc=level===2?20:10;key=start*(100-disc)/100;prompt='A fictional snack combo costs ₹'+start+'. It gets '+disc+'% off. What is the discounted price?';explain=start+' × '+(100-disc)+'% = ₹'+key;unit='₹'}
+ if(type==='near')return {type,prompt,key,explain,sec:16,qualityKind:kind}
+ const offsets=shuffle([-9,-5,-2,1,3,5,7,10,15,20]).map(v=>key+v).filter(v=>v>=0&&v!==key).slice(0,3)
+ return {type,prompt,key:unit+key,options:shuffle([key,...offsets].map(v=>unit+v)),explain,sec:level===0?17:15,qualityKind:kind}
+}

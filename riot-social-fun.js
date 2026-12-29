@@ -337,3 +337,121 @@ const funMemeCaptions=[
 ]
 riotMemes.forEach((row,i)=>row.push(...funMemeCaptions[i]))
 function partyFunStats(){return Object.fromEntries(Object.keys(FUN_PROMPTS.common).map(k=>[k,themedFunRows(k,'mixed').length]).concat([['meme',funMemeCaptions.flat().length]]))}
+
+/* V17 party-tested style: grounded in recognisable situations, balanced choices,
+   no personal attacks, awkward disclosures or random nonsense distractors. */
+const RIOT_FRESH_FUN={
+ common:{
+ vote:lines(`
+Your group is booking a holiday. Which message ends the entire discussion?|Let's check everyone's leave|We should compare all hotels|Can we go a week earlier?|My parents might have plans
+You open the fridge for a midnight snack. What is the biggest betrayal?|Empty ice-cream tub|Water in a juice bottle|Leftover vegetables in a dessert box|Someone ate the last chocolate
+Which deserves its own award at game night?|Best accidental wrong answer|Most dramatic countdown|Fastest snack break|Most confident last-place finish
+The restaurant says your table will be ready in five minutes. What do you do?|Wait patiently|Check the menu now|Start searching another place|Order something at the counter
+Which group-photo disaster is hardest to fix?|Someone blinked|A stranger walked through|Nobody looked at the same camera|Half the group was cropped
+A friend says they have a secret recipe. What is most likely the secret?|Extra cheese|A ready-made packet|A generous amount of butter|They never measure anything
+What would be the toughest level in a game about everyday life?|Finding a matching sock|Leaving the house on time|Fitting leftovers in the fridge|Choosing a movie with everyone
+Which object should receive an employee-of-the-month award?|Phone charger|Water bottle|TV remote|Pressure cooker
+Which sentence means the plan is about to change?|Everyone is coming, right?|I've got a better idea|We can adjust a little|Let's just see
+What would be the funniest prize for a party champion?|A ceremonial rolling pin|A tiny plastic crown|The last gulab jamun|Control of the playlist
+What would a group chat's annual report celebrate?|Most ignored message|Longest voice note|Most cancelled plan|Most forwarded meme
+Which would be the worst thing to bring to a potluck?|A spoon but no meal|An enormous packet of plain ice|A dish that needs an oven|A cake with no knife
+`),
+ mind:lines(`
+A restaurant offers one free upgrade. Which do you choose?|Unlimited starters|Bigger dessert|Window table|Free drinks
+Choose the group's official victory pose.|Arms crossed|Both hands up|Air guitar|Finger heart
+Pick a midnight movie-night snack.|Maggi|Popcorn|Pizza|Ice cream
+Choose the most comfortable spot at a house party.|Corner sofa|Balcony chair|Dining table|Floor cushion
+Which souvenir would you actually keep from a silly trip?|A funny magnet|A silly photo|A snack wrapper with a story|A handwritten note
+Pick one thing to add to a magical hotel room.|Snack drawer|Perfect shower|Automatic curtain|Unlimited pillows
+You have ten minutes before everyone arrives. What matters most?|Clean living room|Ready snacks|Music playing|Charged phones
+Choose a name for a team that keeps finishing second.|Silver Squad|Almost Legends|The Comeback Club|Second Helpings
+A party playlist needs a surprise category. Which one?|Retro Bollywood|Wedding dance songs|Nostalgic TV themes|Road-trip classics
+Choose an imaginary family mascot.|A bossy parrot|A cheerful elephant|A sleepy cat|An enthusiastic puppy
+What would you save first from a buffet running out?|Gulab jamun|Pani puri|Pav bhaji|Paneer tikka
+Pick a mode for the next game.|Full strategy|Pure luck|Fast fingers|Funny answers
+`),
+ rare:lines(`
+Pick a nickname for the person controlling the party playlist.|DJ Dhokla|Chief Bass Officer|Volume Minister|Captain Chai|Disco Didi|Beat Babu
+Choose one silly excuse for finishing last.|My thumbs were buffering|I was studying the competition|My snack needed attention|I was saving energy|My lucky seat moved|The countdown surprised me
+Pick a dramatic title for a movie about a family buffet.|The Great Plate Escape|Mission: Extra Chutney|The Last Jalebi|Return of the Hungry Cousins|Feast and Furious|Operation Second Serving
+Choose an absurd thing to appoint as the referee.|A teddy bear|A pressure cooker|A houseplant|A rubber duck|A clock|A cushion
+Pick a ridiculous talent for a talent show.|Perfect chai whistle|Speed sock matching|Silent crunching|One-handed snack opening|Memorising restaurant menus|Identifying footsteps
+Choose a name for the party's imaginary trophy.|Golden Samosa|Supreme Spoon|Grand Mango|Royal Remote|Platinum Pillow|Diamond Dhokla
+Pick a thing to attach a tiny 'reserved' sign to.|A samosa|A TV remote|A sofa cushion|A phone charger|A slice of cake|A balcony chair
+Choose a silly feature for a future smartphone.|Emergency snack finder|Automatic group photo fixer|Voice note summariser|Lost sock radar|Instant chai detector|Wedding dance coach
+`),
+ punchline:funText(`
+Write the notification your stomach would send at 11:47 pm.
+What would the group chat say if it could resign?
+Give your phone battery a dramatic Bollywood dialogue.
+Invent a warning label for a family WhatsApp group.
+Write a one-line complaint from the last samosa on the plate.
+Your sofa is interviewed on television. What does it complain about?
+Invent an acceptance speech for winning a competition you did not enter.
+What would a restaurant menu say about the person who reads it for twenty minutes?
+You are the new CEO of weekends. Announce your first silly policy.
+Give an absurd explanation for why a group photo takes twelve attempts.
+Write an advertisement for the world's least useful superpower.
+What is the title of the movie about today's group chat?
+`),
+ drawing:funText(`A samosa on a throne
+A chai cup doing yoga
+A phone chasing its charger
+A cat as a wedding DJ
+A sofa wearing sunglasses
+A mango holding a trophy
+A pressure cooker in a dance competition
+A pizza slice on holiday`),
+ spy:lines(`Water bottle|Thermos
+Wedding invitation|Birthday invitation
+Kulfi|Ice cream
+School bus|City bus
+Suitcase|Backpack
+Chai stall|Coffee shop
+Picnic basket|Lunch box
+Taxi|Auto rickshaw`)
+ },
+ friends:{
+ vote:lines(`The group reaches Goa. What's the first argument?|Where to eat|Who gets which bed|Who controls the speaker|When to take photos
+Your friend says 'I'm on my way'. Where are they probably?|Looking for keys|Still getting dressed|Waiting for a cab|Actually nearby
+What is the strongest sign that a friend knows you well?|Orders your usual snack|Knows your embarrassing story|Sends the exact right meme|Saves you a seat
+Which should be a mandatory group trip rule?|One person handles bookings|Nobody changes the playlist mid-song|Everyone pays the same day|No one says five more minutes`),
+ mind:lines(`Pick a reward for the friend who finally organised the trip.|Free dessert|The best bed|Control of music|A dramatic thank-you speech
+Pick the best way to rescue a cancelled plan.|Order food at home|Movie marathon|Spontaneous drive|Game night
+Choose what to bring to a friend's house unannounced.|Snacks|Board game|Cold coffee|Extra charger
+Choose the group's official meeting point.|Café|Someone's living room|Mall food court|The car park`),
+ punchline:funText(`Compose the most dramatic message to announce that you're actually leaving home.
+Write a restaurant review for the imaginary café where your friend takes twenty minutes to order.
+What should a certificate for surviving a group trip say?
+Invent a harmless group-chat status after everyone cancels the plan.`)
+ },
+ family:{
+ vote:lines(`What causes the biggest debate before a family movie?|Genre|Language|Who has the remote|Whether to watch anything
+What makes a family lunch last an extra hour?|Second helpings|Old stories|Dessert debate|One more family photo
+Which household item has the most mysterious hiding place?|TV remote|Scissors|Spare keys|Phone charger
+What is the official sign that a family trip has begun?|Everyone buckles up|Someone starts snacks|The first wrong turn|Someone asks where the tickets are`),
+ mind:lines(`Choose the best family evening activity.|Antakshari|Cards|Movie|Cooking together
+Pick something to pack extra for a picnic.|Water|Snacks|Napkins|Phone charger
+Choose one thing a family reunion needs.|Good food|Music|Old photos|A game tournament
+Pick a way to announce dessert.|Ring a bell|Shout from the kitchen|Group message|Serve everyone a surprise`),
+ punchline:funText(`What would the family fridge write in its annual report?
+Write a funny speech for the world's most enthusiastic family photographer.
+Invent a harmless title for someone who always offers another helping.
+Write the announcement for the last family member to find their shoes.`)
+ },
+ cousins:{
+ vote:lines(`The wedding dance starts in ten minutes. What is most likely happening?|One cousin forgot the steps|Everyone is taking photos|A costume emergency|Someone is at the buffet
+What would cousins vote to add to a family wedding?|Midnight Maggi counter|Cousin-only dance floor|Unlimited group photos|A snack trolley
+Which cousin group-chat message gets the fastest replies?|Food is here|Who's still awake?|Send the photos|I've got a story
+Everyone wants the window seat on a family trip. What decides it?|Rock paper scissors|First person there|Longest negotiation|The most dramatic plea`),
+ mind:lines(`Choose the cousin reunion's official dessert.|Jalebi|Gulab jamun|Ice cream|Brownie
+Choose a secret cousin headquarters.|Balcony|Terrace|Guest room|Snack counter
+Pick the final song category at a wedding after-party.|Classic Bollywood|Dance number|Retro hits|Everyone's favourite
+Pick the best activity after a huge wedding lunch.|Nap|Photo session|Game night|A walk`),
+ punchline:funText(`Invent the title of a documentary about cousins getting ready for a wedding.
+Write the emergency announcement for a missing wedding-dance shoe.
+What would a group photo's caption say if it could talk?
+Compose a formal complaint from the last gulab jamun to the cousins.`)
+ }
+};
+for(const [vibe,sets] of Object.entries(RIOT_FRESH_FUN))for(const [kind,rows] of Object.entries(sets)){FUN_PROMPTS[vibe][kind]??=[];FUN_PROMPTS[vibe][kind].push(...rows)}

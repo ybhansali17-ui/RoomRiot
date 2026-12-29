@@ -125,7 +125,7 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 <script src="chairs.js?v=15"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
 <link rel="preload" as="image" href="riot-assets/hero-v16.webp" fetchpriority="high"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/objects-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/pairs-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/props-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-0.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-1.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-2.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-3.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-4.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-5.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-6.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-7.webp"><link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-glyph-map.js?v=15"></script><script src="riot-v15-content.js?v=15"></script><script src="riot-content.js?v=14.1"></script><script src="riot-expansion.js?v=15"></script><script src="riot-social-fun.js?v=14"></script><script src="riot-show.js?v=15"></script><script src="riot-fx.js?v=12"></script><script src="riot-arcade.js?v=15"></script><script src="riot-party.js?v=15"></script><script src="riot-spy.js?v=12"></script><script src="riot-upgrade.js?v=15"></script><script src="riot-guide.js?v=15"></script><script src="riot-memes.js?v=14"></script><script src="riot-landing.js?v=16"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=15"><link rel="stylesheet" href="riot-home.css?v=16">
+<script src="riot-glyph-map.js?v=15"></script><script src="riot-v15-content.js?v=17"></script><script src="riot-content.js?v=14.1"></script><script src="riot-expansion.js?v=15"></script><script src="riot-social-fun.js?v=17"></script><script src="riot-show.js?v=17"></script><script src="riot-fx.js?v=17"></script><script src="riot-arcade.js?v=17"></script><script src="riot-party.js?v=17"></script><script src="riot-spy.js?v=12"></script><script src="riot-upgrade.js?v=17"></script><script src="riot-guide.js?v=17"></script><script src="riot-memes.js?v=17"></script><script src="riot-landing.js?v=16"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=15"><link rel="stylesheet" href="riot-home.css?v=16"><link rel="stylesheet" href="riot-quality.css?v=17">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function setRoomText(el,value){if(el&&el.textContent!==String(value))el.textContent=String(value)}
@@ -554,17 +554,17 @@ function updateRoomBoard(s){const el=$('ranks');if(!el)return;const html=board(s
 function board(s){return teamBoard(s)+'<div class=board>'+rankedPlayers(s.players,s.phase==='final'?s.tie:null).map((p,i)=>`<div class=row${memePlayerAttr(p.name)}><small>${p.rank}</small> ${p.name}${p.name==me&&role!='solo'?' • You':''} ${teamTag(p)}${p.online===false?' · Away':''} ${s.phase=='play'&&s.done.includes(p.name)?'✓':''}<b>${p.score}</b></div>`).join('')+'</div>'}
 function view(s){
 let host=role=='host',same=state?.phase==s.phase&&state.id==s.id
-const previousPhase=state?.phase;state=s;if(!same&&on){prepareRiotFx();if(s.q?.i===24||s.lineupPreview?.includes(24))prepareChairMusic();resumeMemeWarm()}if(!same){stopFinale();clearMemeMoment();clearPendingAnswer();if(previousPhase!==s.phase||s.phase!=='lobby')closeGameGuide()}$('exitBtn').hidden=false
+const previousPhase=state?.phase;state=s;if(!same&&on){prepareRiotFx();if(s.q?.i===24||s.lineupPreview?.includes(24))prepareChairMusic();resumeMemeWarm()}if(!same){stopFinale();clearMemeMoment();clearPendingAnswer();stopQualityWaiting();if(previousPhase!==s.phase||s.phase!=='lobby')closeGameGuide()}$('exitBtn').hidden=false
 if(same&&s.phase==='final'){syncMemeMoment(s);updateRoomBoard(s);return}
 if(same&&s.phase==='results'){syncMemeMoment(s);showDeadline=performance.now()+(s.autoLeft??SHOW_RESULTS_MS);if($('reactArea'))$('reactArea').innerHTML=partyReactions(s);updateRoomBoard(s);return}
 if(same&&s.phase==='chaos-duel'){if(s.done.includes(me)&&$('duelStatus'))$('duelStatus').textContent='Answer locked ✓';return}if(same&&s.phase==='mini-ready')return;if(same&&s.phase==='ready'){syncReady(s);syncChaos(s);return}if(same&&s.phase==='tie-play'){if(s.done.includes(me))document.querySelectorAll('.tie-card .mini-options button').forEach(b=>b.disabled=true);return}
 if(same&&['intro','play','vote','spy-vote'].includes(s.phase)){
-if(s.done.includes(me)&&s.q?.i!==24){if(pendingAnswer||!locked){clearPendingAnswer();locked=true;clearInterval(beat);clearTimeout(timeout);if($('play'))$('play').innerHTML=lockedMarkup(true)}}
-if($('status'))$('status').textContent=s.done.length+' / '+s.players.length+' locked in'
+if(s.done.includes(me)&&s.q?.i!==24){if(pendingAnswer||!locked){clearPendingAnswer();locked=true;clearInterval(beat);clearTimeout(timeout);if($('play')){$('play').innerHTML=lockedMarkup(true);startQualityWaiting(s,'confirmed')}}}
+if($('status'))setRoomText($('status'),qualityGameStatus(s));updateQualityWaiting(s)
 updateRoomBoard(s);if(s.q?.i===24&&s.phase==='play')syncChairView(s);if(s.q?.arc)syncMini(s);if(s.q?.i===25)syncSpy();return}
 clearInterval(beat);clearTimeout(timeout);clearShowUI();stopChairMusic();stopInterlude()
 let {phase:f,q:g,round:r,n:total}=s
-document.body.dataset.category=categoryOf(g?.i);document.body.dataset.chair=String(g?.i===24&&['play','chair-break'].includes(f))
+qualityStateTheme(s);document.body.dataset.category=categoryOf(g?.i);document.body.dataset.chair=String(g?.i===24&&['play','chair-break'].includes(f))
 document.body.style.setProperty('--a',g?.color||'#dcff42')
 glow(g?.color||'#ffae3f');if(!['lobby','play','mini-ready','intro','tie-intro','chair-break'].includes(f))wash();document.body.setAttribute?.('data-phase',f);window.scrollTo?.(0,0);let invite=location.href.split(/[?#]/)[0]+'?join='+code
 let side=host?`<aside class=stack><small>${f=="lobby"?"Scan to join":"Room"} · ${code}</small><div id=qr></div>${f=='lobby'?'<input onclick="this.select()" id=invite aria-label="Invite link" readonly value="'+invite+'"><button class=quiet onclick="copyInvite()">Copy invite link</button>':'<input id=invite hidden value="'+invite+'">'}<div id=ranks>${board(s)}</div>${f=='play'||f=='intro'||f=='ready'||f=='vote'||f==='chair-break'||f==='mini-break'||f==='mini-ready'||f==='spy-vote'||f==='chaos-duel'?'<button class=quiet onclick="skipRound()">Skip round →</button>':''}<button class=quiet onclick="partyTV()">⛶ TV screen</button></aside>`:''
@@ -585,14 +585,15 @@ part='<small>Round '+r+' / '+total+' · Musical Chairs</small>'+chairStageIntro(
 part=countdownMarkup(s)
 }else{
 ballot=[];locked=false;taps=0;epoch=performance.now()-(s.elapsed||0)
-part=g.i===24?'<div class=row><small>Musical Chairs · Stage '+g.chair.stage+(g.chair.retry?' · Replay':'')+'</small><em id=clock>♫ LIVE</em></div><div class=bar hidden id=bar></div>'+inGameGuide(s)+'<div id=play class=stack></div><small id=status></small>':`<div class=row><small>${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><em id=clock></em></div><div class=bar id=bar></div>${inGameGuide(s)}<div id=play class=stack></div><small id=status>${s.done.length} / ${s.players.length} locked in</small>`
+part=qualityGameHud(s)+qualityGameIdentity(g.i)+inGameGuide(s)+'<div id=play class="stack studio-play"></div><small id=status class=live-status>'+qualityGameStatus(s)+'</small>'
+
 }
 app.innerHTML=`<div class="${host?'stage':'narrow'}"><section class="stack pop">${part}${actions}${f==='results'?roomHealthMarkup(s):f!=='lobby'?'<div id=roomRecovery></div>':''}</section>${side}</div>`
 if(host&&f=='lobby')qr();syncMemeMoment(s)
-playInterlude(f);if(f==='ready')startReadyUI(s);if(f==='chaos-duel')startChaosDuelUI(s);if(f==='intro')startCountdownUI(s);if(f==='mini-ready')startMiniReadyUI(s);if(f==='chair-break')startChairBreakUI(s);if(f==='tie-intro'||f==='tie-play')startTieUI(s);if(f==='results')initRoundShow(s);if(f==='final')initFinale(s);if(f=='play'||f=='vote'||f==='spy-vote'){
- if(f==='play'){if(![3,9,24].includes(g.i)){if(previousPhase==='intro'||previousPhase==='mini-ready')riotFx('go');else riotFx('game',g.i)}}else riotFx('lock');
+playInterlude(f);if(f==='ready')startReadyUI(s);if(f==='chaos-duel')startChaosDuelUI(s);if(f==='intro')startCountdownUI(s);if(f==='mini-ready')startMiniReadyUI(s);if(f==='mini-break')qualityBreakClock(s);if(f==='chair-break')startChairBreakUI(s);if(f==='tie-intro'||f==='tie-play')startTieUI(s);if(f==='results')initRoundShow(s);if(f==='final')initFinale(s);if(f=='play'||f=='vote'||f==='spy-vote'){
+ if(f==='play'){if(![3,9,24].includes(g.i)&&!g.arc?.challenge?.reveal){if(previousPhase==='intro'||previousPhase==='mini-ready')riotFx('go');else riotFx('game',g.i)}}else riotFx('lock');
  if(s.q?.i===24&&f==='play')renderChairs(s.q,host&&!me)
- else if(me&&s.done.includes(me)){$('play').innerHTML=lockedMarkup(true);locked=true}
+ else if(me&&s.done.includes(me)){$('play').innerHTML=lockedMarkup(true);locked=true;startQualityWaiting(s,'confirmed')}
  else if(s.q?.arc)renderMini(s.q,host&&!me,previousPhase)
  else if(s.q?.i===25)renderSpy(s.q,host&&!me)
  else play(s.q,host&&!me)
@@ -602,14 +603,14 @@ function celebrate(){
 if(!document.querySelectorAll)return
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let j=0;j<24;j++){let spark=document.createElement('i');spark.className='spark';spark.style.cssText='left:'+Math.random()*95+'%;background:'+pick(['#ff609e','#cbff48','#ffce55','#31f7fc'])+';animation-delay:'+Math.random()*.55+'s';document.body.append(spark);setTimeout(()=>spark.remove(),2900)}
 }
-function lockedMarkup(received){return '<div class="pop answer-receipt" role=status><div class=mascot>'+(received?'💫':'📨')+'</div><h2><em>'+(received?'Locked in ✓':'Sending answer…')+'</em></h2><p>'+(received?'Received by the host. Waiting for the room…':'Waiting for host confirmation.')+'</p></div>'}
+function lockedMarkup(received){return qualityWaitMarkup(received?'confirmed':'sending')}
 function clearPendingAnswer(){clearTimeout(pendingTimer);pendingTimer=null;pendingAnswer=null}
 function send(v){
  if(locked||!state||!['play','vote','spy-vote'].includes(state.phase))return
  if(elapsed()>state.q.sec*1000+400)return
  if(state.phase==='vote'&&(!Array.isArray(v)||!v.length))return say('Choose at least one favourite.')
  locked=true;clearInterval(beat);clearTimeout(timeout);riotFx('lock')
- $('play').innerHTML=lockedMarkup(role!=='player')
+ $('play').innerHTML=lockedMarkup(role!=='player');startQualityWaiting(state,role==='player'?'sending':'confirmed')
  if(role!=='player'){record(me,v);return}
  const id=state.id,data={type:'answer',id,value:v};pendingAnswer=data
  function attempt(){if(!pendingAnswer||state?.id!==id||!['play','vote','spy-vote'].includes(state.phase))return;if(state.done.includes(me)){clearPendingAnswer();return}if(elapsed()>state.q.sec*1000+350){requestRoomSync();return}conn?.send(data);pendingTimer=setTimeout(attempt,900)}

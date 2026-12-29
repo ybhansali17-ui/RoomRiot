@@ -66,11 +66,12 @@ const RIOT_PRICE_MENUS=[
 ]
 function newMini(i,stage,diff){
  if(i===41||i===49)return {type:i===41?'liar-entry':'confess',prompt:uniquePrompt('story'+i,RIOT_STORIES),sec:20}
- if(i===42){let menu=pick(RIOT_PRICE_MENUS),[a,b]=shuffle(menu).slice(0,2),x=1+Math.floor(Math.random()*5),y=1+Math.floor(Math.random()*4);return {type:'near',prompt:'Fictional café: '+a[0]+' ₹'+a[1]+' each, '+b[0]+' ₹'+b[1]+' each. Total for '+x+' × '+a[0]+' and '+y+' × '+b[0]+'?',key:x*a[1]+y*b[1],explain:x+' × ₹'+a[1]+' + '+y+' × ₹'+b[1]+' = ₹'+(x*a[1]+y*b[1]),sec:14}}
+ if(i===42){let level=Math.min(2,diff+Math.floor((stage-1)/2)),menu=shuffle(pick(RIOT_PRICE_MENUS)).slice(0,level===2?3:2).map(([name,price])=>({name,price,qty:1+Math.floor(Math.random()*(level===0?3:5))})),key=menu.reduce((n,x)=>n+x.qty*x.price,0);return {type:'near',prompt:'Fictional café: '+menu.map(x=>x.qty+' × '+x.name+' at ₹'+x.price+' each').join(', ')+'. What is the total in rupees?',menu,key,explain:menu.map(x=>x.qty+' × ₹'+x.price).join(' + ')+' = ₹'+key,sec:level===2?18:14}}
+
  if(i===43){let minority=stage%2===0,row=minority?funPrompt('twistRare','rare',[...rare,...riotRare]):funPrompt('twistCrowd','vote',riotBank(16));return {type:minority?'rare':'crowd',prompt:(minority?'MINORITY · ':'MAJORITY · ')+row[0],options:shuffle(row.slice(1)),sec:14}}
  if(i===45){let row=funPrompt('telepathy','mind',riotSocial);return {type:'mind',prompt:row[0],options:shuffle(row.slice(1)),sec:14}}
  if(i===46){let vibe=selectedFunVibe(),pool=[...RIOT_NAMES_PROMPTS.common,...(vibe==='mixed'?Object.keys(RIOT_NAMES_PROMPTS).filter(k=>k!=='common').flatMap(k=>RIOT_NAMES_PROMPTS[k]):RIOT_NAMES_PROMPTS[vibe]||[])];return {type:'crowd',prompt:uniquePrompt('blame',pool),options:shuffle(players.filter(p=>p.online!==false).map(p=>p.name)),sec:15}}
- if(i===48){let a=3+Math.floor(Math.random()*18),b=2+Math.floor(Math.random()*9),kind=stage%5;
+ if(i===48){if(stage%2===0)return qualityContextPuzzle(Math.min(2,diff+Math.floor((stage-1)/2)),'near');let a=3+Math.floor(Math.random()*18),b=2+Math.floor(Math.random()*9),kind=stage%5;
  if(kind===1)return {type:'near',prompt:'If '+a+' cousins each spend '+b+' minutes deciding what to order, how many seconds is that in total?',key:a*b*60,explain:a+' × '+b+' × 60 = '+a*b*60+' seconds',sec:13}
  if(kind===2)return {type:'near',prompt:'At a wedding, '+a+' tables each receive '+b+' jugs of 500 ml. How many millilitres in total?',key:a*b*500,explain:a+' × '+b+' × 500 = '+a*b*500+' ml',sec:13}
  if(kind===3)return {type:'near',prompt:'A group of '+a+' friends each contributes ₹'+b*50+' to snacks. What is their total in rupees?',key:a*b*50,explain:a+' × '+b*50+' = ₹'+a*b*50,sec:13}
@@ -92,7 +93,7 @@ function launchStoryGuess(){
  let [author,entry]=pick(available),isLiar=c.type==='liar-entry';a.storyAuthors.push(author);let story=isLiar?cleanStory(entry.v.story):cleanStory(entry.v);
  a.challenge={type:'story-guess',prompt:(isLiar?author+' says: ':'Someone said: ')+story,options:isLiar?['True','Invented']:shuffle(players.filter(p=>p.online!==false).map(p=>p.name)),key:isLiar?entry.v.truth:author,author,sec:12,explain:isLiar?'The author marked this story as '+entry.v.truth+'.':'The author was '+author+'.'};q.sec=12;answers.clear();serial++;phase='mini-ready';startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='mini-ready')launchMiniStage()},MINI_READY_MS)
 }
-function storyBreak(){phase='mini-break';startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='mini-break')startMiniStage()},MINI_BREAK_MS)}
+function storyBreak(){phase='mini-break';q.arc.breakMs=qualityBreakDuration(q.arc.challenge);startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='mini-break')startMiniStage()},q.arc.breakMs)}
 /* Power-ups are committed before play, never after the result is known. */
 const CHAOS_POWERS={double:['⚡','Double Points','Double this game’s points. Use it once when you feel confident.'],shield:['🛡️','Suraksha Kavach','A minimum of 25 points for this game, even after a poor performance.'],risk:['🎲','All or Nothing','Stake 20 existing points; score 70+ to gain 40 bonus, otherwise lose 20.'],duel:['⚔️','Challenge Accepted','Challenge a player. If accepted, answer a separate quick bonus question for +20.']}
 function resetChaos(){for(let p of players){p.powers={used:[],armed:null,duel:null};delete p.powerResult}}
