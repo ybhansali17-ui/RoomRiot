@@ -261,3 +261,12 @@ body[data-game-theme="chairs"] .studio-play{background:radial-gradient(ellipse a
  .studio-play .pair-intro{padding:7px}
 }
 @media(prefers-reduced-motion:reduce){.game-demo *,.studio-receipt *,.quality-reveal *,.studio-play *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* Keep text contrast consistent through the countdown-to-play transition.
+   The accent changes with each game, never the entire page's base colour. */
+body:is([data-phase="ready"],[data-phase="intro"],[data-phase="play"],[data-phase="vote"],[data-phase="spy-vote"],[data-phase="mini-ready"],[data-phase="mini-break"],[data-phase="chair-break"]){background-color:#100e1a!important;transition:--glow .4s}
+body:is([data-phase="ready"],[data-phase="intro"],[data-phase="play"],[data-phase="vote"],[data-phase="spy-vote"],[data-phase="mini-ready"],[data-phase="mini-break"],[data-phase="chair-break"])::before{opacity:.45}
+body[data-phase="intro"] header,body[data-phase="intro"] footer{color:#c3bbd5}
+body[data-phase="intro"] .brand{color:#dbff60;text-shadow:0 2px #080711}
+body[data-phase="intro"] .brand b{color:#ff72b8}
+body[data-phase="play"] #clock.game-hud-clock{font-size:18px}
+@media(max-width:650px){body[data-phase="play"] #clock.game-hud-clock{font-size:15px}}
