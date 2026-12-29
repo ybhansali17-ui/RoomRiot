@@ -15,7 +15,7 @@ function miniCount(i){
  return difficultyRank()===0?3:difficultyRank()===2?5:3
 }
 function initMini(i,entry){
- q.arc={stage:0,total:miniCount(i),history:[],stageRows:[],challenge:null,buzzer:null,entry:entry||null,settings:riotSettings.difficulty}
+ q.arc={stage:0,total:miniCount(i),history:[],stageDetails:[],stageRows:[],challenge:null,buzzer:null,entry:entry||null,settings:riotSettings.difficulty}
  if(i===19||i===29)q.groups=groups(players.map(p=>p.name))
 }
 function miniChoices(item,type='quiz',sec=8){
@@ -62,8 +62,8 @@ function startMiniStage(){
  clearTimeout(timer);stopChairMusic()
  const a=q.arc
  if(a.stage>=a.total)return finishMiniGame()
- a.stage++;a.buzzer=null;a.challenge=makeMini(q.i,a.stage,{easy:0,normal:1,hard:2}[a.settings]??1);a.stageRows=[];a.distribution=[]
- q.sec=a.challenge.type==='buzzer'?5.5:a.challenge.sec;serial++;answers.clear();phase='play';startAt=Date.now();broadcast()
+ a.stage++;a.buzzer=null;a.buzzAt=null;a.challenge=effectiveChallenge(q.i,makeMini(q.i,a.stage,{easy:0,normal:1,hard:2}[a.settings]??1));a.stageRows=[];a.distribution=[]
+ q.sec=a.challenge.type==='buzzer'?a.challenge.buzzSec:a.challenge.sec;serial++;answers.clear();phase='play';startAt=Date.now();broadcast()
  const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='play')finishMiniStage()},q.sec*1000+200)
  if(role==='solo')for(const p of players.filter(x=>x.name!==me)){
   const c=a.challenge,delay=c.type==='buzzer'?500+Math.random()*1800:c.type==='reaction'?c.wait+250+Math.random()*800:c.reveal?c.reveal+600+Math.random()*1200:Math.min(c.sec*1000-400,700+Math.random()*2100)
@@ -103,12 +103,12 @@ function recordMini(name,data){
  const a=q.arc,c=a.challenge,now=Date.now()-startAt
  if(!Number.isFinite(data.ms)||data.ms<0||data.ms>q.sec*1000+500||now>q.sec*1000+350)return
  if(c.type==='buzzer'&&data.kind==='buzz'){
-  if(a.buzzer||now>5500)return
-  a.buzzer=name;q.sec=(now+5300)/1000;broadcast();clearTimeout(timer);const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='play')finishMiniStage()},5300);return
+  if(a.buzzer||now>c.buzzSec*1000)return
+  a.buzzer=name;a.buzzAt=Math.round(now);q.sec=(now+c.answerSec*1000)/1000;broadcast();clearTimeout(timer);const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='play')finishMiniStage()},c.answerSec*1000);return
  }
  if(c.type==='buzzer'&&name!==a.buzzer)return
  if(!miniValid(c,data.v))return
- answers.set(name,{v:data.v,ms:Math.round(data.ms)})
+ let meta=data.meta&&typeof data.meta==='object'?Object.fromEntries(['hits','combo','misses','step','raw'].filter(k=>Number.isFinite(data.meta[k])).map(k=>[k,Math.max(0,Math.min(1000,Math.round(data.meta[k])))])):null;answers.set(name,{v:data.v,ms:Math.round(data.ms),meta})
  if(c.type==='buzzer'||players.every(p=>answers.has(p.name)))finishMiniStage();else refresh()
 }
 function miniStageScores(c,people=players,ans=answers){
@@ -131,14 +131,14 @@ function miniStageScores(c,people=players,ans=answers){
    else if(t==='timeline'){attempt=c.key.length;correct=c.key.filter((x,j)=>x===v[j]).length;pts=Math.round(100*correct/attempt);label=correct+'/'+attempt+' in position'}
    else if(t==='double'){attempt=2;correct=v.filter(x=>c.key.includes(x)).length;pts=correct===2?speed():correct===1?35:0;label=correct+'/2 matched'}
    else {correct=String(v).toUpperCase()===String(c.key).toUpperCase()?1:0;pts=correct?(t==='buzzer'?100:speed()):0;label=t==='odd'?(correct?'Found it!':'Miss') : String(v)}
-  }return {name:p.name,points:Math.max(0,Math.min(100,pts)),label,correct,attempt,reaction}
+  }let detail=label;if(entry&&t==='tap'&&entry.meta)detail=(entry.meta.hits||0)+' hits · best combo '+(entry.meta.combo||0);if(entry&&t==='mango'&&entry.meta)detail=(entry.meta.hits||0)+' mangoes · '+(entry.meta.raw||0)+' raw points';if(entry&&t==='number'&&entry.meta)detail=Math.min(c.size,Math.max(0,(entry.meta.step||1)-1))+'/'+c.size+' correct taps';if(t==='near'&&entry)detail=entry.v+' · error '+Math.abs(entry.v-c.key);if(t==='echo'&&entry){let position=String(c.key).split('').filter((x,j)=>x.toUpperCase()===String(entry.v[j]||'').toUpperCase()).length;detail=position+'/'+String(c.key).length+' positions · '+entry.v} if(t==='duel'&&entry){let others=mine(q,p.name)?.members.filter(x=>x!==p.name&&people.some(y=>y.name===x))||[],w=0,l=0,d=0;for(let name of others){let v=ans.get(name)?.v;if(v===undefined){w++;continue}let result=[50,100,0][(c.options.indexOf(entry.v)-c.options.indexOf(v)+3)%3];if(result===100)w++;else if(result===50)d++;else l++}detail=entry.v+' · '+w+'W / '+l+'L / '+d+'D'}if(t==='buzzer'&&entry)detail=label+' · '+Math.round(entry.ms)+' ms from start';return {name:p.name,points:Math.max(0,Math.min(100,pts)),label,detail,correct,attempt,reaction}
  }).sort((a,b)=>b.points-a.points)}
 }
 function finishMiniStage(){
  if(phase!=='play'||!q?.arc)return
  clearTimeout(timer)
  const a=q.arc,c=a.challenge,sc=miniStageScores(c)
- a.stageRows=sc.rows;a.distribution=sc.distribution;a.history.push(sc.rows)
+ a.stageRows=sc.rows;a.distribution=sc.distribution;a.history.push(sc.rows);a.stageDetails??=[];let key=c.key,answer=c.type==='scene'?c.questions.map((x,i)=>(i+1)+'. '+x.key).join(' · '):c.type==='odd'?'Tile '+(key+1):c.type==='double'?'Portraits '+key.map(x=>x+1).join(' & '):Array.isArray(key)?key.join(' → '):key==null?(c.type==='target'?c.target/1000+'s':''):String(key);a.stageDetails.push({type:c.type,prompt:c.prompt,answer,distribution:sc.distribution,buzzer:a.buzzer,buzzAt:a.buzzAt})
  if(a.stage>=a.total)return finishMiniGame()
  phase='mini-break';startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='mini-break')startMiniStage()},1800)
 }
@@ -157,7 +157,7 @@ function miniBreak(g){
 }
 function miniSubmit(v){
  if(locked||miniLocal?.watch)return
- send({v,ms:Math.max(0,elapsed())})
+ const m=miniLocal;send({v,ms:Math.max(0,elapsed()),meta:m&&['tap','number','mango'].includes(m.c.type)?{hits:m.hits,combo:m.bestCombo,misses:m.misses,step:m.step,raw:m.raw}:null})
 }
 function miniRaw(data){
  if(role!=='player')recordMini(me,data)
@@ -216,7 +216,7 @@ function miniRenderBody(){
 }
 function miniSelect(j){if(locked||miniLocal.watch)return;let a=miniLocal.selected,i=a.indexOf(j);if(i>=0)a.splice(i,1);else if(a.length<2)a.push(j);miniRenderBody();ping(630,7)}
 function miniOrder(j){if(locked||miniLocal.watch)return;let v=miniLocal.c.options[j];if(!miniLocal.selected.includes(v))miniLocal.selected.push(v);miniRenderBody();ping(640,6)}
-function miniBuzz(){if(locked||miniLocal.watch||miniLocal.buzzed||state.q.arc.buzzer)return;miniLocal.buzzed=true;miniRaw({kind:'buzz',ms:Math.max(0,elapsed())});miniRenderBody()}
+function miniBuzz(){if(locked||miniLocal.watch||miniLocal.buzzed||state.q.arc.buzzer)return;miniLocal.buzzed=true;riotFx('buzzer');miniRaw({kind:'buzz',ms:Math.max(0,elapsed())});miniRenderBody()}
 function miniSignalTap(){if(locked||miniLocal.watch)return;miniSubmit(Math.max(0,Math.round(elapsed())))}
 function miniDrawPads(){
  const m=miniLocal,c=m.c,el=$('miniPads')
@@ -229,30 +229,30 @@ function miniDrawPads(){
 }
 function miniPad(j){
  const m=miniLocal,c=m.c;if(locked||m.watch||elapsed()>=c.sec*1000)return
- if(c.type==='number'){if(c.display[j]!==m.step){m.misses++;ping(150);return}m.step++;m.combo++;ping(450+m.step*25);if(m.step>c.size)return miniSubmit(Math.max(70,100-Math.round(elapsed()/(c.sec*1000)*20)-m.misses*2));miniDrawPads();return}
- if(j===m.target){m.combo++;m.raw+=c.type==='tap'?1+(m.combo%4===0?1:0):m.gold?20:10;ping(420+m.combo*21,6)}else{m.combo=0;m.raw=Math.max(0,m.raw-(c.type==='mango'?8:1));ping(130,0)}
+ if(c.type==='number'){if(c.display[j]!==m.step){m.misses++;riotFx('miss');return}m.step++;m.combo++;m.hits++;m.bestCombo=Math.max(m.bestCombo,m.combo);riotFx('tap',m.combo);if(m.step>c.size)return miniSubmit(Math.max(70,100-Math.round(elapsed()/(c.sec*1000)*20)-m.misses*2));miniDrawPads();return}
+ if(j===m.target){m.combo++;m.hits++;m.bestCombo=Math.max(m.bestCombo,m.combo);m.raw+=c.type==='tap'?1+(m.combo%4===0?1:0):m.gold?20:10;riotFx('tap',m.combo)}else{m.combo=0;m.misses++;m.raw=Math.max(0,m.raw-(c.type==='mango'?8:1));riotFx('miss')}
  m.target=pick(Array.from({length:c.size},(_,x)=>x).filter(x=>x!==m.target));m.gold=Math.random()<.19;miniDrawPads()
  if(m.raw>=c.goal)miniSubmit(100)
 }
 function renderMini(g,watch){
  const c=g.arc.challenge
- miniLocal={id:state.id,c,watch,revealed:!c.reveal||elapsed()>=c.reveal,selected:[],sceneAnswers:[],risky:false,buzzed:false,lastBuzz:g.arc.buzzer,raw:0,step:1,misses:0,combo:0,target:Math.floor(Math.random()*9),gold:false,lastMove:elapsed()}
+ miniLocal={id:state.id,c,watch,revealed:!c.reveal||elapsed()>=c.reveal,selected:[],sceneAnswers:[],risky:false,buzzed:false,lastBuzz:g.arc.buzzer,raw:0,step:1,misses:0,combo:0,hits:0,bestCombo:0,lastTick:4,target:Math.floor(Math.random()*9),gold:false,lastMove:elapsed()}
  if(g.arc.buzzer&&g.arc.buzzer!==me)miniLocal.buzzed=true
  miniRenderBody();miniTick();beat=setInterval(miniTick,40)
 }
 function syncMini(s){
  if(!miniLocal||miniLocal.id!==s.id||s.q?.arc?.challenge?.type!=='buzzer')return
- if(miniLocal.lastBuzz!==s.q.arc.buzzer){miniLocal.lastBuzz=s.q.arc.buzzer;miniRenderBody()}
+ if(miniLocal.lastBuzz!==s.q.arc.buzzer){miniLocal.lastBuzz=s.q.arc.buzzer;riotFx('buzzer');miniRenderBody()}
 }
 function miniTick(){
  const m=miniLocal;if(!m||!state?.q?.arc||state.id!==m.id)return
  const c=m.c,a=state.q.arc,t=elapsed(),left=Math.max(0,state.q.sec*1000-t)
  if($('clock'))$('clock').textContent=c.type==='target'?'…':c.type==='reaction'&&t<c.wait?'WAIT':c.type==='buzzer'&&!a.buzzer?'BUZZ':(left/1000).toFixed(1)+'s'
  if($('bar')){$('bar').hidden=c.type==='target'||c.type==='reaction'&&t<c.wait||c.type==='buzzer'&&!a.buzzer;$('bar').style.transform='scaleX('+left/(state.q.sec*1000)+')'}
- if(c.type==='reaction'&&$('miniSignal')){let sig=$('miniSignal'),cue=t>=c.wait?'GO':t>=c.fake&&t<c.fake+320?'FAKE':'WAIT';if(sig.dataset.cue!==cue){sig.dataset.cue=cue;sig.textContent=cue==='GO'?'GO!':cue==='FAKE'?'NOT YET!':'WAIT…';if(cue==='GO')ping(930,30)}}
- if(c.reveal&&!m.revealed&&t>=c.reveal){m.revealed=true;miniRenderBody()}
+ if(c.type==='reaction'&&$('miniSignal')){let sig=$('miniSignal'),cue=t>=c.wait?'GO':t>=c.fake&&t<c.fake+320?'FAKE':'WAIT';if(sig.dataset.cue!==cue){sig.dataset.cue=cue;sig.textContent=cue==='GO'?'GO!':cue==='FAKE'?'NOT YET!':'WAIT…';if(cue==='GO')riotFx('go');else if(cue==='FAKE')riotFx('miss')}}
+ if(c.reveal&&!m.revealed&&t>=c.reveal){m.revealed=true;riotFx('memory');miniRenderBody()}if(left>0&&Math.ceil(left/1000)<m.lastTick&&c.type!=='target'&&c.type!=='reaction'){m.lastTick=Math.ceil(left/1000);riotFx('last',m.lastTick)}
  if(c.type==='mango'&&t-m.lastMove>650&&!locked){m.lastMove=t;m.target=pick(Array.from({length:c.size},(_,j)=>j).filter(x=>x!==m.target));m.gold=Math.random()<.19;miniDrawPads()}
- if(left<=0){clearInterval(beat);if(m.watch||locked)return
+ if(left<=0){clearInterval(beat);riotFx('miss');if(m.watch||locked)return
   if(['tap','mango'].includes(c.type))miniSubmit(Math.min(100,Math.round(100*m.raw/c.goal)))
   else if(c.type==='number')miniSubmit(Math.max(0,Math.round(80*(m.step-1)/c.size-m.misses*2)))
   else if(c.type==='scene'&&m.sceneAnswers.length)miniSubmit(m.sceneAnswers)

@@ -120,27 +120,27 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 </style>
 <header><div class=brand onclick="home()">ROOM<b>RIOT</b>✷</div><nav><button class=quiet id=sound onclick="mute()">Sound on</button><button class=quiet onclick="home()" id=exitBtn hidden>Leave</button></nav></header>
 <main id=app></main><footer>Room Riot · Party arcade &nbsp; / &nbsp; <button class=link onclick="info.showModal()">Privacy & play rules</button></footer>
-<dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Supabase Realtime relays nicknames, drawings, replies, votes and scores. Names are hidden on voting cards, but the underlying messages include them. Anyone with the code can access room messages. Use this beta with trusted friends only. GitHub Pages serves the site, Google Fonts supplies typefaces and jsDelivr provides scripts. These services may keep technical logs.</p><p>The game keeps scores in your current browser tab’s session storage and writes no game records to a database. Results are shared in the room. Use Resume room after an accidental refresh. Closing your host session may end the game. Undercover secret messages are intended for each player, but room members could inspect the underlying messages. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
+<dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Supabase Realtime relays nicknames, drawings, replies, votes and scores. Names are hidden on voting cards, but the underlying messages include them. Anyone with the code can access room messages. Use this beta with trusted friends only. GitHub Pages serves the site, Google Fonts supplies typefaces and jsDelivr provides scripts. These services may keep technical logs.</p><p>The game keeps scores in your current browser tab’s session storage and writes no game records to a database. Completed party summaries are saved locally on this device in Party history. Results are shared in the room. Use Resume room after an accidental refresh. Closing your host session may end the game. Undercover secret messages are intended for each player, but room members could inspect the underlying messages. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
 <link rel="stylesheet" href="chairs.css?v=2">
-<script src="chairs.js?v=3"></script>
+<script src="chairs.js?v=7"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
 <link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-content.js?v=6"></script><script src="riot-arcade.js?v=6"></script><script src="riot-party.js?v=6"></script><script src="riot-spy.js?v=6"></script>
+<script src="riot-content.js?v=6"></script><script src="riot-show.js?v=7"></script><script src="riot-fx.js?v=7"></script><script src="riot-arcade.js?v=7"></script><script src="riot-party.js?v=7"></script><script src="riot-spy.js?v=7"></script><link rel="stylesheet" href="riot-v7.css?v=7">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let audioCtx,on=true,role='',conn,state,mode='mix',code='',me='',timer,beat,delay,toast
 function say(t){clearTimeout(toast);$('msg')?.remove();let d=document.createElement('div');d.id='msg';d.className='error';d.textContent=t;document.body.append(d);toast=setTimeout(()=>d.remove(),4500)}
-function home(){if(!role||confirm('Leave this game? Your seat will be released.')){if(role==='player')conn?.send({type:'leave'});riotForget();setTimeout(()=>location.assign(location.href.split('?')[0]),150)}}
-function ping(f=520,v=10){if(v)navigator.vibrate?.(v);if(!on)return;try{audioCtx??=new AudioContext();audioCtx.resume();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='triangle';o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.035);g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audioCtx.destination);o.start();o.stop(t+.17)}catch{}}
-function mute(){on=!on;$('sound').textContent=on?'Sound on':'Muted';if(on){ping();prepareChairMusic();if(state?.phase==='play'&&state.q?.i===24)startChairMusic(state.q)}else {stopChairMusic();stopInterlude()}if(on&&state)playInterlude(state.phase)}
+function home(){if(!role||confirm('Leave this game? Your seat will be released.')){if(role==='player')conn?.send({type:'leave'});role='';riotForget();setTimeout(()=>location.assign(location.href.split('?')[0]),150)}}
+function ping(f=520,v=10){if(v)navigator.vibrate?.(v);if(!on)return;try{audioCtx??=new AudioContext();audioCtx.resume();prepareRiotFx();let o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime;o.type='triangle';o.frequency.setValueAtTime(f*1.4,t);o.frequency.exponentialRampToValueAtTime(f,t+.035);g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(audioCtx.destination);o.start();o.stop(t+.17)}catch{}}
+function mute(){on=!on;$('sound').textContent=on?'Sound on':'Muted';if(on){ping();prepareChairMusic();if(state?.phase==='play'&&state.q?.i===24)startChairMusic(state.q)}else {stopChairMusic();stopInterlude();stopRiotFx()}if(on&&state)playInterlude(state.phase)}
 let lineup=[],pack='all',participate=true
 const icons=['⚡','🎨','🧐','🚦','🍒','🧠','🎯','🤔','🧩','⏱️','🐑','😂','🎬','🏏','🛺','🍿','🗳️','🔢','🔨','✊','🧮','👀','🎙️','🖍️','💃','🕵️','🖼️','👥','🎲','🤝','🔄','⚡']
 const india=[11,12,13,14,15,16],arcade=icons.map((_,i)=>i).filter(i=>i!=10)
 function landing(){glow("#ff529d");
 document.body.style.setProperty('--a','#dcff42')
 app.innerHTML=`<div class="hero pop"><small>✦ &nbsp; Party arcade &nbsp; • &nbsp; 2–20 players &nbsp; ✦</small><h1>Pick your <em>chaos!</em></h1></div>
-<div class="cards">${['Arcade shuffle','Rare dare'].map((t,i)=>`<button class="poster" onclick="setup('${i?'rare':'mix'}')"><div class="scene ${i?'sheep':'bolt'}"><span>${i?'40+ prompts':'31 games'}</span></div><div class=copy><h2>${t}</h2><p>${i?'Think differently. Score big when nobody copies your pick.':'Custom lineups, teams, reaction battles and seven new games.'}</p><b>${i?'Set up Rare Dare':'Choose your rounds'} <span>→</span></b></div></button>`).join('')}</div>
-<nav><button class=quiet onclick="joinForm()">Join with a code ↗</button><button class=quiet onclick="practice()">▶ Solo practice</button>${resumeButton()}</nav>`}
+<div class="cards">${['Arcade shuffle','Rare dare'].map((t,i)=>`<button class="poster" onclick="setup('${i?'rare':'mix'}')"><div class="scene ${i?'sheep':'bolt'}"><span>${i?'40+ prompts':'31 games'}</span></div><div class=copy><h2>${t}</h2><p>${i?'Think differently. Score big when nobody copies your pick.':'Custom lineups, teams, game-show reveals and sudden-death finales.'}</p><b>${i?'Set up Rare Dare':'Choose your rounds'} <span>→</span></b></div></button>`).join('')}</div>
+<nav><button class=quiet onclick="joinForm()">Join with a code ↗</button><button class=quiet onclick="practice()">▶ Solo practice</button><button class=quiet onclick="partyHistory()">🏆 Party history</button>${resumeButton()}</nav>`}
 function setup(m){partySetup(m)}
 function seat(b){participate=b;$('both').className=b?'hot':'';$('screen').className=b?'':'hot';$('hostName').hidden=!b;$('tip').textContent=b?'Play on this device and control the rounds. Friends join on their phones.':'Use this device as a shared scoreboard. At least two players must join.';ping()}
 const rare=`A Mumbai street snack|Vada pav|Pani puri|Bhel|Dabeli|Sev puri|Pav bhaji
@@ -280,7 +280,7 @@ function voting(){
  originals=new Map(answers);answers.clear();phase='vote';serial++
  let entries=[],tables=q.i==22?[{members:players.map(p=>p.name),word:q.prompt}]:q.groups
  tables.forEach((t,j)=>shuffle(t.members).forEach(name=>{if(originals.has(name))entries.push({name,j,v:originals.get(name)})}))
- q.entries=entries;q.tables=tables;q.sec=Math.max(22,tables.length*6,entries.length*2)
+ q.entries=entries;q.tables=tables;q.sec=paceTime(q.i,Math.max(22,tables.length*6,entries.length*2),Math.max(14,tables.length*4),120,'vote')
  q.hint=(players.length==2?'Two-player honour vote. Pick either entry.':q.i==22?'Tap the funniest reply. You can’t vote for yourself.':'Pick one drawing per table. You can’t choose your own drawing.')+' The top vote count earns 100. Other scores scale with votes.'
  startAt=Date.now()
  if(!entries.length)return finish()
@@ -312,7 +312,7 @@ function tally(){
  for(let ids of answers.values())for(let id of ids){let name=q.entries[id].name;votes.set(name,(votes.get(name)||0)+1)}
  let best=Math.max(1,...votes.values())
  results=players.map(p=>{let count=votes.get(p.name),points=Math.round(100*count/best),j=q.entries.findIndex(e=>e.name==p.name)
- p.score+=points;return {name:p.name,points,label:j<0?'No entry':'#'+(j+1)+' · '+count+(count==1?' vote':' votes'),entry:originals.get(p.name)}}).sort((a,b)=>b.points-a.points)
+ p.score+=points;return {name:p.name,points,label:j<0?'No entry':'#'+(j+1)+' · '+count+(count==1?' vote':' votes'),votes:count,entry:originals.get(p.name)}}).sort((a,b)=>b.points-a.points)
  delete q.entries;delete q.tables;originals.clear()
 }
 function standings(s,final=false){
@@ -411,14 +411,14 @@ if(!s){
 s.last=Date.now();let p=players.find(x=>x.name===s.name);if(p&&p.online===false){p.online=true;refresh()}
 if(d.type=='leave'){seats.delete(d.uid);players=players.filter(p=>p.name!=s.name);answers.delete(s.name);if(chairLeave(s.name))return;if(['play','vote','spy-vote'].includes(phase)&&answers.size==players.length)finish();else refresh()}
 if(d.type=='join')broadcast();if(d.type==='react'&&d.id===serial)recordReaction(s.name,d.emoji)
-if(d.type=='answer'&&d.id===serial)record(s.name,d.value)
+if(d.type==='ready'&&d.id===serial)recordReady(s.name);if(d.type=='answer'&&d.id===serial){if(phase==='tie-play')recordTie(s.name,d.value);else record(s.name,d.value)}
 }
 async function connect(){
 $('exitBtn').hidden=false;app.innerHTML='<h2>Connecting…</h2>';ping();prepareChairMusic()
 try{
 await load('@supabase/supabase-js@2.49.4/dist/umd/supabase.js')
-let client=newClient();inbox=client.channel('in-v6-'+code)
-bus=client.channel('riot-v6-'+code)
+let client=newClient();inbox=client.channel('in-v7-'+code)
+bus=client.channel('riot-v7-'+code)
 if(role=='host')await new Promise((ok,no)=>inbox.on('broadcast',{event:'input'},receive).subscribe(s=>s=='SUBSCRIBED'?ok():s=='CHANNEL_ERROR'||s=='TIMED_OUT'?no():0))
 else bus.on('broadcast',{event:'private'},({payload})=>{if(payload.uid===uid){spyPrivate.set(payload.id,payload.word);syncSpy()}}).on('broadcast',{event:'progress'},({payload})=>progress(payload)).on('broadcast',{event:'alive'},()=>last=Date.now()).on('broadcast',{event:'state'},({payload})=>{
 let d=clean(payload)
@@ -452,21 +452,21 @@ if(me&&!valid(me))return say('Use up to 14 letters, numbers, spaces or dashes.')
 players=me?[{name:me,score:0}]:[]
 if(!lineup.length)return say('Add at least one game.');if(players[0])assignTeam(players[0]);role='host';n=lineup.length;code=Array.from(crypto.getRandomValues(new Uint8Array(5)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');connect();load('qrcodejs@1.0.0/qrcode.min.js').then(qr).catch(()=>say('Use the room code to join.'))}
 function qr(){if(window.QRCode&&$('qr')){$('qr').innerHTML='';new QRCode($('qr'),{text:$('invite').value,width:256,height:256,correctLevel:QRCode.CorrectLevel.M})}}
-function lobby(){clearTimeout(timer);clearAuto();stopChairMusic();phase='lobby';round=0;results=[];q=null;answers.clear();players.forEach(p=>{p.score=0;delete p.stats});startAt=Date.now();broadcast()}
+function lobby(){clearTimeout(timer);clearAuto();stopChairMusic();phase='lobby';round=0;results=[];q=null;riotLedger=[];riotTie=null;answers.clear();players.forEach(p=>{p.score=0;delete p.stats});startAt=Date.now();broadcast()}
 function begin(){
 if(role=='host'&&players.length<2)return say('Waiting for 2 players.')
-if(riotSettings.teamCount>0&&new Set(players.map(p=>p.team)).size<2)return say('Assign players to at least 2 teams.');resetRiotPrompts();round=0
+if(riotSettings.teamCount>0&&new Set(players.map(p=>p.team)).size<2)return say('Assign players to at least 2 teams.');resetRiotPrompts();resetShow();round=0
 if(role=='solo')deck=chosen<0?shuffle(arcade).slice(0,n).map(i=>[i]):chosen==10?[[10,pick([...rare,...riotRare])]]:[[chosen]]
 else deck=lineup.map(x=>mode=='rare'?[10,x]:[x])
 next()}
 function next(){
 clearTimeout(timer);clearAuto();stopChairMusic();stopInterlude();originals.clear();serial++;answers.clear();results=[]
-if(role=='host'&&players.length<2&&round<n){lobby();say('Waiting for more players.');return}if(round>=n){q=null;phase='final';broadcast();return}
+if(role=='host'&&players.length<2&&round<n){lobby();say('Waiting for more players.');return}if(round>=n){return maybeTie()}
 let [i,r]=deck[round++],colors=['Red','Blue','Yellow','Green'],k=Math.floor(Math.random()*4),a=pick(quiz[i-6]||[[]])
 q={i,title:games[i][0],hint:games[i][1],sec:games[i][2],color:games[i][3]}
 if(isMini(i))initMini(i,r);else if(i===24)initChairs();else if(i===25)initSpy();else more(i)
-phase='intro';startAt=Date.now();broadcast();timer=setTimeout(()=>startGamePlay(i),5000)}
-function startGamePlay(i){if(i===24)return startChairStage(q.chair.original);if(i===25)return startSpyPlay();if(q.arc)return startMiniStage();phase='play';startAt=Date.now();broadcast()
+beginPreflight()}
+function startGamePlay(i){if(i===24)return startChairStage(q.chair.original);if(i===25)return startSpyPlay();if(q.arc)return startMiniStage();q.sec=paceTime(i,q.sec,10,120);phase='play';startAt=Date.now();broadcast()
  if(role==='solo')for(let p of players.slice(1)){let v=i===22?(p.name==='Pip'?'Ask me after my second chai.':'My CA told me to say nothing.'):botArt(p.name);answers.set(p.name,v)}
  timer=setTimeout(finish,q.sec*1000+1500)}
 function record(name,v){
@@ -511,48 +511,48 @@ p.score+=points;return {name:p.name,label,points}}).sort((a,b)=>b.points-a.point
 broadcast()}
 function progress(d){if(state&&d.id==state.id&&Array.isArray(d.done))view({...state,done:d.done})}
 function broadcast(){clearTimeout(batch);batch=null;
-updateRiotStats();scheduleAuto();let s={phase,round,n,code,q,players,results,id:serial,done:[...answers.keys()],elapsed:Math.max(0,Date.now()-(startAt||Date.now())),settings:{...riotSettings}}
-if(role==='host'){backupRiot();emit('state',{...s,q:publicQuestion(q,phase)});emitSpyWords()}
+ledgerRound();updateRiotStats();scheduleAuto();let s={phase,round,n,code,q,players,results,id:serial,done:[...answers.keys()],elapsed:Math.max(0,Date.now()-(startAt||Date.now())),settings:{...riotSettings},autoLeft:Math.max(0,autoUntil-Date.now()),ledger:riotLedger,tie:riotTie,session:riotSession}
+if(role==='host'){backupRiot();emit('state',{...s,ledger:phase==='final'?riotLedger:phase==='results'?riotLedger.slice(-8):[],q:publicQuestion(q,phase)});emitSpyWords()}
 view(s)}
 let epoch,locked=false,taps=0,timeout
 function board(s){return teamBoard(s)+'<div class=board>'+[...s.players].sort((a,b)=>b.score-a.score).map((p,i)=>`<div class=row><small>${1+s.players.filter(a=>a.score>p.score).length}</small> ${p.name}${p.name==me&&role!='solo'?' • You':''} ${teamTag(p)}${p.online===false?' · Away':''} ${s.phase=='play'&&s.done.includes(p.name)?'✓':''}<b>${p.score}</b></div>`).join('')+'</div>'}
 function view(s){
 let host=role=='host',same=state?.phase==s.phase&&state.id==s.id
-state=s;$('exitBtn').hidden=false
-if(same&&s.phase==='results'){if($('reactArea'))$('reactArea').innerHTML=partyReactions(s);return}
+const previousPhase=state?.phase;state=s;$('exitBtn').hidden=false
+if(same&&s.phase==='results'){showDeadline=performance.now()+(s.autoLeft??SHOW_RESULTS_MS);if($('reactArea'))$('reactArea').innerHTML=partyReactions(s);if($('ranks'))$('ranks').innerHTML=board(s);return}
+if(same&&s.phase==='ready'){syncReady(s);return}if(same&&s.phase==='tie-play'){if(s.done.includes(me))document.querySelectorAll('.tie-card .mini-options button').forEach(b=>b.disabled=true);return}
 if(same&&['intro','play','vote','spy-vote'].includes(s.phase)){
 if($('status'))$('status').textContent=s.done.length+' / '+s.players.length+' locked in'
 if($('ranks'))$('ranks').innerHTML=board(s);if(s.q?.i===24&&s.phase==='play')syncChairView(s);if(s.q?.arc)syncMini(s);if(s.q?.i===25)syncSpy();return}
-clearInterval(beat);clearTimeout(timeout);stopChairMusic();stopInterlude()
+clearInterval(beat);clearTimeout(timeout);clearShowUI();stopChairMusic();stopInterlude()
 let {phase:f,q:g,round:r,n:total}=s
 document.body.dataset.category=categoryOf(g?.i);document.body.dataset.chair=String(g?.i===24&&['play','chair-break'].includes(f))
 document.body.style.setProperty('--a',g?.color||'#dcff42')
 glow(g?.color||'#ffae3f');if(f!='lobby'&&f!='play')wash();document.body.setAttribute?.('data-phase',f);window.scrollTo?.(0,0);let invite=location.href.split(/[?#]/)[0]+'?join='+code
-let side=host?`<aside class=stack><small>${f=="lobby"?"Scan to join":"Room"} · ${code}</small><div id=qr></div>${f=='lobby'?'<input onclick="this.select()" id=invite readonly value="'+invite+'">':'<input id=invite hidden value="'+invite+'">'}<div id=ranks>${board(s)}</div>${f=='play'||f=='intro'||f=='vote'||f==='chair-break'||f==='mini-break'||f==='spy-vote'?'<button class=quiet onclick="next()">Skip round →</button>':''}<button class=quiet onclick="partyTV()">⛶ TV screen</button></aside>`:''
+let side=host?`<aside class=stack><small>${f=="lobby"?"Scan to join":"Room"} · ${code}</small><div id=qr></div>${f=='lobby'?'<input onclick="this.select()" id=invite readonly value="'+invite+'">':'<input id=invite hidden value="'+invite+'">'}<div id=ranks>${board(s)}</div>${f=='play'||f=='intro'||f=='ready'||f=='vote'||f==='chair-break'||f==='mini-break'||f==='spy-vote'?'<button class=quiet onclick="next()">Skip round →</button>':''}<button class=quiet onclick="partyTV()">⛶ TV screen</button></aside>`:''
 let part='',actions=''
-if(f=='lobby'){
+if(f==='ready'){part=readyMarkup(s)}else if(f==='tie-intro'||f==='tie-play'){part=tieMarkup(s)}else if(f=='lobby'){
 part=host?`<small>${me?"Playing as "+me:"Host only"} / ${total} rounds</small><h1>Room <em>${code}</em></h1><h3>${s.players.length} / 20 players</h3><p>${me?'You’re already in. Invite at least one friend.':'Invite two or more players to start.'} Scan the QR or share the room code.</p>${partyTeamControls(s)}<button class=hot onclick="begin()" ${s.players.length<2?'disabled':''}>${s.players.length<2?'Waiting for players…':'Start the party →'}</button>`:`<h2>You’re in, <em>${me}</em>!</h2><p>Waiting for the host to start.</p>${board(s)}`
 }else if(f=='final'){
 
-part= '<small>Final standings</small><h2>🏆 Champions</h2>'+teamBoard(s)+standings(s,true)+partyAwards(s);actions=host?'<button class=hot onclick="lobby()">Back to lobby</button>':role=='solo'?'<button class=hot onclick="role=\'\';practice()">Play another →</button>':'<p>Waiting for the host</p>'
-;[520,660,780,1040].forEach((x,i)=>setTimeout(()=>ping(x),120*i))
+part=finalShow(s);rememberParty(s);actions=host?'<button class=hot onclick="rematchRiot()">Rematch · same players →</button>':role=='solo'?'<button class=hot onclick="role=\'\';practice()">Play another →</button>':'<p>Waiting for the host</p>';riotFx('win')
 }else if(f=='results'){
-part=`<small>Round ${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><h2>${g.i==10?'Who stood alone?':g.i==16?'The room has voted!':g.i===24?(g.chair.winner?'🏆 '+safeText(g.chair.winner)+' wins Musical Chairs!':'Musical Chairs results'):g.title+' results'}</h2>${g.i===25?spyReveal(g):''}${g.arc?'<p>'+g.arc.total+' challenges · average points</p>':''}${standings(s)}<div id=reactArea>${partyReactions(s)}</div>`
-actions=role=='player'?'<p>Waiting for the host…</p>':`<button class=hot onclick="next()">${r==total?'Final scores':'Next round'} →</button><button class=quiet id=autoLabel onclick="toggleAuto()">${riotSettings.autoAdvance?'Pause auto-next (9s)':'Enable auto-next'}</button>`
-ping(440,35);flourish([554,660,880,1109])
-}else if(f==='mini-break'){part='<small>Round '+r+' / '+total+' · '+g.title+'</small>'+miniBreak(g)
+part=`<small>Round ${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><h2>${g.i==10?'Who stood alone?':g.i==16?'The room has voted!':g.i===24?(g.chair.winner?'🏆 '+safeText(g.chair.winner)+' wins Musical Chairs!':'Musical Chairs results'):g.title+' results'}</h2><div id=resultClock class=mini-note>${s.settings?.autoAdvance?'Next round soon':'Host controls next game'}</div>${scoreSwitcher()}<div id=reactArea>${partyReactions(s)}</div>`
+actions=role=='player'?'<p>Waiting for the host…</p>':`<button class=hot onclick="next()">${r==total?'Final scores':'Next round'} →</button><button class=quiet id=autoLabel onclick="toggleAuto()">${riotSettings.autoAdvance?'Pause auto-next':'Enable auto-next'}</button>`
+
+}else if(f==='mini-break'){part='<small>Round '+r+' / '+total+' · '+g.title+'</small>'+miniBreak(g);let mineRow=g.arc.stageRows.find(x=>x.name===me);riotFx(mineRow?.points>0?'coin':'miss')
 }else if(f==='chair-break'){
-part='<small>Round '+r+' / '+total+' · Musical Chairs</small>'+chairStageIntro(g)
+part='<small>Round '+r+' / '+total+' · Musical Chairs</small>'+chairStageIntro(g);riotFx('lock')
 }else if(f=='intro'){
-part=`<div class="flash stack"><small>${r==total?'Last round':'Round '+r+' / '+total}</small><div class=mascot>${icons[g.i]}</div><h2>${g.title}</h2><p>${g.hint}</p>${me?vs(g):""}<div class=big id=count>5</div></div>`
-let c=Math.max(1,Math.ceil(5-(s.elapsed||0)/1000));ping(420);beat=setInterval(()=>{if(--c>0){$('count').textContent=c;ping(410+(5-c)*62)}else clearInterval(beat)},1000)
+part=countdownMarkup(s)
 }else{
 ballot=[];locked=false;taps=0;epoch=performance.now()-(s.elapsed||0)
-part=g.i===24?'<div class=row><small>Musical Chairs · Stage '+g.chair.stage+(g.chair.retry?' · Replay':'')+'</small><em id=clock>♫ LIVE</em></div><div class=bar hidden id=bar></div><div id=play class=stack></div><small id=status></small>':`<div class=row><small>${r} / ${total} · ${g.title}</small><em id=clock></em></div><div class=bar id=bar></div>${g.arc?'':'<h3>'+g.hint+'</h3>'}<div id=play class=stack></div><small id=status>${s.done.length} / ${s.players.length} locked in</small>`
+part=g.i===24?'<div class=row><small>Musical Chairs · Stage '+g.chair.stage+(g.chair.retry?' · Replay':'')+'</small><em id=clock>♫ LIVE</em></div><div class=bar hidden id=bar></div><div id=play class=stack></div><small id=status></small>':`<div class=row><small>${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><em id=clock></em></div><div class=bar id=bar></div>${g.arc?'':'<h3>'+g.hint+'</h3>'}<div id=play class=stack></div><small id=status>${s.done.length} / ${s.players.length} locked in</small>`
 }
 app.innerHTML=`<div class="${host?'stage':'narrow'}"><section class="stack pop">${part}${actions}</section>${side}</div>`
 if(host&&f=='lobby')qr()
-playInterlude(f);if(f=='play'||f=='vote'||f==='spy-vote'){
+playInterlude(f);if(f==='ready')startReadyUI(s);if(f==='intro')startCountdownUI(s);if(f==='tie-intro'||f==='tie-play')startTieUI(s);if(f==='results')initRoundShow(s);if(f=='play'||f=='vote'||f==='spy-vote'){
+ if(f==='play'){if(previousPhase==='intro'&&g.i!==3&&g.i!==24)riotFx('go');else if(g.i!==24&&g.i!==3)riotFx('game',g.i)}else riotFx('lock');
  if(s.q?.i===24&&f==='play')renderChairs(s.q,host&&!me)
  else if(me&&s.done.includes(me)){$('play').innerHTML='<h2>Locked in ✓</h2>';locked=true}
  else if(s.q?.arc)renderMini(s.q,host&&!me)
@@ -567,9 +567,9 @@ for(let j=0;j<40;j++){let spark=document.createElement('i');spark.className='spa
 function send(v){
 if(locked||!['play','vote','spy-vote'].includes(state.phase))return
 if(elapsed()>state.q.sec*1000+250)return
-locked=true;clearInterval(beat);clearTimeout(timeout);ping(730,28)
+locked=true;clearInterval(beat);clearTimeout(timeout);riotFx('lock')
 $('play').innerHTML='<div class="pop"><div class=mascot>💫</div><h2><em>Locked in ✓</em></h2><p>Waiting for the room…</p></div>'
-flourish([880,1175])
+
 if(role!='player')record(me,v);else{
  let id=state.id,data={type:'answer',id,value:v}
  conn.send(data)
@@ -579,7 +579,6 @@ function elapsed(){return Math.round(performance.now()-epoch)}
 function tap(){if(elapsed()>6000||locked)return;$('mash').textContent=++taps;$('mash').animate?.([{transform:'scale(.95)'},{transform:'scale(1)'}],100);ping(320+taps*9,6)}
 function play(g,host){
 let i=g.i,el=$('play')
-ping(960,35)
 let h=g.prompt?`<h2 style="color:${g.ink||'inherit'}">${g.prompt}</h2>`:''
 if(i==11)h='<div class=memes role=img aria-label="Meme reaction" style="background-position:'+(g.picture%2*100)+'% '+(Math.floor(g.picture/2)*100)+'%"></div>'
 if(state.phase=='vote')h=gallery(g,host)
@@ -600,7 +599,7 @@ let tick=4
 let fired=false
 beat=setInterval(()=>{
 let left=Math.max(0,g.sec*1000-elapsed())
-if(i!=9&&left>0&&Math.ceil(left/1000)<tick){tick=Math.ceil(left/1000);$('clock').className='urgent';ping(250+tick*65,8)}
+if(i!=9&&left>0&&Math.ceil(left/1000)<tick){tick=Math.ceil(left/1000);$('clock').className='urgent';riotFx('last',tick)}
 if(i!=9){$('clock').textContent=(left/1000).toFixed(1)+'s';$('bar').style.transform='scaleX('+left/(g.sec*1000)+')'}else $('bar').hidden=true
 if(i==3&&!fired&&elapsed()>=g.wait){fired=true;ping(880);if(!host){$('signal').classList.add('hot');$('signal').textContent='GO!'}}
 if(left==0){clearInterval(beat);if(!host&&state.phase=='vote')send(ballot);else if(!host&&i==23)submitArt();else if(!host&&i==22&&$('reply').value.trim())send($('reply').value.trim());else if(!host&&[0,17,18].includes(i))send(taps);else if(!host){locked=true;el.innerHTML='<h2>Time!</h2>'}}

@@ -1,6 +1,6 @@
 /* Musical Chairs: a complete elimination game within one arcade round. */
 const CHAIR_CLAIM_MS=3800
-let chairBufferPromise,chairMusicSource,chairMusicEpoch=0,chairPending=-1
+let chairBufferPromise,chairMusicSource,chairMusicEpoch=0,chairPending=-1,chairFxDone=false
 function prepareChairMusic(){
  if(!audioCtx)return Promise.resolve(null)
  if(!chairBufferPromise)chairBufferPromise=fetch('chair-party.mp3?v=1').then(r=>{if(!r.ok)throw Error('Track unavailable');return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(()=>null)
@@ -26,7 +26,7 @@ async function startChairMusic(g){
  }catch{}
 }
 function initChairs(){
- q.chair={original:players.map(p=>p.name),active:[],stage:0,retry:0,claims:[],outcomes:[],history:[],winner:null,musicOffset:0}
+ q.chair={original:players.map(p=>p.name),active:[],stage:0,retry:0,claims:[],outcomes:[],history:[],claimHistory:[],winner:null,musicOffset:0}
 }
 function startChairStage(names,retry=0){
  clearTimeout(timer);stopChairMusic()
@@ -37,7 +37,7 @@ function startChairStage(names,retry=0){
  if(!retry)c.stage++
  c.retry=retry;c.claims=Array(active.length-1).fill(null);c.outcomes=[];c.nextActive=[]
  c.musicOffset=Math.random()*18;c.angle=Math.random()*360;c.direction=Math.random()<.5?-1:1
- q.wait=5200+Math.floor(Math.random()*4900);q.sec=(q.wait+CHAIR_CLAIM_MS)/1000
+ q.wait=5200+Math.floor(Math.random()*4900);if(typeof paceTime==='function'){let centre=paceTime(24,7.65,4,45)*1000;q.wait=Math.round(Math.max(3000,centre*(.70+Math.random()*.60)))}q.sec=(q.wait+CHAIR_CLAIM_MS)/1000
  serial++;answers.clear();phase='play';startAt=Date.now();broadcast()
  const id=serial
  timer=setTimeout(()=>{if(serial===id&&phase==='play')finishChairStage()},q.sec*1000+150)
@@ -62,7 +62,7 @@ function recordChair(name,v){
  if(v.at<q.wait||hostElapsed<q.wait-100)status='early'
  else if(c.claims[v.seat]!==null){status='taken';owner=c.claims[v.seat]}
  else {status='safe';c.claims[v.seat]=name}
- const outcome={name,seat:v.seat,status,owner}
+ const outcome={name,seat:v.seat,status,owner,reaction:status==='safe'?Math.max(0,Math.round(hostElapsed-q.wait)):null,stage:c.stage};c.claimHistory??=[];c.claimHistory.push(outcome)
  answers.set(name,outcome);c.outcomes.push(outcome)
  if(c.active.every(p=>answers.has(p)))finishChairStage()
  else broadcast()
@@ -131,7 +131,7 @@ function chairStageIntro(g){
 }
 function renderChairs(g,host){
  const c=g.chair,n=c.claims.length,canPlay=!host&&c.active.includes(me)
- chairPending=-1;locked=!canPlay
+ chairPending=-1;locked=!canPlay;chairFxDone=false
  $('play').innerHTML='<div class="chair-meta"><span>🪑 '+n+' '+(n===1?'chair':'chairs')+'</span><span>👥 '+c.active.length+' still in</span></div><div id="chairArena" class="chair-arena" data-cue="dance"><div class="chair-lights"></div><div id="chairRing" class="chair-ring">'+c.claims.map((owner,j)=>{
   const a=j*2*Math.PI/n
   return '<button class="chair-seat" id="seat'+j+'" type="button" aria-label="Chair '+(j+1)+'" '+(!canPlay?'disabled':'')+' style="left:'+(50+39.5*Math.sin(a))+'%;top:'+(50-39.5*Math.cos(a))+'%;--seat-size:'+Math.min(19,224/n)+'cqi" onpointerdown="if(event.isPrimary&amp;&amp;event.button===0)chairTap('+j+')" onclick="chairTap('+j+')"><span class="chair-emoji">🪑</span><small>'+(j+1)+'</small></button>'
@@ -167,6 +167,7 @@ function syncChairView(s){
   b.title=owner?'Claimed by '+owner:'Chair '+(j+1)
  })
  if(own){
+  if(!chairFxDone){chairFxDone=true;riotFx(own.status==='safe'?'coin':'miss')}
   locked=true
   const msg=$('chairMessage')
   msg.classList.toggle('safe',own.status==='safe');msg.classList.toggle('out',own.status!=='safe')
@@ -186,7 +187,7 @@ function chairTick(g){
  ring.style.transform='rotate('+angle+'deg)';ring.style.setProperty('--counter',-angle+'deg')
  if(t>=g.wait&&arena.dataset.cue==='dance'){
   arena.dataset.cue='sit';arena.dataset.music='stopped';stopChairMusic();$('chairCue').textContent='SIT!';$('chairCueSub').textContent='Tap a chair'
-  if(navigator.vibrate)navigator.vibrate(45)
+  riotFx('buzzer');if(navigator.vibrate)navigator.vibrate(45)
  }
  if($('clock'))$('clock').textContent=t<g.wait?'♫ LIVE':Math.max(0,(g.sec*1000-t)/1000).toFixed(1)+'s'
  if(t>=g.sec*1000){
