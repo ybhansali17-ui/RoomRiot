@@ -127,7 +127,7 @@ function applyChaosResults(){
 function clearUnusedChaos(){for(let p of players)if(p.powers?.armed)p.powers.armed=null}
 function chaosPlayerStats(s){return s.settings?.chaos?'<p class=mini-note>⚡ Chaos Mode · scores include optional power-up bonuses or stakes.</p>':''}
 function rivalComment(s){let rows=rankedPlayers(s.players),ledger=(s.ledger||[]).filter(r=>!r.skipped),a=ledger.at(-1),b=ledger.at(-2);if(!a||!rows.length)return '';let messages=[],gap=rows[0].score-(rows[1]?.score||0);
- for(let p of rows){let streak=0;for(let r of [...ledger].reverse()){let x=r.scores.find(x=>x.name===p.name),top=Math.max(0,...r.scores.map(x=>x.points));if(top>0&&x?.points===top&&r.scores.filter(x=>x.points===top).length===1)streak++;else break}if(streak>=2)messages.push('🔥 '+p.name+' has won '+streak+' games in a row!')}
+ for(let p of rows){let streak=0;for(let r of [...ledger].reverse()){let x=r.scores.find(x=>x.name===p.name),top=Math.max(0,...r.scores.map(x=>x.points));if(top>0&&x?.points===top&&r.scores.filter(x=>x.points===top).length===1)streak++;else break}streak=p.stats?.soloStreak??streak;if(streak>=2)messages.push('🔥 '+p.name+' has won '+streak+' games in a row!')}
  if(b&&a.scores.find(x=>x.rank===1)?.name!==b.scores.find(x=>x.rank===1)?.name&&rows[0].rank===1&&gap>0)messages.push('👑 '+rows[0].name+' has taken the lead!');
  let jump=a.scores.filter(x=>x.prev-x.rank>=2).sort((x,y)=>(y.prev-y.rank)-(x.prev-x.rank))[0];if(jump)messages.push('📈 '+jump.name+' climbed '+(jump.prev-jump.rank)+' places!');
  if(rows[1])messages.push(gap===0?'⚔️ '+rows[0].name+' and '+rows[1].name+' are tied at the top!':gap<=30?'⚔️ '+rows[0].name+' vs '+rows[1].name+' · only '+gap+' pts apart!':'🏁 '+rows[0].name+' leads by '+gap+' points.');
