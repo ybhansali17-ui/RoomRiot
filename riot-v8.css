@@ -31,3 +31,9 @@ body[data-phase="play"] .stage>section.pop,body[data-phase="play"] .narrow>secti
 body[data-category=World]{background-image:radial-gradient(ellipse at 25% 0%,#165a7788,transparent 60%),radial-gradient(ellipse at 80% 100%,#3f327e88,transparent 60%)}
 .mini-form label{display:grid;gap:7px;font-size:14px;font-weight:800;text-align:left;color:#eee7ff}
 #buzzerButton:disabled{background:#423957;color:#ddd2ea;box-shadow:0 5px #171024;text-shadow:none}
+/* A start cue is functional UI, so never hide its first beat behind a transition. */
+body[data-phase=mini-ready] .pop,body[data-phase=intro] .pop,body[data-phase=tie-intro] .pop,body[data-phase=chair-break] .pop,body[data-phase=play] .pop{animation:none!important}
+body[data-phase=mini-ready]{background-color:#14101f;background-image:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--a) 20%,transparent),transparent 65%)}
+body[data-phase=mini-ready] #miniReadyCount.count-burst{animation:ready-beat .18s ease-out!important}
+@keyframes ready-beat{from{opacity:1;transform:scale(1.12)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){body[data-phase=mini-ready] #miniReadyCount.count-burst{animation:none!important}}

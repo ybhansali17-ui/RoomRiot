@@ -125,7 +125,7 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 <script src="chairs.js?v=8"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
 <link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-show.js?v=8"></script><script src="riot-fx.js?v=8"></script><script src="riot-arcade.js?v=8"></script><script src="riot-party.js?v=8"></script><script src="riot-spy.js?v=8"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8">
+<script src="riot-content.js?v=8"></script><script src="riot-expansion.js?v=8"></script><script src="riot-show.js?v=8"></script><script src="riot-fx.js?v=8"></script><script src="riot-arcade.js?v=8"></script><script src="riot-party.js?v=8"></script><script src="riot-spy.js?v=8"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let audioCtx,on=true,role='',conn,state,mode='mix',code='',me='',timer,beat,delay,toast
@@ -538,7 +538,7 @@ clearInterval(beat);clearTimeout(timeout);clearShowUI();stopChairMusic();stopInt
 let {phase:f,q:g,round:r,n:total}=s
 document.body.dataset.category=categoryOf(g?.i);document.body.dataset.chair=String(g?.i===24&&['play','chair-break'].includes(f))
 document.body.style.setProperty('--a',g?.color||'#dcff42')
-glow(g?.color||'#ffae3f');if(f!='lobby'&&f!='play')wash();document.body.setAttribute?.('data-phase',f);window.scrollTo?.(0,0);let invite=location.href.split(/[?#]/)[0]+'?join='+code
+glow(g?.color||'#ffae3f');if(!['lobby','play','mini-ready','intro','tie-intro','chair-break'].includes(f))wash();document.body.setAttribute?.('data-phase',f);window.scrollTo?.(0,0);let invite=location.href.split(/[?#]/)[0]+'?join='+code
 let side=host?`<aside class=stack><small>${f=="lobby"?"Scan to join":"Room"} · ${code}</small><div id=qr></div>${f=='lobby'?'<input onclick="this.select()" id=invite readonly value="'+invite+'">':'<input id=invite hidden value="'+invite+'">'}<div id=ranks>${board(s)}</div>${f=='play'||f=='intro'||f=='ready'||f=='vote'||f==='chair-break'||f==='mini-break'||f==='mini-ready'||f==='spy-vote'?'<button class=quiet onclick="next()">Skip round →</button>':''}<button class=quiet onclick="partyTV()">⛶ TV screen</button></aside>`:''
 let part='',actions=''
 if(f==='ready'){part=readyMarkup(s)}else if(f==='tie-intro'||f==='tie-play'){part=tieMarkup(s)}else if(f=='lobby'){
