@@ -5,8 +5,8 @@ const riotCategories=[['Reflex',[0,1,2,3,9,17,18,24,31,50]],['Brain',[4,5,6,7,8,
 const categoryOf=i=>riotCategories.find(([_,a])=>a.includes(i))?.[0]||'Party'
 const riotPresets={all:null,family:[6,7,8,12,14,16,21,22,24,26,34,38,40,42,43,44,45,46,47,48,50],quick:[0,1,2,4,7,8,17,19,20,34,35,36,42,48,50],party:[11,16,19,22,23,24,25,29,40,10,28,41,42,43,44,45,46,47,48,49,50],desi:[11,12,13,14,15,16,42,46],social:[19,22,23,25,29,10,16,40,41,43,44,45,46,47,49],brain:[4,5,6,7,8,20,21,26,27,30,32,33,34,35,36,37,38,39,48],reflex:[0,1,2,3,9,17,18,24,31,50],chairs:[24]}
 /* Social matching/majority and anonymous voting need at least three real people.
-   A two-person prediction in Room Meter remains meaningful and is retained. */
-const RIOT_GROUP_ONLY=new Set([10,16,22,23,25,29,41,43,44,46,47,49])
+   Room Median needs three estimates to avoid a guaranteed two-player tie. */
+const RIOT_GROUP_ONLY=new Set([10,16,22,23,25,29,40,41,43,44,46,47,49])
 function minPlayersForGame(i){return RIOT_GROUP_ONLY.has(i)?3:2}
 function gameSupportsPlayers(i,count){return count>=minPlayersForGame(i)}
 function activePartyCount(ps=players){return ps.filter(p=>p.online!==false).length}
@@ -94,7 +94,7 @@ function publicQuestion(g,f){
  let out=JSON.parse(JSON.stringify(source))
  if(f!=='results'){
   delete out.key
-  if(out.arc){if(out.arc.challenge&&f==='mini-ready'){const c=out.arc.challenge;out.arc.challenge={type:c.type,target:c.type==='target'?c.target:undefined,reverse:c.reverse,sec:c.sec,reveal:c.reveal}}else if(out.arc.challenge&&f!=='mini-break'){delete out.arc.challenge.key;delete out.arc.challenge.author;delete out.arc.challenge.explain;out.arc.challenge.questions?.forEach(x=>delete x.key)}}
+  if(out.arc){if(out.arc.challenge&&f==='mini-ready'){const c=out.arc.challenge;out.arc.challenge={type:c.type,target:c.type==='target'?c.target:undefined,reverse:c.reverse,sec:c.sec,reveal:c.reveal}}else if(out.arc.challenge&&f!=='mini-break'){delete out.arc.challenge.key;delete out.arc.challenge.author;delete out.arc.challenge.explain;delete out.arc.challenge.typical;out.arc.challenge.questions?.forEach(x=>delete x.key)}}
   if(out.tie)delete out.tie.key;if(out.chaosDuel&&!out.chaosDuel.completed)delete out.chaosDuel.key
   if(out.spy){delete out.spy.assigned;delete out.spy.word;delete out.spy.other;delete out.spy.undercover}
  }

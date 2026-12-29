@@ -41,3 +41,67 @@
 @media(prefers-reduced-motion:reduce){.ceremony-row,.final-reveal.revealed,.wrapped-card,.wrapped-voice{animation:none!important}}
 .chaos-duel{text-align:center;padding:18px;background:radial-gradient(ellipse at top,#4e2858,#241f38 72%);border:1px solid #eea5ff77;border-radius:24px}.chaos-duel>small{color:#efb5ff;font-weight:900;letter-spacing:.08em;font-size:11px}.chaos-duel h2{margin:10px 0;font-size:clamp(22px,4vw,34px)}.duel-pairs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.duel-pairs span{background:#ffffff12;padding:6px 9px;border-radius:9px;color:#ffdf9d;font-weight:900}.chaos-duel .big{font-size:48px;color:#eaff9b;margin:7px 0}
 .ceremony-focus{display:flex;justify-content:center;gap:9px;align-items:center;background:#ffffff10;border-radius:13px;padding:12px;margin:8px 0 10px;font-weight:900;font-size:clamp(17px,3vw,25px);color:#fff0b0;min-height:47px}.ceremony-focus span{font-size:13px;color:#eddc9d}.ceremony-focus b{color:#ffe572}.award-play{font-size:11px!important;line-height:1.2!important;padding:7px 9px!important;margin-top:3px!important;text-align:left!important;white-space:normal!important;box-shadow:none!important;color:#f0e8ff!important}
+
+/* V15: shared sprite artwork, one-answer median and realistic matching portraits */
+.game-art{display:inline-block;aspect-ratio:1;width:1.35em;vertical-align:-.22em;background-repeat:no-repeat;background-position:var(--art-x) var(--art-y);border-radius:15%;flex-shrink:0}
+.art-object{background-image:url('riot-assets/objects-v15.webp');background-size:600% 600%;background-color:#0b1824}
+.art-prop{background-image:url('riot-assets/props-v15.webp');background-size:400% 300%;background-color:#0b1824}
+.art-pair{background-image:url('riot-assets/pairs-v15.webp');background-size:600% 400%;background-color:#0c1127}
+.art-glyph{background-size:800% 700%}
+.art-glyph-0{background-image:url('riot-assets/glyphs-v15-0.webp')}
+.art-glyph-1{background-image:url('riot-assets/glyphs-v15-1.webp')}
+.art-glyph-2{background-image:url('riot-assets/glyphs-v15-2.webp')}
+.art-glyph-3{background-image:url('riot-assets/glyphs-v15-3.webp')}
+.art-glyph-4{background-image:url('riot-assets/glyphs-v15-4.webp')}
+.art-glyph-5{background-image:url('riot-assets/glyphs-v15-5.webp')}
+.art-glyph-6{background-image:url('riot-assets/glyphs-v15-6.webp')}
+.art-glyph-7{background-image:url('riot-assets/glyphs-v15-7.webp')}
+.mini-question .game-art{width:2.15em;margin:2px;vertical-align:middle;border-radius:10px}
+.mini-question:has(.game-art){line-height:1.5}
+.mini-options button .game-art{width:2em;margin:2px 3px;vertical-align:middle}
+.odd-grid button{min-height:0!important;padding:3px!important;overflow:hidden;background:#101c29!important}
+.odd-grid button .game-art{width:100%;margin:0;display:block;border-radius:8px}
+.memory:not(.digits) b{aspect-ratio:1.1;display:grid;place-items:center;padding:3px;min-height:0;overflow:hidden}
+.memory b .game-art{width:100%;max-width:76px;display:block}
+.memory.room-grid b .game-art{max-width:80px}
+.mini-pads button .game-art{display:block;width:min(100%,80px);margin:auto;border-radius:10px}
+.mini-pads button:has(.art-prop){background:#122131}
+.mini-pads button.active:has(.art-prop){background:#122131;border-color:#ffe67c;box-shadow:0 0 18px #ffe67c73,0 3px #080710}
+.pattern-answer .game-art{width:1.25em}
+.pair-intro{display:flex;gap:8px;align-items:center;text-align:left;background:#ffffff0a;border:1px solid #ffffff20;border-radius:12px;padding:10px}
+.pair-intro>span{font-weight:900;white-space:nowrap;color:var(--a)}
+.pair-intro small{letter-spacing:0;text-transform:none;color:#bbb4ca}
+.portrait-v15{gap:7px}
+.portrait-v15 button{padding:2px;min-width:0;border-radius:12px;overflow:hidden}
+.portrait-v15 .paired-face{display:block;width:100%;border-radius:8px}
+.portrait-v15.pair-hard .paired-face{filter:saturate(.15)}
+.portrait-v15 button.selected .paired-face{filter:none}
+.portrait-v15 button.selected{outline:3px solid var(--a);outline-offset:2px}
+.portrait-v15 button span:last-child{font-size:11px;line-height:1;padding:4px 5px}
+.pair-reveal{width:100%;display:grid;gap:6px;justify-items:center}
+.pair-reveal>div{display:flex;gap:8px;justify-content:center}
+.pair-reveal .game-art{width:clamp(54px,15vw,112px);border:2px solid var(--a)}
+.pair-reveal strong{font-size:12px;color:var(--a)}
+.outlier-reveal{display:flex;align-items:center;gap:10px}
+.outlier-reveal .game-art{width:72px}
+.median-art{margin:auto;width:90px}
+.median-art .game-art{width:100%;display:block;border-radius:14px}
+.median-help{background:#ffffff0a;border:1px solid #ffffff1f;padding:12px;border-radius:16px;text-align:center}
+.median-help strong{color:var(--a);font-size:17px}
+.median-help p{font-size:13px;margin:5px 0 0;line-height:1.4}
+.median-form input{font-variant-numeric:tabular-nums;text-align:center;letter-spacing:0;font-size:28px;min-height:62px}
+.median-form label{font-size:14px;color:white;text-align:left;display:grid;gap:7px;font-weight:800}
+.median-form label span{color:var(--a);display:inline}
+.median-reveal{display:grid;gap:10px;width:100%;background:#ffffff09;border:1px solid #ffffff28;padding:14px;border-radius:18px;text-align:center}
+.median-reveal>strong{font:900 clamp(26px,6vw,46px) "Archivo Black",sans-serif;color:var(--a)}
+.median-reveal>strong em{font:800 13px Nunito,sans-serif;color:#d5cce7}
+.median-values{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.median-values span{background:#25243c;border:1px solid #ffffff20;padding:7px 10px;border-radius:9px;font-weight:800}
+.median-values .closest-value{background:var(--a);color:#151021;border-color:var(--a)}
+.chair-seat .chair-emoji{display:block;line-height:0;width:75%}
+.chair-seat .chair-emoji .game-art{width:100%;border-radius:12%}
+.chair-dancer .game-art{width:clamp(48px,13cqi,120px);display:block;margin:auto;border-radius:20%;animation:none!important}
+.chair-seat.claimed .chair-emoji .game-art{opacity:.55}
+@media(max-width:450px){.portrait-v15.cols-5{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.portrait-v15 button span:last-child{right:3px;bottom:3px;font-size:9px;padding:3px 4px}.mini-options button .game-art{width:1.85em}.odd-grid button{padding:2px!important}.memory b .game-art{max-width:64px}}
+.odd-grid .art-flipped .game-art{transform:scaleX(-1)}
+.missing-picks button .game-art{width:clamp(38px,10vw,68px)}

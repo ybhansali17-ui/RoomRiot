@@ -122,10 +122,10 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 <main id=app></main><footer>Room Riot · Party arcade &nbsp; / &nbsp; <button class=link onclick="info.showModal()">Privacy & play rules</button></footer>
 <dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Supabase Realtime relays nicknames, drawings, replies, votes and scores. Names are hidden on voting cards, but the underlying messages include them. Anyone with the code can access room messages. Use this beta with trusted friends only. GitHub Pages serves the site, Google Fonts supplies typefaces and jsDelivr provides scripts. These services may keep technical logs.</p><p>The game keeps scores in your current browser tab’s session storage and writes no game records to a database. Completed party summaries are saved locally on this device in Party history. Results are shared in the room. Use Resume room after an accidental refresh. Closing your host session may end the game. Undercover secret messages are intended for each player, but room members could inspect the underlying messages. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
 <link rel="stylesheet" href="chairs.css?v=2">
-<script src="chairs.js?v=12"></script>
+<script src="chairs.js?v=15"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
-<link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-content.js?v=14.1"></script><script src="riot-expansion.js?v=14"></script><script src="riot-social-fun.js?v=14"></script><script src="riot-show.js?v=14.1"></script><script src="riot-fx.js?v=12"></script><script src="riot-arcade.js?v=14"></script><script src="riot-party.js?v=14"></script><script src="riot-spy.js?v=12"></script><script src="riot-upgrade.js?v=14.1"></script><script src="riot-guide.js?v=14"></script><script src="riot-memes.js?v=14"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=14">
+<link rel="preload" as="image" href="riot-assets/objects-v15.webp"><link rel="preload" as="image" href="riot-assets/pairs-v15.webp"><link rel="preload" as="image" href="riot-assets/props-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-0.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-1.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-2.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-3.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-4.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-5.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-6.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-7.webp"><link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
+<script src="riot-glyph-map.js?v=15"></script><script src="riot-v15-content.js?v=15"></script><script src="riot-content.js?v=14.1"></script><script src="riot-expansion.js?v=15"></script><script src="riot-social-fun.js?v=14"></script><script src="riot-show.js?v=15"></script><script src="riot-fx.js?v=12"></script><script src="riot-arcade.js?v=15"></script><script src="riot-party.js?v=15"></script><script src="riot-spy.js?v=12"></script><script src="riot-upgrade.js?v=15"></script><script src="riot-guide.js?v=15"></script><script src="riot-memes.js?v=14"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=15">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function setRoomText(el,value){if(el&&el.textContent!==String(value))el.textContent=String(value)}
@@ -169,9 +169,9 @@ A holiday destination|Bali|Goa|Dubai|Paris|Tokyo|London`.split('\n').map(s=>s.sp
 const games=[
 ['Tap storm','Tap the lightning button as many times as you can in 6 seconds. Each tap earns 2 points, up to 100.',6,'#ff995f'],
 ['Ink trick','Choose the colour of the letters. If RED appears in blue ink, tap Blue.',8,'#ff84ca'],
-['Odd squad','One emoji is different from the others. Tap it before time runs out.',9,'#61eaca'],
+['Odd squad','One picture is different from the others. Tap it before time runs out.',9,'#61eaca'],
 ['Green light','Wait for the button to turn green, then tap it fast. An early tap scores zero.',8,'#caff54'],
-['Flash count','Count the target emoji before they vanish. Type how many you saw and lock in your answer.',11,'#ffdd5e'],
+['Flash count','Count the target pictures before they vanish. Type how many you saw and lock in your answer.',11,'#ffdd5e'],
 ['Echo','Remember the eight digits. Once they disappear, type them in the same order.',16,'#9fdfff'],
 ['Near miss','Enter a number. The closest guess earns 100 points, even if nobody is exactly right.',16,'#ffd454'],
 ['Fact check','Read the statement. Choose True if it is correct or False if it is wrong.',10,'#95ffcd'],
@@ -185,15 +185,15 @@ const games=[
 ['Bollywood buff','Which Hindi film fits the plot clue? Choose one title.',16,'#91cfff'],
 ['Janta vote','Guess the most popular choice in this room. Everyone who picks a top answer gets 100, including ties.',14,'#df97ff'],
 ['Number rush','Tap the numbers from 1 to 9 in order. Each correct tap scores points. Finish all nine for 100.',10,'#62f5d4'],
-['Catch the mango','Tap the mango for 10 points. A chilli costs 5. Reach 100 to finish early.',9,'#ffb751'],
+['Catch the mango','Tap the mango for 10 points. A chilli or lemon costs 8. Reach the displayed goal to finish early.',9,'#ffb751'],
 ['Rock paper remix','Play only your table. Rock beats scissors, scissors beat paper, paper beats rock. Wins earn 100, ties 50. Trios average both duels.',12,'#f994ef'],
 ['Quick maths','Solve the sum and tap the correct number.',10,'#a3edff'],
-['Missing piece','Remember the five objects. When four return, tap the object that went missing.',13,'#fded67'],
+['Missing piece','Remember the objects. When one disappears, tap the missing object.',13,'#fded67'],
 ['Punchline club','Write a funny reply, then vote for the best one. Names appear after voting.',35,'#ff80bc'],
 ['Sketch battle','Draw your table’s word on your own board. Vote for the best drawing at each table.',55,'#64f3cf'],['Musical Chairs','When the music stops, tap one chair. First to claim it stays in. Each stage has fewer chairs until one player wins. Early taps are out.',15,'#73ffdc'],
 ['Undercover','Read your secret word, give a clue without naming it and vote for the suspicious player.',48,'#ba94fd'],
 ['Memory Room','Study an illustrated room, then answer three questions from memory.',25,'#74e2d6'],
-['Double Trouble','Find two identical people among the portraits.',9,'#ffadce'],
+['Double Trouble','Find the same person shown in two different expressions or poses. Tap both to lock.',15,'#ffadce'],
 ['Risk It','Bank 50 guaranteed points or risk the lot for 100.',12,'#ffd65a'],
 ['Mind Match','Think like your table. Matching answers earns points.',14,'#f7a5e8'],
 ['Timeline','Put the shuffled cards in the right order.',12,'#a2d5ff'],
@@ -202,12 +202,12 @@ const games=[
 ['Reverse Relay','Memorise the symbols and recreate them backwards. Start with the last symbol you saw.',17,'#73ffdc'],
 ['Word Scramble','Unscramble the mixed-up letters. Pick the word that uses every letter exactly once.',11,'#ffdd5e'],
 ['Higher or Lower','Compare the two choices. Read whether the question asks for the higher or lower value.',9,'#92e7ff'],
-['Odd One Out','Three choices belong to the same category. Find the one that does not belong.',9,'#ff9cc7'],
+['Odd One Out','Three options follow a rule. Work it out and find the one that breaks it.',14,'#ff9cc7'],
 ['Logic Rush','Solve a quick reasoning puzzle. Correct answers score more when you are fast.',12,'#b5ff72'],
 ['Globe Trotter','Match landmarks, cities, countries and geography clues.',12,'#78dff5'],
 ['Two truths, one lie','Read all three statements and select the one that is false.',13,'#ffa264'],
-['Room Meter','Enter your own answer and predict the median of the other players’ answers. The closest prediction wins.',18,'#fcb8f2'],...RIOT_NEW_GAMES.map(g=>g.slice(0,4))]
-const riotHints={0:'Chase the moving lightning tile. Chain taps for bonus combos.',1:'Choose the ink colour, not the written word.',2:'Spot the odd emoji as the grid grows.',3:'Wait for GREEN. A yellow fake-out is not the signal.',4:'Count only the target emoji during WATCH. When ANSWER NOW appears, enter the count.',5:'Watch the digits or letters. When the screen says ANSWER NOW, type them in the same order.',6:'Get closest to the actual number.',7:'Decide whether each statement is true or false.',8:'Decode the emoji clues.',9:'A separate 3–2–1 countdown reveals GO. Start counting ONLY at GO, then tap STOP after the displayed target seconds.',11:'Match the reaction portrait to the uniquely correct visual description.',17:'Tap all numbers in ascending order.',18:'Catch moving mangoes and golden bonuses. Avoid chillies.',19:'Best of three duels. Rock beats scissors, scissors beat paper, paper beats rock.',20:'Solve mixed arithmetic as the difficulty rises.',21:'Watch all the objects. When ANSWER NOW appears, choose the one that disappeared.'};for(const [i,h] of Object.entries(riotHints))games[i][1]=h;
+['Room Median','Enter one estimate. Everyone’s answers form the room median; the closest estimates win.',18,'#fcb8f2'],...RIOT_NEW_GAMES.map(g=>g.slice(0,4))]
+const riotHints={0:'Chase the moving lightning tile. Chain taps for bonus combos.',1:'Choose the ink colour, not the written word.',2:'Spot the different picture as the grid grows.',3:'Wait for GREEN. A yellow fake-out is not the signal.',4:'Count only matching pictures during WATCH. When ANSWER NOW appears, enter the count.',5:'Watch the digits or letters. When the screen says ANSWER NOW, type them in the same order.',6:'Get closest to the actual number.',7:'Decide whether each statement is true or false.',8:'Decode the emoji clues.',9:'A separate 3–2–1 countdown reveals GO. Start counting ONLY at GO, then tap STOP after the displayed target seconds.',11:'Match the reaction portrait to the uniquely correct visual description.',17:'Tap all numbers in ascending order.',18:'Catch moving mangoes and golden bonuses. Avoid chillies and lemons.',19:'Multiple duels. Rock beats scissors, scissors beat paper, paper beats rock.',20:'Solve mixed arithmetic as the difficulty rises.',21:'Watch all the objects. When ANSWER NOW appears, choose the one that disappeared.'};for(const [i,h] of Object.entries(riotHints))games[i][1]=h;
 const bank={
 11:[
 ['Eww, brother, eww!','Paisa hi paisa hoga','Jaldi bol, kal subah Panvel nikalna hai','All is well','Aayein?','Moye moye'],

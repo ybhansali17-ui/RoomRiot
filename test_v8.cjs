@@ -3,7 +3,7 @@ let now=10000,perf=2500,objects=new Map(),events=[],storage=new Map()
 function element(id){if(!objects.has(id))objects.set(id,{id,textContent:'',innerHTML:'',style:{},dataset:{},classList:{classes:new Set(),add(x){this.classes.add(x)},remove(x){this.classes.delete(x)},contains(x){return this.classes.has(x)},toggle(x,b){if(b)this.add(x);else this.remove(x)}},prepend(){},remove(){},disabled:false});return objects.get(id)}
 const ctx={console,assert,Math,Map,Set,Array,Number,Date:class extends Date{static now(){return now}},crypto:require('node:crypto').webcrypto,document:{getElementById:element,body:{style:{setProperty(){}},dataset:{}},createElement:()=>element('created'),querySelectorAll:()=>[]},window:{},addEventListener(){},setTimeout(fn,ms){events.push({fn,ms});return events.length},clearTimeout(){},clearInterval(){},setInterval(){return 1},location:{search:''},performance:{now:()=>perf},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}}
 vm.createContext(ctx)
-for(const f of ['chairs.js','riot-content.js','riot-expansion.js','riot-social-fun.js','riot-show.js','riot-fx.js','riot-arcade.js','riot-party.js','riot-spy.js','riot-upgrade.js','riot-guide.js','riot-memes.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx)
+for(const f of ['riot-glyph-map.js','riot-v15-content.js','chairs.js','riot-content.js','riot-expansion.js','riot-social-fun.js','riot-show.js','riot-fx.js','riot-arcade.js','riot-party.js','riot-spy.js','riot-upgrade.js','riot-guide.js','riot-memes.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx)
 vm.runInContext(fs.readFileSync('index.html','utf8').split('<script>').pop().split('</script>')[0].split('const joinCode=')[0],ctx)
 const run=s=>vm.runInContext(s,ctx)
 run("broadcast=()=>{};refresh=()=>{};riotFx=()=>{};role='test';players=[{name:'A',score:0},{name:'B',score:0}];")
@@ -45,6 +45,6 @@ let count=0;for(let n=2;n<=20;n++)for(let i=32;i<=40;i++)for(let d=0;d<3;d++){
 }count
 `)
 run(`
-let p=[{name:'A'},{name:'B'}],c={type:'meter',sec:12},a=new Map([['A',{v:{own:12,guess:7},ms:2000}],['B',{v:{own:7,guess:2},ms:2000}]]),r=miniStageScores(c,p,a);assert(r.rows[0].name==='A'&&r.rows[0].points===100&&r.rows[1].points<100);let pattern={type:'pattern',display:['🔴','🟢','🔴'],options:['🔴','🟢'],key:['🔴','🟢','🔴'],sec:10};assert(miniValid(pattern,['🔴','🟢','🔴']));assert(!miniValid(pattern,['🔵']));assert(miniStageScores(pattern,p,new Map([['A',{v:pattern.key,ms:3000}]])).rows[0].points===100);
+let p=[{name:'A'},{name:'B'},{name:'C'},{name:'D'}],c={type:'meter',sec:12,max:100,unit:'cm'},a=new Map([['A',{v:12,ms:2000}],['B',{v:7,ms:2000}],['C',{v:2,ms:2000}],['D',{v:17,ms:2000}]]),r=miniStageScores(c,p,a);assert.equal(r.median,9.5);assert(r.rows.filter(x=>x.points===100).map(x=>x.name).sort().join(',')==='A,B');let pattern={type:'pattern',display:['🔴','🟢','🔴'],options:['🔴','🟢'],key:['🔴','🟢','🔴'],sec:10};assert(miniValid(pattern,['🔴','🟢','🔴']));assert(!miniValid(pattern,['🔵']));assert(miniStageScores(pattern,p,new Map([['A',{v:pattern.key,ms:3000}]])).rows[0].points===100);
 `)
-console.log(cases+' new-game scoring / player-count / difficulty simulations, distinct two-player Room Meter winners and repeated-symbol memory scoring passed.')
+console.log(cases+' new-game scoring / player-count / difficulty simulations, shared median with four players and repeated-symbol memory scoring passed.')
