@@ -5,7 +5,7 @@ const RIOT_RETIRED_GAMES=new Set([11,13,14,15]);
 function isPlayableGame(i){return Number.isInteger(i)&&i>=0&&i<games.length&&!RIOT_RETIRED_GAMES.has(i)}
 const riotCategories=[['Reflex',[0,1,2,3,9,17,18,24,31,50,51]],['Brain',[4,5,6,7,8,20,21,26,27,30,32,33,34,35,36,37,39,48]],['Desi',[12,16,42]],['World',[38]],['Social',[10,19,22,23,25,28,29,40,41,43,44,45,46,47,49]]]
 const categoryOf=i=>riotCategories.find(([_,a])=>a.includes(i))?.[0]||'Party'
-const riotPresets={all:null,family:[6,7,8,12,16,21,22,24,26,34,38,40,42,43,44,45,46,47,48,50],quick:[0,1,2,4,7,8,17,19,20,34,35,36,42,48,50],party:[16,19,22,23,24,25,29,40,10,28,41,42,43,44,45,46,47,48,49,50],desi:[12,16,42,46],social:[19,22,23,25,29,10,16,40,41,43,44,45,46,47,49],brain:[4,5,6,7,8,20,21,26,27,30,32,33,34,35,36,37,38,39,48],reflex:[0,1,2,3,9,17,18,24,31,50],chairs:[24]}
+const riotPresets={all:null,family:[6,7,8,12,16,21,22,23,24,26,34,38,40,42,43,44,45,46,47,48,50],quick:[0,1,2,4,7,8,17,19,20,34,35,36,42,48,50],party:[16,19,22,23,24,25,29,40,10,28,41,42,43,44,45,46,47,48,49,50],desi:[12,16,42,46],social:[19,22,23,25,29,10,16,40,41,43,44,45,46,47,49],brain:[4,5,6,7,8,20,21,26,27,30,32,33,34,35,36,37,38,39,48],reflex:[0,1,2,3,9,17,18,24,31,50],chairs:[24]}
 /* Social matching/majority and anonymous voting need at least three real people.
    Room Median needs three estimates to avoid a guaranteed two-player tie. */
 const RIOT_GROUP_ONLY=new Set([10,16,22,23,25,29,40,41,43,44,46,47,49])
@@ -16,7 +16,7 @@ function presetGames(v=pack){return (riotPresets[v]||arcade).filter(isPlayableGa
 function setupGamePool(v=pack){return presetGames(v).filter(i=>riotSettings.playerCountHint!=='2'||gameSupportsPlayers(i,2))}
 function duelReplacements(ids,preferred=presetGames(),seed=code,already=[]){
  const original=new Set(ids.filter(i=>gameSupportsPlayers(i,2))),used=new Set([...original,...already])
- const order=pool=>[...new Set(pool)].filter(i=>gameSupportsPlayers(i,2)&&!used.has(i)).sort((a,b)=>hash(a)-hash(b)||a-b)
+ const order=pool=>[...new Set(pool)].filter(i=>gameSupportsPlayers(i,2)&&!used.has(i)).sort((a,b)=>Number(partyFavourites.has(b))-Number(partyFavourites.has(a))||hash(a)-hash(b)||a-b)
  function hash(i){let v=2166136261;for(let c of String(seed)+':'+i)v=Math.imul(v^c.charCodeAt(0),16777619);return v>>>0}
  const options=[...new Set([...order(preferred),...order(arcade)])],out=[]
  for(let id of ids){if(gameSupportsPlayers(id,2)){out.push(id);continue}let replacement=options.find(i=>!used.has(i));if(replacement!==undefined){used.add(replacement);out.push(replacement)}}
@@ -58,28 +58,46 @@ function setPartyVibe(v){if(!FUN_VIBES.includes(v))return;riotSettings.vibe=v;if
 function partyPool(){return mode==='rare'?funPool('rare',[...rare,...riotRare]):setupGamePool(pack)}
 function partyChoosePack(v){pack=v;let num=$('num'),old=Number(num.value)||5,pool=partyPool();if(v==='custom'){lineup=[...lineup];partyRenderLineup();return}num.disabled=false;num.innerHTML=[1,3,5,7,10,15,20,25,30,35,pool.length].filter((x,i,a)=>x<=pool.length&&a.indexOf(x)===i).sort((a,b)=>a-b).map(x=>'<option>'+x+'</option>').join('');num.value=[...num.options].some(o=>+o.value===old)?old:pool.length<5?pool.length:5;partyRoll()}
 const shuffleFamilies=[
- [0,1,3,9,17,18,24,51],[2,4,5,21,26,27,32,33],
- [10,16,19,25,29,40,43,45,46],[22,23,41,44,47,49],
- [6,20,28,30,31,35,36,37,42,48,50],[7,8,12,34,38,39]]
+ [0,1,3,9,17,18,51],[19,24,31],[2,4,5,21,26,27,32,33],
+ [10,16,25,29,40,43,45,46],[22,23,41,44,47,49],
+ [6,20,28,30,35,36,37,42,48,50],[7,8,12,34,38,39]]
 function shuffleFamily(i){return shuffleFamilies.findIndex(group=>group.includes(i))}
+// Favourites stay inside the host's pack. Only Tap Sprint is universal.
+const partyFavourites=new Set([2,3,9,12,16,18,19,22,24,25,26,27,31,43,44,46,50])
 function sprintShuffle(pool,count){
- const remaining=new Set(pool.filter(isPlayableGame)),result=[],turns=new Map()
+ const remaining=new Set(pool.filter(isPlayableGame))
  remaining.add(51)
- for(const i of remaining)turns.set(shuffleFamily(i),0)
  const length=Math.min(remaining.size,Math.max(1,count))
- // Reserve a place for Tap Sprint within the first rotation.
- const sprintAt=Math.floor(Math.random()*Math.min(length,turns.size))
+ const result=[],featured=[51]
+ if(length>=3&&remaining.has(23))featured.push(23)
+ if(length>=5&&remaining.has(24))featured.push(24)
+ // Pick a different style for each slot in a cycle, then randomise play order.
  while(result.length<length){
-  let next=51
-  if(result.length!==sprintAt){
-   const last=shuffleFamily(result.at(-1))
-   const candidates=shuffle([...remaining].filter(i=>i!==51))
-   const cost=i=>turns.get(shuffleFamily(i))+(shuffleFamily(i)===last?100:0)+(remaining.has(51)&&shuffleFamily(i)===shuffleFamily(51)?200:0)
-   next=candidates.sort((a,b)=>cost(a)-cost(b))[0]
+  const cycle=result.length?[]:[...featured]
+  const used=new Set(cycle.map(shuffleFamily))
+  const take=i=>{cycle.push(i);used.add(shuffleFamily(i))}
+  const room=()=>result.length+cycle.length<length
+  if(!result.length&&room()){
+   const social=[16,25,43,46].filter(i=>remaining.has(i))
+   if(length>=5&&social.length)take(pick(social))
+   else{
+    const favourites=[...remaining].filter(i=>partyFavourites.has(i)&&!used.has(shuffleFamily(i)))
+    if(favourites.length)take(pick(favourites))
+   }
   }
-  result.push(next);remaining.delete(next)
-  const family=shuffleFamily(next)
-  turns.set(family,turns.get(family)+1)
+  const candidates=shuffle([...remaining])
+  // Boost crowd favourites while leaving discovery slots for the wider library.
+  const priority=i=>i===47&&pool.includes(23)&&result.length<10?-1:
+   partyFavourites.has(i)&&Math.random()<.65?1:0
+  const weights=new Map(candidates.map(i=>[i,priority(i)]))
+  candidates.sort((a,b)=>weights.get(b)-weights.get(a))
+  for(const i of candidates){
+   if(!room())break
+   if(!used.has(shuffleFamily(i)))take(i)
+  }
+  const order=shuffle(cycle)
+  if(result.length&&order.length>1&&shuffleFamily(order[0])===shuffleFamily(result.at(-1)))order.push(order.shift())
+  for(const i of order){remaining.delete(i);result.push(i)}
  }
  return result
 }
