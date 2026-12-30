@@ -1,0 +1,28 @@
+#play .tools:has(#ruler){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:min(100%,490px);margin:auto}
+#play .tools:has(#ruler) label{display:flex;grid-column:1/-1;align-items:center;gap:10px}
+#play .tools:has(#ruler) input{flex:1;height:26px}
+#play .tools:has(#ruler) button{min-width:0;min-height:42px;font-size:clamp(11px,3vw,14px);padding:4px 1px;letter-spacing:0;border-radius:12px}
+#play .tools button[aria-pressed=true]{background:#dfff68;color:#17132c;outline:2px solid #fff}
+#play #inks{display:flex;flex-wrap:nowrap;max-width:490px;margin:auto;width:100%;justify-content:space-between}
+#play #inks button{width:min(8vw,36px);height:auto;aspect-ratio:1}
+#play #paper{max-width:min(490px,54svh)}
+.last-seat,.close-race{display:grid;gap:4px;border-radius:18px;padding:10px 14px;background:linear-gradient(110deg,#321949,#191335 48%,#123441);border:1px solid #886ab9;color:#fff;overflow-wrap:anywhere}
+.last-seat small,.close-race>small:first-child{font:900 11px/1.4 system-ui;letter-spacing:.15em;text-transform:uppercase;color:#f6d372}
+.last-seat+.chair-meta{display:none}
+.last-seat~.chair-arena{box-shadow:0 0 25px #ffc66240,inset 0 0 0 3px #ffd979}
+.close-race{margin:10px auto;width:min(100%,530px)}
+.close-race>div{display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:8px}
+.close-race span{display:grid;font-size:16px}
+.close-race b{font:26px/1.12 var(--display);color:#ffd981;font-variant-numeric:tabular-nums}
+.close-race em{font:italic 900 13px system-ui;color:#c3aaff}
+.close-race small:last-child{font-size:13px;color:#efe9ff}
+body .ceremony-focus:is(.spotlight-1,.spotlight-2,.spotlight-3){background:linear-gradient(110deg,#392767,#201632);border:1px solid #8d70d6;overflow-wrap:anywhere}
+body .ceremony-focus.spotlight-1{background:linear-gradient(110deg,#553424,#392444);border-color:#ffd775;color:#ffdf83;box-shadow:0 6px 30px #ffbd4525}
+@media(prefers-reduced-motion:no-preference){
+ .gallery .sketch-unveil{animation:ink30 .34s ease-out var(--sketch-delay) backwards}
+ .last-seat,.close-race,.chair-break .chair-outcome.out{animation:pop30 .36s ease-out both}
+ .ceremony-focus:is(.spotlight-1,.spotlight-2,.spotlight-3) strong{animation:pop30 .3s ease-out both}
+ .final-reveal.revealed .champion-pack span{animation:pop30 .5s ease-out both}
+}
+@keyframes ink30{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes pop30{from{opacity:.35;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}

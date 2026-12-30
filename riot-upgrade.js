@@ -139,11 +139,17 @@ function wrappedAwards(s){
  let stats=ps.map(p=>{let rec=ledger.map(r=>r.scores.find(x=>x.name===p.name)).filter(Boolean),wins=ledger.filter(r=>{let top=Math.max(0,...r.scores.map(x=>x.points));return top>0&&r.scores.find(x=>x.name===p.name)?.points===top&&r.scores.filter(x=>x.points===top).length===1}).length;return {...p,rec,wins,climb:Math.max(0,...rec.map(x=>x.prev-x.rank)),drop:Math.max(0,...rec.map(x=>x.rank-x.prev)),lost:rec.filter(x=>x.prev===1&&x.rank>1).length,accuracy:(p.stats?.triviaAttempt??p.stats?.attempt)?Math.round(100*(p.stats.triviaCorrect??p.stats.correct)/(p.stats.triviaAttempt??p.stats.attempt)):0}})
  const add=(emoji,title,metric,clip,eligible=x=>true,render=x=>String(metric(x)))=>{let candidates=stats.filter(eligible).sort((a,b)=>metric(b)-metric(a)||a.name.localeCompare(b.name)),top=candidates[0];if(!top||!(metric(top)>0))return;let winners=candidates.filter(p=>metric(p)===metric(top));out.push({emoji,title,names:winners.map(x=>x.name),value:render(top),clip})}
  add('👑','The Main Character',x=>x.wins,'baburao',x=>x.wins>0,x=>x.wins+' outright game win'+(x.wins===1?'':'s'))
+ const earned=x=>x.basePoints??x.points
+ const wonGame=(x,ids)=>ledger.filter(r=>ids.includes(r.i)&&(r.i===24?r.chairWinner===x.name:r.scores.some(y=>y.name===x.name&&earned(y)>0&&r.scores.every(z=>z===y||earned(z)<earned(y))))).length
+ const seatWins=x=>wonGame(x,[24]),artWins=x=>wonGame(x,[23,47]),tapWins=x=>wonGame(x,[51])
+ add('🪑','Kursi Ka Khiladi',seatWins,'cha-maila',x=>seatWins(x)>0,()=> 'Last one seated in Musical Chairs')
+ add('✏️','Gully Picasso',artWins,'beautiful',x=>artWins(x)>0,x=>artWins(x)+' drawing win'+(artWins(x)===1?'':'s'))
+ add('⚡','Bijli Fingers',tapWins,'wah',x=>tapWins(x)>0,()=> 'Won Tap Sprint outright')
  add('🧠','Sharma Ji Ka Beta',x=>x.accuracy,'wah',x=>(x.stats?.triviaAttempt??x.stats?.attempt??0)>=3,x=>x.accuracy+'% trivia accuracy')
  add('🔥','The Comeback Kid',x=>x.climb,'cha-maila',x=>x.climb>=2,x=>'Up '+x.climb+' positions in one game')
  add('😅',s.settings?.vibe==='friends'||s.settings?.vibe==='cousins'?'Professional Choker':'Plot Twist',x=>x.lost,'hey-ma',x=>x.lost>=1&&x.stats?.rounds>=2,x=>'Lost the lead '+x.lost+' time'+(x.lost===1?'':'s'))
  add('⚡','Lightning Reflexes',x=>x.stats?.reaction==null?0:1000000-x.stats.reaction,'wah',x=>Number.isFinite(x.stats?.reaction),x=>x.stats.reaction+' ms fastest reaction')
- add('🎨','Creative Genius',x=>x.stats?.creative||0,'beautiful',x=>x.stats?.creative>0,x=>x.stats.creative+' creative game points')
+ add('🎨','Creative Genius',x=>x.stats?.creative||0,'beautiful',x=>x.stats?.creative>0&&!artWins(x),x=>x.stats.creative+' creative game points')
  add('📉','Market Crash',x=>x.drop,'damage',x=>x.drop>=3&&x.stats?.rounds>=2,x=>'Down '+x.drop+' positions in one game')
  add('🍀','Bhagwan Bharose',x=>x.stats?.risks||0,'paisa',x=>x.stats?.risks>0,x=>x.stats.risks+' successful risks')
  if(!out.length)out.push({emoji:'✨',title:'Party Legends',names:ps.map(x=>x.name),value:ledger.length+' scored game'+(ledger.length===1?'':'s'),clip:'wah'})
@@ -158,16 +164,18 @@ function initFinale(s){
  const descending=[...ranked].reverse(),reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  if(ageMs>=delay||reduce||s.settings?.finalExperience===false)show()
  else{
-  const first=Math.min(descending.length-1,Math.floor(ageMs/225))
+  const first=Math.max(0,descending.filter((_,i)=>spotlightAt(i,descending.length)<=ageMs).length-1)
   descending.forEach((p,i)=>{
    if(i<first)return
    finaleTimers.push(setTimeout(()=>{
     if(state?.phase!=='final'||state.session!==s.session)return
     const focus=$('ceremonyFocus'),list=$('ceremonyRows')
+    if(focus)focus.className='ceremony-focus'+(p.rank<=3?' spotlight-'+p.rank:'')
+    if(p.rank<=3&&ageMs<=spotlightAt(i,descending.length)+80&&typeof fxTone==='function')fxTone([0,784,659,523][p.rank],1046,.21,.065,'triangle')
     if(focus)focus.innerHTML='<b>#'+p.rank+'</b> <strong>'+riotBuddy(p.name)+safeText(p.name)+'</strong> <span>'+p.score+' pts</span>'
     const current=list?.children?.[i]
     if(current)list.scrollTop=Math.max(0,current.offsetTop+current.offsetHeight-list.clientHeight)
-   },Math.max(0,i*225-ageMs)))
+   },Math.max(0,spotlightAt(i,descending.length)-ageMs)))
   })
   finaleTimers.push(setTimeout(show,delay-ageMs))
  }
@@ -177,7 +185,7 @@ function initFinale(s){
   if(age<cueAt+800){if(memeAudioAllowed(s))prepareMemeClip(selected.clip,true);finaleTimers.push(setTimeout(()=>{if(state?.phase!=='final'||state.session!==s.session)return;let el=$('wrappedVoice');if(el){el.classList.add('award-toast');finaleTimers.push(setTimeout(()=>el.classList.remove('award-toast'),4000))}if(el)el.innerHTML='<span>'+selected.emoji+'</span><strong>'+safeText(selected.names[0])+' <em>be like…</em></strong><small>'+safeText(selected.title)+' · '+safeText(RIOT_MEME_CLIPS[selected.clip].name)+'</small>';if(memeAudioAllowed(state))playMemeClip(selected.clip,0,false);},Math.max(0,cueAt-age)))}
  }
 }
-function finalCeremony(s){let ps=rankedPlayers(s.players,s.tie);return '<div class=final-ceremony id=finalCeremony><small>THE FINAL COUNTDOWN</small><h2>And the winners are…</h2><div id=ceremonyFocus class=ceremony-focus aria-live=polite>Revealing the leaderboard…</div><div id=ceremonyRows class=ceremony-rows>'+[...ps].reverse().map((p,i)=>'<div class=ceremony-row style="--reveal:'+(i*225-Math.max(0,s.elapsed||0))+'ms"><b>#'+p.rank+'</b><strong>'+safeText(p.name)+'</strong><span>'+p.score+' pts</span></div>').join('')+'</div><button class=quiet id=skipFinale>Show final results now →</button></div>'}
+function finalCeremony(s){let ps=rankedPlayers(s.players,s.tie);return '<div class=final-ceremony id=finalCeremony><small>THE FINAL COUNTDOWN</small><h2>And the winners are…</h2><div id=ceremonyFocus class=ceremony-focus aria-live=polite>Revealing the leaderboard…</div><div id=ceremonyRows class=ceremony-rows>'+[...ps].reverse().map((p,i)=>'<div class=ceremony-row style="--reveal:'+(spotlightAt(i,ps.length)-Math.max(0,s.elapsed||0))+'ms"><b>#'+p.rank+'</b><strong>'+safeText(p.name)+'</strong><span>'+p.score+' pts</span></div>').join('')+'</div><button class=quiet id=skipFinale>Show final results now →</button></div>'}
 function isWritingGame(i){return i===22||i===44}
 function isDrawingGame(i){return i===23||i===47}
 function isCreativeGame(i){return isWritingGame(i)||isDrawingGame(i)}
@@ -274,4 +282,11 @@ function winnerBurst(){
   const motion=star.animate([{transform:'scale(0)',opacity:0},{opacity:1,offset:.18},{transform:'translate('+x+'px,'+y+'px) rotate(150deg) scale(.65)',opacity:0}],{duration:920+i%4*150,easing:'ease-out'})
   motion.onfinish=()=>star.remove()
  }
+}
+
+// Leave the three highest spots more time, within the existing ceremony window.
+function spotlightAt(index,count){
+ if(count===2)return index*450
+ const regular=Math.max(0,count-3)
+ return Math.min(index,regular)*170+Math.max(0,index-regular)*620
 }

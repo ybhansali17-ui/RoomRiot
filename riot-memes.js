@@ -97,6 +97,11 @@ function chooseMeme(s,m=riotMemeState,at=Date.now()){
  }
  if(isWritingGame(g.i)&&uniqueTop&&top.votes>=2&&top.entry)add('laugh',top.name,'Comedy crown',top.votes+' votes for the winning reply!')
  if(isDrawingGame(g.i)&&uniqueTop&&top.votes>=2&&top.entry)add('beautiful',top.name,'Drawing masterpiece',top.votes+' votes for the winning sketch!')
+ // A photo finish uses real tap counts, independent of rounded scores.
+ if(g.i===51&&uniqueTop){
+  const finish=tapFinish(s)
+  if(finish&&finish.name===top.name)add('cha-maila',top.name,'Photo finish',finish.taps+' to '+finish.second+' taps')
+ }
  // A perfect Risk It round requires risking and winning every challenge.
  if(g.i===28&&uniqueTop&&g.arc?.total>=3){
   const history=(g.arc.history||[]).map(stage=>stage.find(p=>p.name===top.name))
@@ -135,6 +140,13 @@ function chooseMeme(s,m=riotMemeState,at=Date.now()){
  // suppressed by the session budget/cooldown.
  return candidates[0]||null
 }
+function tapFinish(s){
+ const active=new Set(s.players.filter(p=>p.online!==false).map(p=>p.name))
+ const rows=(s.q?.arc?.history?.at(-1)||[]).filter(r=>active.has(r.name)&&/^\d+ taps?$/.test(r.label)).map(r=>({name:r.name,taps:parseInt(r.label,10)})).sort((a,b)=>b.taps-a.taps)
+ const [a,b]=rows
+ if(!b||b.taps<10||a.taps-b.taps!==1)return null
+ return {...a,second:b.taps,opponent:b.name}
+}
 function memeContext(s,c){
  const rows=[...(s.results||[])],row=rows.find(r=>r.name===c.name),snap=s.ledger?.find(x=>x.round===s.round),prev=s.ledger?.filter(x=>x.round<s.round&&!x.skipped).at(-1),current=snap?.scores.find(x=>x.name===c.name),old=prev?.scores.find(x=>x.name===c.name),player=s.players.find(p=>p.name===c.name)
  const ctx={game:s.q?.title||'',focus:'round',points:row?.points,rank:row?1+rows.filter(x=>x.points>row.points).length:undefined,total:player?.score,overallRank:current?.rank,previousRank:old?.rank,previousPoints:old?.points,attempt:row?.attempt,correct:row?.correct,votes:row?.votes}
@@ -148,6 +160,7 @@ function memeContext(s,c){
   }else if(c.clip==='abhi-maja'){ctx.type='finale';ctx.game='';ctx.next=c.title==='Sudden death incoming'?'Sudden death':'Final game';ctx.tied=c.title==='Sudden death incoming'?snap?.scores.filter(r=>r.rank===1).map(r=>r.name):undefined}
   return ctx
  }
+ if(c.title==='Photo finish'){const finish=tapFinish(s);if(finish)return {...ctx,...finish,type:'sprint'}}
  if(s.q?.i===24&&['khatam','uthale'].includes(c.clip)){ctx.type='chair';ctx.status='OUT';ctx.game='Musical Chairs';ctx.winner=s.q.chair?.winner;return ctx}
  if(s.q?.i===25&&c.clip==='fbi'){ctx.type='undercover';ctx.status='CAUGHT';ctx.game='Undercover';ctx.votes=s.q.spy?.votes?.find(x=>x.name===c.name)?.count;return ctx}
  if(['laugh','beautiful','eww'].includes(c.clip)&&isCreativeGame(s.q?.i)){ctx.type='creative';return ctx}
@@ -207,6 +220,7 @@ function memeMarkup(ev,s=state){
  if(x.type==='champion'){chip('#1','champion','gold');chip(x.total,'total pts')}
  else if(x.type==='rank'){if(Number.isFinite(x.previousRank)&&Number.isFinite(x.overallRank))chip('#'+x.previousRank+' → #'+x.overallRank,'overall rank',x.overallRank<x.previousRank?'gold':'pink');chip(x.total,'total pts')}
  else if(x.type==='swing'){chip(x.previousPoints+' → '+x.points,'game pts','pink');rank()}
+ else if(x.type==='sprint'){chip(x.taps,'taps','gold');chip(x.second,x.opponent+' · taps');chip('+1','winning margin')}
  else if(x.type==='chair'){chip('OUT','final chair','pink');chip(x.winner,'last standing')}
  else if(x.type==='undercover'){chip('CAUGHT','undercover','pink');chip(x.votes,'votes')}
  else if(x.type==='creative'){chip(x.votes,'votes',ev.kind==='celebrate'?'gold':'pink');rank();pts()}

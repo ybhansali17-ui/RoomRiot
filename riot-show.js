@@ -52,8 +52,9 @@ function ledgerRound(){
  if(phase!=='results'||!q||q.tie||riotLedger.some(x=>x.round===round))return
  startAt=Date.now()
  const prev=riotLedger.at(-1),ranked=rankedPlayers(players)
- const scores=ranked.map(p=>{let r=results.find(x=>x.name===p.name);return {name:p.name,points:r?.points||0,score:p.score,rank:p.rank,prev:prev?.scores.find(x=>x.name===p.name)?.rank??p.rank}})
- riotLedger.push({round,i:q.i,title:q.title,skipped:q.skipped||null,scores})
+ const scores=ranked.map(p=>{let r=results.find(x=>x.name===p.name);return {name:p.name,points:r?.points||0,basePoints:r?.basePoints,score:p.score,rank:p.rank,prev:prev?.scores.find(x=>x.name===p.name)?.rank??p.rank}})
+ if(!q.skipped&&typeof rememberGame==='function')rememberGame(q.i)
+ riotLedger.push({round,i:q.i,title:q.title,chairWinner:q.chair?.winner,skipped:q.skipped||null,scores})
 }
 function roundSnapshot(s){return s.ledger?.find(x=>x.round===s.round)||{scores:rankedPlayers(s.players).map(p=>({...p,points:s.results?.find(x=>x.name===p.name)?.points||0,prev:p.rank}))}}
 function podiumShow(rows,final=false,tie=null){let list=[...rows].sort((a,b)=>b.points-a.points||(tie?.winner===a.name?-1:tie?.winner===b.name?1:0)||a.name.localeCompare(b.name)),top=list.slice(0,3),order=top.length===3?[1,0,2]:top.map((_,i)=>i)
@@ -86,7 +87,7 @@ function stageDetail(g,s){
 function showDistribution(dist){let total=dist.reduce((n,x)=>n+x[1],0)||1;return '<div class=vote-distribution>'+dist.map(([label,count])=>'<div><span>'+safeText(label)+'</span><i><b style="width:'+100*count/total+'%"></b></i><strong>'+Math.round(100*count/total)+'%</strong></div>').join('')+'</div>'}
 function clearShowUI(){clearTimeout(showRevealTimer);clearInterval(showBeat)}
 function scoreSwitcher(){return '<div class=score-switch><button id=roundTab class=hot onclick="showScoreTab(\'round\',true)">🏅 This game</button><button id=overallTab class=quiet onclick="showScoreTab(\'overall\',true)">📊 Overall</button></div><div id=memeSlot class=meme-slot hidden></div><div id=showScoreBody class=stack></div>'}
-function showScoreTab(tab,manual=false){if(!state||state.phase!=='results'||!$('showScoreBody'))return;showTab=tab;if(manual){showAutoChoice=true;clearTimeout(showRevealTimer)}$('roundTab').className=tab==='round'?'hot':'quiet';$('overallTab').className=tab==='overall'?'hot':'quiet';$('showScoreBody').innerHTML=tab==='round'?(state.q.skipped?'':podiumShow(state.results))+fullRoundRows(state)+stageDetail(state.q,state):raceCallout(state)+personalScore(state)+teamBoard(state) +overallTable(state);markMemeLeaderboard(state);if(tab==='overall')animateStandings(state);if(tab==='overall'&&!manual&&!(typeof memeAudio!=='undefined'&&memeAudio))riotFx('reveal')}
+function showScoreTab(tab,manual=false){if(!state||state.phase!=='results'||!$('showScoreBody'))return;showTab=tab;if(manual){showAutoChoice=true;clearTimeout(showRevealTimer)}$('roundTab').className=tab==='round'?'hot':'quiet';$('overallTab').className=tab==='overall'?'hot':'quiet';$('showScoreBody').innerHTML=tab==='round'?(state.q.skipped?'':podiumShow(state.results))+closeRace(state,me)+fullRoundRows(state)+stageDetail(state.q,state):raceCallout(state)+personalScore(state)+teamBoard(state) +overallTable(state);markMemeLeaderboard(state);if(tab==='overall')animateStandings(state);if(tab==='overall'&&!manual&&!(typeof memeAudio!=='undefined'&&memeAudio))riotFx('reveal')}
 function initRoundShow(s){showDeadline=performance.now()+(s.autoLeft??SHOW_RESULTS_MS);showAutoChoice=false;const startTab=s.meme?.context?.focus==='overall'?'overall':'round';showScoreTab(startTab);const clip=RIOT_MEME_CLIPS[s.meme?.clip];let ms=s.meme&&clip?Math.max(3800, s.meme.delay+(clip.gameplaySeconds||clip.seconds)*1000+300)-(s.memeAge||0):Math.max(0,3800-(s.elapsed||0));if(startTab==='round')showRevealTimer=setTimeout(()=>{if(!showAutoChoice&&state?.id===s.id)showScoreTab('overall')},Math.max(0,ms));let start=performance.now()-(s.elapsed||0);showBeat=setInterval(()=>{let e=$('resultClock');if(e)e.textContent=state.settings?.autoAdvance?'Next in '+Math.max(0,Math.ceil((showDeadline-performance.now())/1000))+'s':'Host controls next game'},200);riotFx('drum');setTimeout(()=>{if(state?.id===s.id&&state.phase==='results')riotFx('win')},950)}
 function finalGameTable(s){let ledger=s.ledger||[],names=rankedPlayers(s.players,s.tie).map(p=>p.name);if(!ledger.length)return '';return '<details class=show-details><summary>Full game-by-game scorecard</summary><div class=matrix-wrap><table class=matrix><thead><tr><th>Player</th>'+ledger.map(x=>'<th title="'+safeText(x.title)+'">'+x.round+' · '+icons[x.i]+'</th>').join('')+'<th>Total</th></tr></thead><tbody>'+names.map(name=>'<tr><th>'+safeText(name)+'</th>'+ledger.map(r=>'<td>'+(r.scores.find(x=>x.name===name)?.points??'—')+'</td>').join('')+'<td><b>'+s.players.find(p=>p.name===name).score+'</b></td></tr>').join('')+'</tbody></table></div><div class=matrix-key>'+ledger.map(r=>'<span>'+r.round+'. '+safeText(r.title)+(r.skipped?' (skipped)':'')+'</span>').join('')+'</div></details>'}
 function racePlot(s){let ledger=s.ledger||[],ps=rankedPlayers(s.players,s.tie).slice(0,5);if(ledger.length<2||!ps.length)return '';let max=Math.max(100,...ledger.flatMap(r=>r.scores.map(p=>p.score))),w=620,h=200,colors=['#f8d66d','#79f4de','#ff7cc6','#9eb5ff','#ff9562'];let paths=ps.map((p,i)=>{let data=ledger.map((r,j)=>[40+j*(w-60)/(ledger.length-1),h-25-((r.scores.find(x=>x.name===p.name)?.score||0)/max)*(h-48)]);return '<polyline points="'+data.map(d=>d.join(',')).join(' ')+'" fill="none" stroke="'+colors[i]+'" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>'+data.map(d=>'<circle cx="'+d[0]+'" cy="'+d[1]+'" r="2.8" fill="'+colors[i]+'"/>').join('')}).join('');return '<details class=show-details><summary>Score progression · Top '+ps.length+'</summary><svg class=race-chart viewBox="0 0 620 200" role=img aria-label="Cumulative score progression">'+[0,.25,.5,.75,1].map(f=>'<line x1="40" x2="600" y1="'+(h-25-f*(h-48))+'" y2="'+(h-25-f*(h-48))+'" stroke="#ffffff22"/><text x="1" y="'+(h-21-f*(h-48))+'" font-size="12" fill="#d9d4eb">'+Math.round(max*f)+'</text>').join('')+paths+'<text x="40" y="197" fill="#ccc" font-size="12">Game 1</text><text x="560" y="197" fill="#ccc" font-size="12">Game '+ledger.length+'</text></svg><div class=chart-legend>'+ps.map((p,i)=>'<span style="--legend:'+colors[i]+'">'+safeText(p.name)+'</span>').join('')+'</div></details>'}
@@ -175,4 +176,31 @@ function personalMedal(s){
  const title=award?.title||(best.row.points>0?'Your best game':'Party regular')
  const caption=award?.value||(best.row.points>0?best.title+' · '+best.row.points+' pts':runs.length+' games played')
  return '<section class=personal-medal>'+riotBuddy(me)+'<div><small>'+safeText(me)+' · YOUR AWARD</small><h3>'+safeText(title)+'</h3><span>'+safeText(caption)+'</span></div></section>'
+}
+
+// Each participant sees their own closest race. The shared screen tracks the lead.
+function closeRace(s,viewer){
+ if(s.q?.skipped)return ''
+ const rounds=(s.ledger||[]).filter(r=>!r.skipped)
+ const current=rounds.at(-1),previous=rounds.at(-2)
+ if(!current||!previous)return ''
+ const active=new Set(s.players.filter(p=>p.online!==false).map(p=>p.name))
+ const rows=current.scores.filter(p=>active.has(p.name)&&Number.isFinite(p.score))
+ const meRow=rows.find(p=>p.name===viewer)||rows[0]
+ if(!meRow||rows.length<2)return ''
+ const before=p=>previous.scores.find(x=>x.name===p.name)?.score
+ const pairs=rows.filter(p=>p!==meRow&&Number.isFinite(before(p))).map(p=>{
+  const was=before(meRow)-before(p),now=meRow.score-p.score
+  return {p,was,now,passed:was*now<0}
+ })
+ if(!Number.isFinite(before(meRow)))return ''
+ const rival=pairs.filter(x=>x.passed||Math.abs(x.now)<=10).sort((a,b)=>Math.abs(a.now)-Math.abs(b.now))[0]
+ if(!rival)return ''
+ const {p,was,now,passed}=rival
+ const first=now>=0?meRow:p,second=now>=0?p:meRow
+ if(!first.score)return ''
+ const gap=Math.abs(now),status=!gap?'Level on points':passed?'Overtake':!was?'Tie broken':'Neck and neck'
+ const detail=passed?'From '+Math.abs(was)+' behind to '+gap+' ahead':gap?gap+' point'+(gap===1?'':'s')+' apart':'Tied at #'+first.rank
+ const side=x=>'<span><strong>'+safeText(x.name)+'</strong><b>'+x.score+'</b></span>'
+ return '<div class="close-race"><small>'+status+'</small><div>'+side(first)+'<em>VS</em>'+side(second)+'</div><small>'+detail+'</small></div>'
 }

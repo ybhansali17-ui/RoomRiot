@@ -122,10 +122,10 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 <main id=app></main><footer>Room Riot · Party arcade &nbsp; / &nbsp; <button class=link onclick="info.showModal()">Privacy & play rules</button></footer>
 <dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Supabase Realtime relays nicknames, drawings, replies, votes and scores. Names are hidden on voting cards, but the underlying messages include them. Anyone with the code can access room messages. Use this beta with trusted friends only. GitHub Pages serves the site, Google Fonts supplies typefaces and jsDelivr provides scripts. These services may keep technical logs.</p><p>The game keeps scores in your current browser tab’s session storage and writes no game records to a database. Completed party summaries are saved locally on this device in Party history. Results are shared in the room. Use Resume room after an accidental refresh. Closing your host session may end the game. Undercover secret messages are intended for each player, but room members could inspect the underlying messages. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
 <link rel="stylesheet" href="chairs.css?v=2">
-<script src="chairs.js?v=23"></script>
+<script src="chairs.js?v=30"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
 <link rel="preload" as="image" href="riot-assets/riot-crew.webp" fetchpriority="high"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/objects-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/pairs-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/props-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-0.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-1.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-2.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-3.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-4.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-5.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-6.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-7.webp"><link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-glyph-map.js?v=15"></script><script src="riot-v15-content.js?v=28"></script><script src="riot-content.js?v=14.1"></script><script src="riot-expansion.js?v=15"></script><script src="riot-social-fun.js?v=27"></script><script src="riot-show.js?v=28"></script><script src="riot-fx.js?v=21"></script><script src="riot-arcade.js?v=28"></script><script src="riot-party.js?v=29"></script><script src="riot-spy.js?v=12"></script><script src="riot-upgrade.js?v=28"></script><script src="riot-guide.js?v=28"></script><script src="riot-memes.js?v=17"></script><script src="riot-landing.js?v=25"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=15"><link rel="stylesheet" href="riot-home.css?v=16"><link rel="stylesheet" href="riot-quality.css?v=17.1"><link rel="stylesheet" href="riot-polish.css?v=19"><link rel="stylesheet" href="riot-v20.css?v=20.1"><link rel="stylesheet" href="riot-v21.css?v=21"><link rel="stylesheet" href="riot-v22.css?v=22.1"><link rel="stylesheet" href="riot-v23.css?v=23"><link rel="stylesheet" href="riot-v24.css?v=24"><link rel="stylesheet" href="riot-v25.css?v=25.2"><link rel="stylesheet" href="riot-v26.css?v=26"><link rel="stylesheet" href="riot-v28.css?v=28.1">
+<script src="riot-glyph-map.js?v=15"></script><script src="riot-v15-content.js?v=28"></script><script src="riot-content.js?v=14.1"></script><script src="riot-expansion.js?v=15"></script><script src="riot-social-fun.js?v=30"></script><script src="riot-show.js?v=30"></script><script src="riot-fx.js?v=21"></script><script src="riot-arcade.js?v=28"></script><script src="riot-party.js?v=30"></script><script src="riot-spy.js?v=12"></script><script src="riot-upgrade.js?v=30"></script><script src="riot-guide.js?v=28"></script><script src="riot-memes.js?v=30"></script><script src="riot-landing.js?v=25"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=15"><link rel="stylesheet" href="riot-home.css?v=16"><link rel="stylesheet" href="riot-quality.css?v=17.1"><link rel="stylesheet" href="riot-polish.css?v=19"><link rel="stylesheet" href="riot-v20.css?v=20.1"><link rel="stylesheet" href="riot-v21.css?v=21"><link rel="stylesheet" href="riot-v22.css?v=22.1"><link rel="stylesheet" href="riot-v23.css?v=23"><link rel="stylesheet" href="riot-v24.css?v=24"><link rel="stylesheet" href="riot-v25.css?v=25.2"><link rel="stylesheet" href="riot-v26.css?v=26"><link rel="stylesheet" href="riot-v28.css?v=28.1"><link rel="stylesheet" href="riot-v30.css?v=30">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function setRoomText(el,value){if(el&&el.textContent!==String(value))el.textContent=String(value)}
@@ -343,23 +343,39 @@ function botArt(name){
  x.font='190px system-ui';x.fillText(name=='Nova'?'🎂':'🍰',112,230);return exportPic(c)
 }
 function draw(el,g){
- el.innerHTML='<h2>Draw <em>'+mine(g).word+'</em></h2><canvas id=paper width=720 height=480 aria-label="Drawing board"></canvas><nav id=inks></nav><nav class=tools><label>Size <input type=range id=size min=2 max=38 value=7></label><button class=quiet id=rub>Eraser</button><button class=quiet id=undo>Undo</button><button class=quiet id=wipe>Clear</button></nav><button class=hot id=submitPic>Submit drawing →</button>'
- let c=$('paper');if(g.i===47){c.classList.add('blind-canvas');let cover=document.createElement('p');cover.className='blind-notice';cover.textContent='🙈 Ink is hidden until voting. Trust your hand!';c.before(cover)};let x=c.getContext('2d',{willReadFrequently:true}),colour='#17132c',history=[],active=null,dirty=false
+ el.innerHTML='<h2>Draw <em>'+safeText(mine(g).word)+'</em></h2><canvas id=paper width=720 height=480 aria-label="Drawing board"></canvas><nav id=inks></nav><nav class=tools><label>Size <input type=range id=size min=2 max=38 value=7></label><button class=quiet id=ruler aria-pressed=false>Line</button><button class=quiet id=rub>Eraser</button><button class=quiet id=undo>Undo</button><button class=quiet id=redo>Redo</button><button class=quiet id=wipe>Clear</button></nav><button class=hot id=submitPic>Submit drawing →</button>'
+ let c=$('paper');if(g.i===47){c.classList.add('blind-canvas');let cover=document.createElement('p');cover.className='blind-notice';cover.textContent='🙈 Ink is hidden until voting. Trust your hand!';c.before(cover)};let x=c.getContext('2d',{willReadFrequently:true}),colour='#17132c',history=[],future=[],active=null,dirty=false,line=false
  function clear(){x.fillStyle='white';x.fillRect(0,0,720,480);dirty=false}
  clear()
- function save(){if(history.length>=16)history.shift();history.push([x.getImageData(0,0,720,480),dirty])}
- $('wipe').onclick=()=>{save();clear()}
- $('undo').onclick=()=>{if(history.length){let [im,d]=history.pop();x.putImageData(im,0,0);dirty=d}}
+ function snapshot(){return [x.getImageData(0,0,720,480),dirty]}
+ function controls(){$('undo').disabled=!history.length;$('redo').disabled=!future.length}
+ function save(){future.length=0;if(history.length>=16)history.shift();history.push(snapshot());controls()}
+ function restore(from,to){
+  if(active!==null||!from.length)return
+  to.push(snapshot());const [image,marked]=from.pop()
+  x.putImageData(image,0,0);dirty=marked;controls()
+ }
+ $('wipe').onclick=()=>{if(dirty&&active===null){save();clear()}}
+ $('undo').onclick=()=>restore(history,future)
+ $('redo').onclick=()=>restore(future,history)
+ $('ruler').onclick=()=>{if(active===null){line=!line;$('ruler').setAttribute('aria-pressed',line)}}
+ controls()
  let inks=['#17132c','#ff315b','#ff8717','#f6cb05','#05ab72','#0088ff','#8326cd','#f750cc','#955732']
- function select(b,v){colour=v;el.querySelectorAll('[aria-pressed]').forEach(k=>k.setAttribute('aria-pressed',k===b))}
+ function select(b,v){colour=v;el.querySelectorAll('#inks button,#rub').forEach(k=>k.setAttribute('aria-pressed',k===b))}
  inks.forEach((v,j)=>{let b=document.createElement('button');b.style.background=v;b.setAttribute('aria-label',['Black','Red','Orange','Yellow','Green','Blue','Purple','Pink','Brown'][j]);b.setAttribute('aria-pressed',!j);b.onclick=()=>select(b,v);$('inks').append(b)})
  $('rub').setAttribute('aria-pressed',false);$('rub').onclick=()=>select($('rub'),'white')
  let drawBounds;function pos(e){let r=drawBounds||c.getBoundingClientRect();return [(e.clientX-r.left)*720/r.width,(e.clientY-r.top)*480/r.height]}
- let prev
+ let prev,frame=0,lastPoint
+ function drawLine(){frame=0;x.putImageData(history.at(-1)[0],0,0);stroke(lastPoint)}
+ function stroke(point){x.beginPath();x.moveTo(...prev);x.lineTo(...point);x.stroke()}
  c.onpointerdown=e=>{if(active!==null)return;active=e.pointerId;c.setPointerCapture(active);drawBounds=c.getBoundingClientRect();save();prev=pos(e);x.strokeStyle=colour;x.lineCap='round';x.lineWidth=+$('size').value;c.onpointermove(e)}
- c.onpointermove=e=>{if(e.pointerId!==active)return;dirty=true;x.beginPath();x.moveTo(...prev);prev=pos(e);x.lineTo(...prev);x.stroke()}
- c.onlostpointercapture=e=>{if(e.pointerId===active){active=null;drawBounds=null}}
- submitArt=()=>{if(!dirty){if(elapsed()>=g.sec*1000){locked=true;el.innerHTML='<h2>Time!</h2>';return}return say('Draw something first.')};let pic=exportPic(c);if(pic)send(pic)}
+ c.onpointermove=e=>{if(e.pointerId!==active)return;dirty=dirty||colour!=='white';let point=pos(e)
+  if(line){lastPoint=point;if(!frame)frame=requestAnimationFrame(drawLine)}
+  else{stroke(point);prev=point}}
+ function flushLine(){if(frame){cancelAnimationFrame(frame);drawLine()}}
+ c.onpointerup=e=>{if(active===e.pointerId){c.onpointermove(e);flushLine()}}
+ c.onlostpointercapture=e=>{if(e.pointerId===active){flushLine();active=null;drawBounds=null}}
+ submitArt=()=>{flushLine();if(!dirty){if(elapsed()>=g.sec*1000){locked=true;el.innerHTML='<h2>Time!</h2>';return}return say('Draw something first.')};let pic=exportPic(c);if(pic)send(pic)}
  $('submitPic').onclick=submitArt
 }
 function voting(){
@@ -378,7 +394,7 @@ function gallery(g,watch){
  let items=g.entries.map((e,k)=>{
  if(e.j!=j)return ''
  let own=e.name==me&&state.players.length>2
- return '<button id="pick'+k+'" aria-pressed=false '+(watch||own?'disabled':'')+' onclick="chooseEntry('+k+')">'+(isDrawingGame(g.i)&&artwork(e.v)?'<img alt="Drawing '+(k+1)+'" src="'+e.v+'">':safeText(e.v))+'<small>'+(own?'Your entry':'#'+(k+1))+'</small></button>'
+ return '<button id="pick'+k+'" aria-pressed=false '+(watch||own?'disabled':'')+' onclick="chooseEntry('+k+')">'+(isDrawingGame(g.i)&&artwork(e.v)?'<img class="sketch-unveil" style="--sketch-delay:'+Math.min(k*75,375)+'ms" alt="Drawing '+(k+1)+'" src="'+e.v+'">':safeText(e.v))+'<small>'+(own?'Your entry':'#'+(k+1))+'</small></button>'
  }).join('')
  return items?'<h3>'+(isDrawingGame(g.i)?'Table '+(j+1)+' · ':'')+safeText(t.word)+'</h3><div class="gallery '+(isWritingGame(g.i)?'jokes':'')+'">'+items+'</div>':''
  }).join('')+(watch?'':'<button class="hot voteBtn" id=cast disabled onclick="send(ballot)">Select a favourite to vote</button>')
@@ -405,7 +421,7 @@ function standings(s,final=false){
  let rows=final?[...s.players].sort((a,b)=>b.score-a.score).map(p=>({...p,points:p.score,label:'Total'})):s.results
  let ranks=rows.map(p=>rows.findIndex(v=>v.points===p.points)+1)
  return '<div class=podium>'+rows.slice(0,3).map((p,i)=>'<div style="--i:'+i+';--place:'+Math.min(3,ranks[i])+'"><span>'+['👑','🥈','🥉'][ranks[i]-1]+'</span>'+p.name+'<strong>'+p.points+'</strong></div>').join('')+'</div><div class=ladder>'+rows.map((p,i)=>{
- let rank=ranks[i],entry=p.entry?(artwork(p.entry)?'<img alt="Drawing by '+p.name+'" src="'+p.entry+'">':'<p>'+safeText(p.entry)+'</p>'):''
+ let rank=ranks[i],entry=p.entry?(artwork(p.entry)?'<img class="sketch-unveil" style="--sketch-delay:'+Math.min(k*75,375)+'ms" alt="Drawing by '+p.name+'" src="'+p.entry+'">':'<p>'+safeText(p.entry)+'</p>'):''
  return '<div class="rank '+(p.name==me?'self':'')+'" style="--d:'+Math.min(i,9)*55+'ms;--w:'+Math.round(p.points/Math.max(1,rows[0]?.points)*100)+'%"><strong>#'+rank+'</strong><div>'+p.name+(p.name==me?' ✦ You':'')+'<br><span>'+p.label+'</span>'+entry+'</div><b>'+(final?'':'+')+p.points+'</b></div>'
  }).join('')+'</div>'
 }

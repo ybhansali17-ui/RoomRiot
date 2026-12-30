@@ -64,7 +64,21 @@ const shuffleFamilies=[
 function shuffleFamily(i){return shuffleFamilies.findIndex(group=>group.includes(i))}
 // Favourites stay inside the host's pack. Only Tap Sprint is universal.
 const partyFavourites=new Set([2,3,9,12,16,18,19,22,24,25,26,27,31,43,44,46,50])
+const playedKey='roomriot-played-v30'
+function recentGames(){
+ try{
+  const ids=JSON.parse(localStorage.getItem(playedKey)||'[]')
+  return Array.isArray(ids)?ids.filter(isPlayableGame).slice(0,15):[]
+ }catch{return []}
+}
+function rememberGame(i){
+ if(!isPlayableGame(i))return
+ try{localStorage.setItem(playedKey,JSON.stringify([i,...recentGames().filter(x=>x!==i)].slice(0,15)))}catch{}
+}
 function sprintShuffle(pool,count){
+ const recent=recentGames()
+ const freshness=i=>{const j=recent.indexOf(i);return j<0?0:j-16}
+ const freshPick=ids=>shuffle(ids).sort((a,b)=>freshness(b)-freshness(a))[0]
  const remaining=new Set(pool.filter(isPlayableGame))
  remaining.add(51)
  const length=Math.min(remaining.size,Math.max(1,count))
@@ -79,10 +93,10 @@ function sprintShuffle(pool,count){
   const room=()=>result.length+cycle.length<length
   if(!result.length&&room()){
    const social=[16,25,43,46].filter(i=>remaining.has(i))
-   if(length>=5&&social.length)take(pick(social))
+   if(length>=5&&social.length)take(freshPick(social))
    else{
     const favourites=[...remaining].filter(i=>partyFavourites.has(i)&&!used.has(shuffleFamily(i)))
-    if(favourites.length)take(pick(favourites))
+    if(favourites.length)take(freshPick(favourites))
    }
   }
   const candidates=shuffle([...remaining])
@@ -90,7 +104,7 @@ function sprintShuffle(pool,count){
   const priority=i=>i===47&&pool.includes(23)&&result.length<10?-1:
    partyFavourites.has(i)&&Math.random()<.65?1:0
   const weights=new Map(candidates.map(i=>[i,priority(i)]))
-  candidates.sort((a,b)=>weights.get(b)-weights.get(a))
+  candidates.sort((a,b)=>freshness(b)-freshness(a)||weights.get(b)-weights.get(a))
   for(const i of candidates){
    if(!room())break
    if(!used.has(shuffleFamily(i)))take(i)

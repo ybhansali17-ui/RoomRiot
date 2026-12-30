@@ -516,3 +516,32 @@ Local train|Metro train
 Dabba|Lunch tray`)
 }
 for(const [kind,rows] of Object.entries(addaSocial))FUN_PROMPTS.common[kind].push(...rows)
+
+const sketchScenes=funText(`
+A cow waiting at a red light on a scooter
+A pressure cooker launching into space
+A baraat stuck at a toll booth
+A dosa rolled up like a yoga mat
+An auto driver using a coconut as a helmet
+A pigeon stealing the bride’s sunglasses
+A chai cup taking a dip in a biscuit
+A cricket umpire holding two umbrellas
+A schoolbag bigger than the school bus
+A peacock taking a passport photo
+A traffic cop doing garba
+A monkey ringing the society doorbell
+A coconut playing tabla
+An elephant trying to hide behind a palm tree
+A round roti being measured with a compass
+A wedding photographer falling into the pool
+A family of four under one tiny umbrella
+A jalebi winning a gold medal
+A moustache floating in a cup of chai
+A slipper flying towards a cockroach
+A mango wearing a sherwani
+An auto racing a bullet train
+A samosa cooling off under a fan
+A dabbawala balancing lunch boxes on a unicycle
+`)
+addaSocial.drawing.push(...sketchScenes)
+FUN_PROMPTS.common.drawing.push(...sketchScenes)

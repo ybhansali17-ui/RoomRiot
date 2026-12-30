@@ -10,6 +10,9 @@ function stopChairMusic(){
  chairMusicEpoch++
  if(chairMusicSource){try{chairMusicSource.stop()}catch{}chairMusicSource=null}
 }
+function chairTempo(c){
+ return c.active.length===2?1.14:1+Math.min(.09,Math.max(0,c.stage-1)*.025)
+}
 async function startChairMusic(g){
  stopChairMusic()
  const token=chairMusicEpoch,id=state?.id
@@ -18,9 +21,17 @@ async function startChairMusic(g){
  if(!buffer||!on||token!==chairMusicEpoch||state?.id!==id||state?.phase!=='play'||state?.q?.i!==24||elapsed()>=g.wait)return
  try{
   const src=audioCtx.createBufferSource(),gain=audioCtx.createGain()
-  src.buffer=buffer;src.loop=true;gain.gain.value=.85;src.connect(gain).connect(audioCtx.destination)
+  const rate=chairTempo(g.chair)
+  src.buffer=buffer;src.loop=true;src.playbackRate.value=rate
+  gain.gain.value=.79
+  if(audioCtx.createBiquadFilter){
+   const bass=audioCtx.createBiquadFilter()
+   bass.type='lowshelf';bass.frequency.value=155;bass.gain.value=g.chair.active.length===2?2.4:1.5
+   src.connect(bass).connect(gain)
+  }else src.connect(gain)
+  gain.connect(audioCtx.destination)
   const time=audioCtx.currentTime,progress=Math.max(0,elapsed())
-  src.start(time,(g.chair.musicOffset+progress/1000)%buffer.duration)
+  src.start(time,(g.chair.musicOffset+rate*progress/1000)%buffer.duration)
   src.stop(time+Math.max(.01,(g.wait-progress)/1000));chairMusicSource=src
   if($('chairArena'))$('chairArena').dataset.music='playing'
  }catch{}
@@ -130,12 +141,14 @@ function finishChairGame(){
 }
 function chairStageIntro(g){
  const c=g.chair
- return '<div class="chair-break"><div class="chair-hero">'+(c.replaying?'🔁':'🪑')+'</div><small>Stage '+c.stage+' complete</small><h2>'+(c.replaying?'Nobody sat!':c.nextActive.length+' advance')+'</h2><p>'+(c.replaying?'One replay. The same players have another chance.':'Next stage · '+(c.nextActive.length-1)+' chairs for '+c.nextActive.length+' players')+'</p><div class="chair-outcomes">'+c.outcomes.map(o=>'<div class="chair-outcome '+(o.status==='safe'?'safe':'out')+'"><span>'+(o.status==='safe'?'✓':'×')+'</span><div><b>'+safeText(o.name)+'</b><small>'+safeText(chairReason(o))+'</small></div></div>').join('')+'</div><p class="chair-next">Next stage starts in <strong id=chairBreakClock>3</strong></p></div>'
+ const title=c.replaying?'Nobody sat!':c.nextActive.length===2?'Final showdown':c.nextActive.length+' advance'
+ const lastPair=!c.replaying&&c.nextActive.length===2
+ return '<div class="chair-break"><div class="chair-hero">'+(c.replaying?'🔁':'🪑')+'</div><small>Stage '+c.stage+' complete</small><h2>'+title+'</h2><p>'+(c.replaying?'One replay. The same players have another chance.':lastPair?safeText(c.nextActive.join(' vs '))+' · One chair':'Next stage · '+(c.nextActive.length-1)+' chairs for '+c.nextActive.length+' players')+'</p><div class="chair-outcomes">'+c.outcomes.map(o=>'<div class="chair-outcome '+(o.status==='safe'?'safe':'out')+'"><span>'+(o.status==='safe'?'✓':c.replaying?'↻':'×')+'</span><div><b>'+safeText(o.name)+'</b><small>'+safeText(chairReason(o))+'</small></div></div>').join('')+'</div><p class="chair-next">Next stage starts in <strong id=chairBreakClock>3</strong></p></div>'
 }
 function renderChairs(g,host){
  const c=g.chair,n=c.claims.length,canPlay=!host&&c.active.includes(me)
  chairPending=-1;locked=!canPlay;chairFxDone=false
- $('play').innerHTML='<div class="chair-meta"><span>🪑 '+n+' '+(n===1?'chair':'chairs')+'</span><span>👥 '+c.active.length+' still in</span></div><div id="chairArena" class="chair-arena" data-cue="dance"><div class="chair-lights"></div><div id="chairRing" class="chair-ring">'+c.claims.map((owner,j)=>{
+ $('play').innerHTML=(n===1?'<div class="last-seat"><small>FINAL SHOWDOWN</small><strong>'+safeText(c.active.join(' vs '))+'</strong></div>':'')+'<div class="chair-meta"><span>🪑 '+n+' '+(n===1?'chair':'chairs')+'</span><span>👥 '+c.active.length+' still in</span></div><div id="chairArena" class="chair-arena" data-cue="dance"><div class="chair-lights"></div><div id="chairRing" class="chair-ring">'+c.claims.map((owner,j)=>{
   const a=j*2*Math.PI/n
   return '<button class="chair-seat" id="seat'+j+'" type="button" aria-label="Chair '+(j+1)+'" '+(!canPlay?'disabled':'')+' style="left:'+(50+39.5*Math.sin(a))+'%;top:'+(50-39.5*Math.cos(a))+'%;--seat-size:'+Math.min(19,224/n)+'cqi" onpointerdown="if(event.isPrimary&amp;&amp;event.button===0)chairTap('+j+')" onclick="chairTap('+j+')"><span class="chair-emoji">'+photoArt('🪑',{prop:true})+'</span><small>'+(j+1)+'</small></button>'
  }).join('')+'</div><div class="chair-center"><div class="chair-dancer">'+photoArt('💃',{prop:true})+'</div><strong id="chairCue">DANCE</strong><small id="chairCueSub">Music is playing</small></div></div><div id="chairMessage" class="chair-message">'+(canPlay?'Wait for SIT! Then choose one chair.':'Watching the dance floor')+'</div><div class="chair-roster" id="chairRoster"></div>'
@@ -194,7 +207,7 @@ function chairTick(g){
  const arena=$('chairArena'),ring=$('chairRing')
  if(!arena||!ring)return
  const t=Math.max(0,elapsed()),moving=Math.min(t,g.wait)
- const angle=g.chair.angle+g.chair.direction*moving*.065
+ const angle=g.chair.angle+g.chair.direction*moving*.065*chairTempo(g.chair)
  if(ring._riotAngle!==angle){ring._riotAngle=angle;ring.style.transform='rotate('+angle+'deg)';ring.style.setProperty('--counter',-angle+'deg')}
  if(t>=g.wait&&arena.dataset.cue==='dance'){
   arena.dataset.cue='sit';arena.dataset.music='stopped';stopChairMusic();$('chairCue').textContent='SIT!';$('chairCueSub').textContent='Tap a chair'
