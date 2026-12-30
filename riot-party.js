@@ -150,7 +150,7 @@ function riotBuddy(name){
 const loungeIcons=['🔥','😂','👏','🤯','💜']
 let loungeSeen=new Set(),loungeSent=new Map()
 function loungePlayers(s){
- return '<div class=lounge-cast>'+s.players.map(p=>'<div class="lounge-player '+(!loungeSeen.has(p.name)?'arrive ':'')+(p.name===me?'mine':'')+'">'+riotBuddy(p.name)+'<strong>'+safeText(p.name)+'</strong><small>'+(p.online===false?'Away':p.name===me?'You':'Joined')+'</small></div>').join('')+'</div>'
+ return '<div class=lounge-cast>'+s.players.map((p,j)=>'<div style="--seat-delay:'+Math.min(j*50,300)+'ms" class="lounge-player '+(p.online!==false&&!loungeSeen.has(p.name)?'arrive ':'')+(p.name===me?'mine':'')+'">'+riotBuddy(p.name)+'<strong>'+safeText(p.name)+'</strong><small>'+(p.online===false?'Away':p.name===me?'You':'Joined')+'</small></div>').join('')+'</div>'
 }
 function loungeTools(){
  return '<div class=lounge-tools><div class=lounge-bubbles id=loungeBubbles aria-live=polite></div>'+(me?'<div class=lounge-cheer><span>Say hi</span>'+loungeIcons.map((x,i)=>'<button aria-label="React with '+x+'" onclick="sendCheer('+i+')">'+gameArtText(x)+'</button>').join('')+'</div>':'')+'</div>'

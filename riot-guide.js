@@ -96,7 +96,7 @@ function gameCover(i){
   40:()=>'<i class=digits-demo>12 16 20</i>',
   51:()=>'<i class=pad-demo>TAP</i>'
  }
- const html='<div aria-hidden=true class="cover cover-'+i+'"><div>'+(specials[i]?.()||symbol(icons[i]))+'</div></div>'
+ const html='<div aria-hidden=true class="cover cover-'+i+'">'+deckArt(i)+'<div>'+(specials[i]?.()||symbol(icons[i]))+'</div></div>'
  covers22.set(i,html);return html
 }
 function shelfCard(i){
@@ -298,4 +298,28 @@ function updateQualityWaiting(s){
 function startQualityWaiting(s,mode){
  if(!s)return
  stopQualityWaiting();qualityWaitId=s.id;qualityWaitMode=mode;updateQualityWaiting(s);qualityWaitBeat=setInterval(()=>{if(state?.id!==qualityWaitId||!['play','vote','spy-vote'].includes(state.phase)||!$('waitingPlayers'))return stopQualityWaiting();updateQualityWaiting(state)},250)
+}
+
+// Fixed atlas positions keep the artwork stable when a game is retired.
+const deckOrder=[0,1,2,3,4,5,6,7,8,9,10,12,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51]
+const deckLoads=new Map()
+function deckArt(i){
+ const n=deckOrder.indexOf(i)
+ if(n<0)return ''
+ const sheet=1+Math.floor(n/24),x=20*(n%6),y=Math.floor((n%24)/6)*100/3
+ if(typeof Image!=='undefined'&&!deckLoads.has(sheet)){
+  const img=new Image()
+  deckLoads.set(sheet,img)
+  img.onload=()=>document.body.classList.add('deck-loaded-'+sheet)
+  img.onerror=()=>deckLoads.delete(sheet)
+  img.src='riot-assets/deck-'+sheet+'.webp'
+ }
+ return '<span aria-hidden=true class="deck-toy sheet-'+sheet+'" style="background-position:'+x+'% '+y+'%"></span>'
+}
+function introStyle(i){
+ const styles=['launch','spin','bounce','zoom']
+ if([0,3,17,18,31,50,51].includes(i))return 'launch'
+ if([9,24,30,32,33,38].includes(i))return 'spin'
+ if([2,8,25,26,27,36,41].includes(i))return 'zoom'
+ return styles[i%4]||'bounce'
 }

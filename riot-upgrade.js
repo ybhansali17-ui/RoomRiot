@@ -153,16 +153,31 @@ function wrappedMarkup(s){let awards=wrappedAwards(s);return awards.length?'<sec
 let finaleTimers=[],finaleSession=''
 function stopFinale(){finaleTimers.forEach(clearTimeout);finaleTimers=[]}
 function initFinale(s){
- if(noScoredParty(s))return;if(finaleSession===s.session){$('finalReveal')?.classList.add('revealed');if($('finalCeremony'))$('finalCeremony').hidden=true;return}finaleSession=s.session;stopFinale();let ranked=rankedPlayers(s.players,s.tie),awards=wrappedAwards(s),skip=$('skipFinale');let delay=finaleDelay(s),show=()=>{if(state?.phase!=='final'||state.session!==s.session)return;let root=$('finalReveal');if(root)root.classList.add('revealed');if($('finalCeremony'))$('finalCeremony').hidden=true;if(skip)skip.hidden=true;riotFx('win');celebrate()};
+ if(noScoredParty(s))return;if(finaleSession===s.session){$('finalReveal')?.classList.add('revealed');if($('finalCeremony'))$('finalCeremony').hidden=true;return}finaleSession=s.session;stopFinale();let ranked=rankedPlayers(s.players,s.tie),awards=wrappedAwards(s),skip=$('skipFinale');let ageMs=Math.max(0,s.elapsed||0),delay=finaleDelay(s),show=()=>{if(state?.phase!=='final'||state.session!==s.session)return;let root=$('finalReveal');if(root)root.classList.add('revealed');if($('finalCeremony'))$('finalCeremony').hidden=true;if(skip)skip.hidden=true;if(ageMs<delay+400){riotFx('win');celebrate();winnerBurst()}};
  skip && (skip.onclick=()=>{stopFinale();show();});
- const descending=[...ranked].reverse();descending.forEach((p,i)=>finaleTimers.push(setTimeout(()=>{if(state?.phase!=='final'||state.session!==s.session)return;let focus=$('ceremonyFocus');if(focus)focus.innerHTML='<b>#'+p.rank+'</b> <strong>'+riotBuddy(p.name)+safeText(p.name)+'</strong> <span>'+p.score+' pts</span>';let list=$('ceremonyRows');if(list)list.scrollTop=Math.max(0,list.scrollHeight-list.clientHeight-(descending.length-i-1)*40)},i*225)));finaleTimers.push(setTimeout(show,delay));
+ const descending=[...ranked].reverse(),reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+ if(ageMs>=delay||reduce||s.settings?.finalExperience===false)show()
+ else{
+  const first=Math.min(descending.length-1,Math.floor(ageMs/225))
+  descending.forEach((p,i)=>{
+   if(i<first)return
+   finaleTimers.push(setTimeout(()=>{
+    if(state?.phase!=='final'||state.session!==s.session)return
+    const focus=$('ceremonyFocus'),list=$('ceremonyRows')
+    if(focus)focus.innerHTML='<b>#'+p.rank+'</b> <strong>'+riotBuddy(p.name)+safeText(p.name)+'</strong> <span>'+p.score+' pts</span>'
+    const current=list?.children?.[i]
+    if(current)list.scrollTop=Math.max(0,current.offsetTop+current.offsetHeight-list.clientHeight)
+   },Math.max(0,i*225-ageMs)))
+  })
+  finaleTimers.push(setTimeout(show,delay-ageMs))
+ }
  // One extra award voice, not a clip per card. Everyone derives the same award.
  let selected=awards.find(a=>a.names.length===1&&a.title==='The Comeback Kid')||awards.find(a=>a.names.length===1&&a.title==='Creative Genius')||awards.find(a=>a.names.length===1&&a.title==='The Main Character');
  if(selected&&memePartyMode(s.settings)!=='off'){if(s.meme?.clip===selected.clip)selected={...selected,clip:'cha-maila'===selected.clip?'wah':'cha-maila'};let cueAt=Math.max(delay+4000,s.meme?s.meme.delay+(RIOT_MEME_CLIPS[s.meme.clip]?.gameplaySeconds||RIOT_MEME_CLIPS[s.meme.clip]?.seconds||0)*1000+1200:0),age=s.elapsed||0;
-  if(age<cueAt+800){if(memeAudioAllowed(s))prepareMemeClip(selected.clip,true);finaleTimers.push(setTimeout(()=>{if(state?.phase!=='final'||state.session!==s.session)return;let el=$('wrappedVoice');if(el)el.innerHTML='<span>'+selected.emoji+'</span><strong>'+safeText(selected.names[0])+' <em>be like…</em></strong><small>'+safeText(selected.title)+' · '+safeText(RIOT_MEME_CLIPS[selected.clip].name)+'</small>';if(memeAudioAllowed(state))playMemeClip(selected.clip,0,false);},Math.max(0,cueAt-age)))}
+  if(age<cueAt+800){if(memeAudioAllowed(s))prepareMemeClip(selected.clip,true);finaleTimers.push(setTimeout(()=>{if(state?.phase!=='final'||state.session!==s.session)return;let el=$('wrappedVoice');if(el){el.classList.add('award-toast');finaleTimers.push(setTimeout(()=>el.classList.remove('award-toast'),4000))}if(el)el.innerHTML='<span>'+selected.emoji+'</span><strong>'+safeText(selected.names[0])+' <em>be like…</em></strong><small>'+safeText(selected.title)+' · '+safeText(RIOT_MEME_CLIPS[selected.clip].name)+'</small>';if(memeAudioAllowed(state))playMemeClip(selected.clip,0,false);},Math.max(0,cueAt-age)))}
  }
 }
-function finalCeremony(s){let ps=rankedPlayers(s.players,s.tie);return '<div class=final-ceremony id=finalCeremony><small>THE FINAL COUNTDOWN</small><h2>And the winners are…</h2><div id=ceremonyFocus class=ceremony-focus aria-live=polite>Revealing the leaderboard…</div><div id=ceremonyRows class=ceremony-rows>'+[...ps].reverse().map((p,i)=>'<div class=ceremony-row style="--reveal:'+Math.min(5500,i*225)+'ms"><b>#'+p.rank+'</b><strong>'+safeText(p.name)+'</strong><span>'+p.score+' pts</span></div>').join('')+'</div><button class=quiet id=skipFinale>Show final results now →</button></div>'}
+function finalCeremony(s){let ps=rankedPlayers(s.players,s.tie);return '<div class=final-ceremony id=finalCeremony><small>THE FINAL COUNTDOWN</small><h2>And the winners are…</h2><div id=ceremonyFocus class=ceremony-focus aria-live=polite>Revealing the leaderboard…</div><div id=ceremonyRows class=ceremony-rows>'+[...ps].reverse().map((p,i)=>'<div class=ceremony-row style="--reveal:'+(i*225-Math.max(0,s.elapsed||0))+'ms"><b>#'+p.rank+'</b><strong>'+safeText(p.name)+'</strong><span>'+p.score+' pts</span></div>').join('')+'</div><button class=quiet id=skipFinale>Show final results now →</button></div>'}
 function isWritingGame(i){return i===22||i===44}
 function isDrawingGame(i){return i===23||i===47}
 function isCreativeGame(i){return isWritingGame(i)||isDrawingGame(i)}
@@ -248,3 +263,15 @@ function startChaosDuelUI(s){let origin=performance.now()-(s.elapsed||0);const t
 function chaosDuelResults(s){let a=s.q?.chaosDuel;if(!a?.completed)return '';return '<div class=live-commentary><p>⚔️ Rival bonus · '+(a.winners.length?safeText(a.winners.join(' & '))+' +20 pts':'Nobody solved it in time')+'</p><small>Answer: '+safeText(a.key)+'</small></div>'}
 
 function previewAward(clip){if(!on)return say('Turn sound on to listen.');if(state?.phase!=='final'||!RIOT_MEME_CLIPS[clip])return;playMemeClip(clip,0,true)}
+function winnerBurst(){
+ const hero=$('finalReveal')?.querySelector?.('.final-hero')
+ if(!hero||!hero.animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return
+ for(let i=0;i<20;i++){
+  const star=document.createElement('i'),angle=i*Math.PI/10
+  star.className='winner-star';star.setAttribute('aria-hidden','true');star.textContent='✦'
+  hero.append(star)
+  const x=Math.cos(angle)*(hero.clientWidth*.47),y=Math.sin(angle)*hero.clientHeight*.51
+  const motion=star.animate([{transform:'scale(0)',opacity:0},{opacity:1,offset:.18},{transform:'translate('+x+'px,'+y+'px) rotate(150deg) scale(.65)',opacity:0}],{duration:920+i%4*150,easing:'ease-out'})
+  motion.onfinish=()=>star.remove()
+ }
+}
