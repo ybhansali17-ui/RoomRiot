@@ -125,3 +125,7 @@ body .score-switch button.quiet{background:none;color:#d8cbf8}
  .rr-home .rr-explore .rr-section-title{flex-direction:column;align-items:stretch;gap:12px}
  .rr-home .rr-explore .rr-outline{width:100%;min-height:44px;font-size:14px}
 }
+/* Both score tabs must switch foreground and fill in the same frame. */
+body .score-switch :is(#roundTab,#overallTab){transition:none;opacity:1;text-shadow:none;filter:none}
+body .score-switch :is(#roundTab,#overallTab).hot{background:#d2ff56!important;color:#181226!important;-webkit-text-fill-color:#181226}
+body .score-switch :is(#roundTab,#overallTab).quiet{background:#211934!important;color:#eee8ff!important;-webkit-text-fill-color:#eee8ff}
