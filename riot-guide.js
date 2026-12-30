@@ -222,7 +222,8 @@ function qualityGameHud(s){
  let gameLabel='Game '+s.round+' / '+s.n,stageLabel=watch?'VOTE':current?'Challenge '+current+(total?' / '+total:''):(s.phase==='play'?'LIVE':'VOTE')
  if(chair)stageLabel='Stage '+chair.stage
  if(challenge?.fastView)stageLabel=challenge.fastView.spectator?'LIVE':challenge.fastView.finished?'COMPLETE':'Question '+current+' / '+total
- return '<div class=game-hud><div class=game-hud-top><span class=game-hud-game>'+safeText(gameLabel)+'</span><span class=game-hud-stage>'+safeText(stageLabel)+'</span><span class=game-hud-clock id=clock aria-label="Game timer"></span></div><div class=game-progress><i style="width:'+Math.max(0,Math.min(100,100*(s.round-1)/Math.max(1,s.n)))+'%"></i></div><div class="bar game-clock-bar" id=bar '+(chair?'hidden':'')+'></div></div>'
+ const dots=current&&total>1&&total<=12?'<span class=stage-dots aria-hidden=true>'+Array.from({length:total},(_,i)=>'<i class="'+(i+1<current||challenge?.fastView?.finished?'past':i+1===current?'now':'')+'"></i>').join('')+'</span>':''
+ return '<div class=game-hud><div class=game-hud-top><span class=game-hud-game>'+safeText(gameLabel)+'</span><span class=game-hud-stage>'+safeText(stageLabel)+dots+'</span><span class=game-hud-clock id=clock aria-label="Game timer"></span></div><div class=game-progress><i style="width:'+Math.max(0,Math.min(100,100*(s.round-1)/Math.max(1,s.n)))+'%"></i></div><div class="bar game-clock-bar" id=bar '+(chair?'hidden':'')+'></div></div>'
 }
 function qualityGameStatus(s){
  const active=s.players.filter(p=>p.online!==false),done=active.filter(p=>s.done.includes(p.name)).length

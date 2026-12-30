@@ -169,11 +169,17 @@ function syncChairView(s){
   b.classList.toggle('own',owner===me)
   b.querySelector('small').textContent=owner===null?String(j+1):owner===me?'✓':'🔒'
   b.setAttribute('aria-label','Chair '+(j+1)+(owner?' claimed':''))
+  if(owner&&b.dataset.owner!==owner){
+   const art=b.querySelector('.chair-emoji')
+   if(art&&typeof riotBuddy==='function')art.innerHTML=riotBuddy(owner)
+   b.dataset.owner=owner
+  }
   b.title=owner?'Claimed by '+owner:'Chair '+(j+1)
  })
  if(own){
   if(!chairFxDone){chairFxDone=true;riotFx(own.status==='safe'?'coin':'miss')}
   locked=true
+  $('chairArena').dataset.result=own.status==='safe'?'safe':'out'
   const msg=$('chairMessage')
   msg.classList.toggle('safe',own.status==='safe');msg.classList.toggle('out',own.status!=='safe')
   msg.textContent=own.status==='safe'?'✓ Chair '+(own.seat+1)+' is yours!':own.status==='taken'?'× '+own.owner+' got that chair first.':own.status==='early'?'× Too early! You tapped during the music.':'× '+chairReason(own)
@@ -192,6 +198,7 @@ function chairTick(g){
  if(ring._riotAngle!==angle){ring._riotAngle=angle;ring.style.transform='rotate('+angle+'deg)';ring.style.setProperty('--counter',-angle+'deg')}
  if(t>=g.wait&&arena.dataset.cue==='dance'){
   arena.dataset.cue='sit';arena.dataset.music='stopped';stopChairMusic();$('chairCue').textContent='SIT!';$('chairCueSub').textContent='Tap a chair'
+  if(!locked)$('chairMessage').textContent=g.chair.active.includes(me)?'Music stopped! Tap a free chair.':'Music stopped!'
   riotFx('buzzer');if(navigator.vibrate)navigator.vibrate(45)
  }
  setRoomText($('clock'),t<g.wait?'♫ LIVE':Math.max(0,(g.sec*1000-t)/1000).toFixed(1)+'s')

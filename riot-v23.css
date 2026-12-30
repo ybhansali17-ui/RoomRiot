@@ -1,0 +1,97 @@
+/* Game stage • keep the action in one place */
+body[data-phase=play][data-game-theme]{
+ background-image:radial-gradient(ellipse at 5% 10%,color-mix(in srgb,var(--a) 24%,transparent),transparent 46%),radial-gradient(ellipse at 97% 74%,#743aff44,transparent 53%);
+ --edge:#100b21;--paper:#fffdf7
+}
+body[data-phase=play] #app>div>section{gap:8px}
+body[data-phase=play] .game-hud{padding:8px 12px 6px;gap:5px;background:#110d24;border:1px solid #ffffff29;border-radius:16px;box-shadow:none}
+.game-hud .game-progress{display:none}
+.stage-dots{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.stage-dots i{width:6px;height:6px;background:#524b67;border-radius:10px}
+.stage-dots .past{background:#fff}
+.stage-dots .now{background:var(--a);width:15px}
+body[data-phase=play] .game-identity{display:flex;gap:8px;padding:0 3px}
+body[data-phase=play] .game-identity :is(small,.game-identity-action){display:none}
+body[data-phase=play] .game-identity strong{font:16px var(--display);color:var(--a)}
+body[data-phase=play] .game-identity-icon,body[data-phase=play] .game-identity-icon .game-art{width:26px;height:26px;background:none;border:none}
+body[data-phase=play] .play-rule{padding:0 2px;background:none;border:0}
+body[data-phase=play] .play-rule button{border-radius:30px;min-height:40px}
+body[data-phase=play] .play-rule #liveRuleText{color:white}
+body[data-phase=play] #play{gap:12px}
+body[data-phase=play] #play:has(>.studio-options,>.digit-deck)>.mini-question{
+ color:var(--edge);background:var(--paper);padding:clamp(14px,2.5svh,24px) 16px;text-align:left;text-wrap:pretty;
+ font:400 clamp(18px,4.9vw,28px)/1.19 var(--display)!important;text-shadow:none;letter-spacing:-.035em;
+ border:3px solid var(--edge);border-radius:20px;box-shadow:3px 4px var(--edge)
+}
+body[data-phase=play] #play:has(>.digit-deck)>.mini-question{background:color-mix(in srgb,var(--a) 80%,white)}
+#play .studio-options:is(.studio-binary,.studio-compare,.studio-duel) button[data-choice]{
+ display:flex;flex-direction:column;gap:8px;align-items:center;justify-content:center;background:var(--paper);color:var(--edge);
+ border:3px solid var(--edge);border-radius:18px;box-shadow:3px 4px var(--edge);font-family:var(--display);font-weight:400
+}
+#play .studio-binary button:is([data-choice=true],[data-choice=false],[data-choice=invented]):before{
+ content:'✓';display:grid;place-items:center;background:#c9ff40;color:#130e23;border:3px solid;border-radius:50%;width:36px;height:36px;font:1000 27px/1 system-ui
+}
+#play .studio-binary button:is([data-choice=false],[data-choice=invented]):before{content:'×';background:#ff7196}
+#play .studio-options button[data-choice]:active:not(:disabled),.digit-keys button:active:not(:disabled){translate:1px 3px;box-shadow:none;background:var(--a);color:var(--edge)}
+#play .odd-grid.emoji-odd{margin:auto}
+#play .odd-grid.emoji-odd button{background:#fff8ec!important;border-color:#110b22!important;border-radius:19%;box-shadow:0 2px #0c081b}
+#play .odd-grid.emoji-odd button:active:not(:disabled){background:var(--a)!important}
+.digit-deck{display:grid;gap:8px;width:min(100%,480px);margin:auto}
+.digit-deck label{font:900 14px/1.2 Nunito,sans-serif;color:white;text-align:center}
+#play .digit-deck input{border:2px solid var(--edge);height:clamp(44px,6.5svh,66px);background:white;color:var(--edge);border-radius:15px;font:26px var(--display);text-align:center;padding:0;letter-spacing:.03em}
+#play .digit-deck input[aria-invalid=true]{outline:3px solid #ff6991;color:#ab003d}
+.digit-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#play .digit-keys button{min-height:clamp(44px,7.4svh,76px);touch-action:manipulation;background:#30264b;color:white;font:23px var(--display);border:1px solid #ffffff32;box-shadow:0 3px #0a0716;border-radius:14px;padding:0}
+#play .digit-keys button[type=submit]{background:var(--a);color:var(--edge);font-size:18px}
+#play .digit-keys button:disabled{opacity:.46}
+#play .digit-keys button:active:not(:disabled){background:white;color:var(--edge);box-shadow:none}
+body[data-phase=intro] .flash.studio-countdown{background:color-mix(in srgb,var(--a) 83%,white);color:#120c26;min-height:68svh;align-content:center;border-radius:30px}
+body[data-phase=intro] .flash.studio-countdown:before{opacity:.32}
+body[data-phase=intro] .studio-countdown>small,body[data-phase=intro] .studio-countdown>p{color:#120c26;text-shadow:none;margin:0 auto}
+body[data-phase=intro] .studio-countdown h2{color:white;paint-order:stroke fill;-webkit-text-stroke:4px #120c26;text-shadow:0 5px #120c26;font:clamp(30px,8vw,60px)/1.04 var(--display)}
+body[data-phase=intro] .studio-countdown .count-orbit{background:#160e2d;border:4px solid white;box-shadow:3px 5px #120c26}
+body[data-phase=intro] .studio-countdown .count-orbit:before{border-color:#120c2699}
+body[data-phase=intro] .studio-countdown .count-pips i.pending{background:#120c26}
+body[data-phase=ready] .studio-ready .ready-header{padding:14px;border-radius:19px;background:color-mix(in srgb,var(--a) 83%,white);border:3px solid #110927;box-shadow:3px 4px #110927}
+body[data-phase=ready] .studio-ready .ready-header :is(h2,small){color:#160e2d;text-shadow:none;-webkit-text-stroke:0}
+body[data-phase=play] #play:has(>.digit-deck,>.studio-options){padding:3px;background:none;border:none;box-shadow:none}
+body[data-phase=play] #play:has(>.studio-binary,>.studio-duel,>.studio-compare){padding-block:clamp(6px,6svh,72px)}
+/* A stationary centre and a moving orbit. Cue changes never move a seat. */
+body[data-phase=play][data-chair=true] #play{
+ background:#ff80c1;border:3px solid #0f0920;box-shadow:0 5px #100928;gap:7px!important;border-radius:28px
+}
+@media(prefers-reduced-motion:no-preference){
+ body[data-chair=true] #play:has(#chairArena[data-cue=dance]:not([data-result])){animation:floorHue 9s ease-in-out infinite}
+ @keyframes floorHue{0%,100%{background-color:#ff80c1}33%{background-color:#ac94ff}66%{background-color:#69e4ff}}
+}
+body[data-chair=true] #play:has(#chairArena[data-cue=sit]){background:#cbff54}
+body[data-chair=true] #play:has(#chairArena[data-result=out]){background:#ff9688}
+body[data-chair=true] #chairArena{background:none;box-shadow:none;border:0;outline:0}
+body[data-chair=true] #chairArena .chair-lights{inset:10.5%;animation:none;background:none;mask:none;border:2px dashed #1f142c88}
+#chairArena .chair-center{background:#1c1335;border:3px solid #120a22;box-shadow:0 4px #120a22;border-radius:50%}
+#chairArena .chair-center small{color:white;font:900 3.2cqi Nunito,sans-serif}
+#chairArena .chair-seat{border:2px solid #120a22;border-radius:26%;box-shadow:0 3px #120a22;background:#fffaf0}
+#chairArena .chair-seat.claimed{background:#271942}
+#chairArena .chair-seat.own{background:#4b26a6;outline-color:white}
+#chairArena .chair-seat.claimed .chair-emoji{opacity:1}
+#chairArena .chair-emoji .buddy{width:100%;height:auto;display:block}
+#chairArena .chair-seat:not(.claimed) small{color:#120a22}
+#play .chair-meta span,#play .chair-roster span,#play #chairMessage{background:#1a112c;color:#fff;border:0;border-radius:16px}
+#play #chairMessage.safe{color:#ccff65}
+#play #chairMessage.out{color:#ffb7b1}
+@media(max-width:760px){
+ body[data-phase=play] header{padding-block:5px}
+ body[data-phase=play] main{padding-block:3px}
+ body[data-phase=play] #app>div>section{gap:5px}
+ body[data-phase=play] #play:has(>.digit-deck){gap:7px!important}
+ body[data-phase=play] #play:has(>.digit-deck)>.mini-question{font-size:18px!important;padding:12px}
+ body[data-phase=play] .digit-deck{gap:6px}
+ body[data-phase=play] .game-identity{margin-top:3px}
+ body[data-phase=play] #play .odd-grid.emoji-odd{max-width:min(100%,56svh)}
+}
+@media(max-height:720px) and (max-width:760px){
+ body[data-phase=play] #play:has(>.digit-deck)>.mini-question{font-size:16px!important;padding:9px}
+ body[data-phase=play] #play:has(>.studio-binary,>.studio-duel,>.studio-compare){padding-block:6px}
+ body[data-phase=play] #play .digit-keys button{min-height:44px}
+ body[data-phase=intro] .flash.studio-countdown{gap:7px!important;padding:16px 10px}
+}

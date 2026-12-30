@@ -276,10 +276,10 @@ function miniRenderBody(){
   else if(t==='pattern'){prompt='<div class=challenge-mode>✍️ ANSWER NOW</div><h2 class=mini-question>'+(c.reverse?'Enter the sequence backwards':'Recreate the sequence')+'</h2>';body='<div class=pattern-answer>'+Array.from({length:c.display.length},(_,i)=>'<span>'+(m.selected[i]?gameArtText(m.selected[i]):'·')+'</span>').join('')+'</div>'+miniButtons(c.options,'pattern-picks')+'<div class=pair><button class=quiet '+(m.watch?'disabled':'')+' onclick="miniLocal.selected.pop();miniRenderBody()">Undo</button><button class=hot '+(m.watch||m.selected.length!==c.display.length?'disabled':'')+' onclick="miniSubmit(miniLocal.selected)">Lock sequence</button></div>'}
   else if(t==='missing')body='<p class=mini-note>One object is gone. Pick the one you remember.</p>'+miniMemory(c.remaining,'missing-grid')+miniButtons(c.options,'missing-picks')
   else if(t==='scene'){let j=m.sceneAnswers.length,q=c.questions[j];if(q){prompt='<small class="mini-note">Detail '+(j+1)+' / '+c.questions.length+'</small><h2 class="mini-question">'+safeText(q.prompt)+'</h2>';body=miniButtons(q.options)}else body='<h2>Details submitted</h2>'}
-  else{body=miniAnswerForm();prompt='<h2 class="mini-question">'+(t==='echo'?'Type the sequence':gameArtText(c.prompt))+'</h2>'}
+  else{body=t==='count'?numberDeck(c,m.watch):miniAnswerForm();prompt='<h2 class="mini-question">'+(t==='echo'?'Type the sequence':gameArtText(c.prompt))+'</h2>'}
  }
- else if(t==='near')body=miniAnswerForm()
- else if(t==='meter')body=medianInput(c,m.watch)
+ else if(t==='near')body=numberDeck(c,m.watch)
+ else if(t==='meter')body=numberDeck(c,m.watch)
  else if(t==='meme')body='<div class="meme-card">'+portraitTile(c.portrait)+'</div>'+miniButtons(c.options)
  else if(t==='double')body='<div class="pair-intro"><span>'+m.selected.length+' / 2 picked</span><small>Same face, different pose. Tap two portraits to lock.</small></div><div class="portrait-grid portrait-v15 cols-'+c.cols+(c.display.length>=12?' pair-hard':'')+'">'+c.display.map((x,j)=>'<button '+(m.watch?'disabled':'')+' aria-label="Portrait '+(j+1)+'" aria-pressed="'+m.selected.includes(j)+'" class="'+(m.selected.includes(j)?'selected':'')+'" onclick="miniSelect('+j+')">'+pairedPortrait(x)+'<span>'+(j+1)+'</span></button>').join('')+'</div><p class=mini-note>Tap the first portrait again if you want to change it.</p>'
  else if(t==='risk'){if(!m.risky){prompt='<h2 class="mini-question">Play safe or take the risk?</h2>';body='<div class="risk-choices"><button '+(m.watch?'disabled':'')+' onclick="miniSubmit({safe:true})"><strong>50</strong><span>Guaranteed points</span></button><button '+(m.watch?'disabled':'')+' onclick="miniLocal.risky=true;miniRenderBody()"><strong>100</strong><span>Correct or zero</span></button></div>'}else body=miniButtons(c.options)}
@@ -489,3 +489,28 @@ function renderFastProgress(s){
  setRoomText($('clock'),own?'DONE':'LIVE');if($('bar'))$('bar').hidden=true
 }
 function syncFastProgress(s){const el=$('fastProgressRows');if(el){const html=fastRows(s);if(el.innerHTML!==html)el.innerHTML=html}}
+
+// Use one form for touch, hardware keyboards and assistive technology.
+function numberDeck(c,watch){
+ const meter=c.type==='meter',max=meter?Number(c.max):99999999
+ const hint=meter?'Closest to the median wins · 0–'+max+' '+c.unit:c.type==='count'?'Matching pictures':state.q.i===42?'Bill total in ₹':'Closest answer wins'
+ const keys=['1','2','3','4','5','6','7','8','9','back','0']
+ return '<form class="digit-deck" onsubmit="event.preventDefault();sendDigits(this)"><label for=miniInput>'+safeText(hint)+'</label><input id=miniInput name=answer autocomplete=off type=text inputmode=none pattern="[0-9]+" required maxlength="'+String(max).length+'" data-limit="'+max+'" placeholder="?" oninput="checkDigits(this.form)" '+(watch?'disabled':'')+'><div class=digit-keys>'+keys.map(k=>'<button type=button value="'+k+'" '+(watch?'disabled':'')+' onclick="pressDigit(this.form,this.value)" '+(k==='back'?'aria-label="Delete last digit"':'')+'>'+(k==='back'?'⌫':k)+'</button>').join('')+'<button type=submit disabled>Send</button></div></form>'
+}
+function checkDigits(form){
+ const input=form.elements.answer,v=input.value
+ const valid=/^[0-9]+$/.test(v)&&v.length<=input.maxLength&&Number(v)<=Number(input.dataset.limit)
+ form.querySelector('[type=submit]').disabled=!valid||input.disabled
+ input.setAttribute('aria-invalid',String(!valid&&v.length>0))
+ return valid&&!input.disabled
+}
+function pressDigit(form,key){
+ const input=form.elements.answer
+ if(input.disabled||locked)return
+ if(key==='back')input.value=input.value.slice(0,-1)
+ else if(input.value.length<input.maxLength)input.value+=key
+ checkDigits(form)
+}
+function sendDigits(form){
+ if(checkDigits(form))miniText(form.elements.answer.value)
+}
