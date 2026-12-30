@@ -9,7 +9,7 @@ const RIOT_NEW_GAMES=[
  ['Blind Drawing','Draw without seeing the ink. Reveal the pictures only when voting starts.',35,'#64f3cf','🙈'],
  ['Closest Wins','Split bills and spot deals. Enter your best guess in rupees.',12,'#ffd454','🎯'],
  ['Who Said That?','Submit a harmless confession anonymously, then identify its author.',20,'#c7a7ff','🗣️'],
- ['Five Second Panic','A fast, silly five-second choice challenge. One answer fits the rule.',5,'#ff995f','⏱️'],
+ ['Five Second Panic','Race through codes, words and quick calculations. Five seconds per rule.',5,'#ff995f','⏱️'],
  ['Tap Sprint','Tap the button as fast as you can until time runs out. Most taps wins.',6,'#caff60','🔥']
 ]
 const RIOT_NEW_GUIDES=[
@@ -22,7 +22,7 @@ const RIOT_NEW_GUIDES=[
  ['Draw without seeing your ink.','Read your drawing prompt.','Draw on a covered canvas; your strokes are saved but hidden.','Vote for your favourite revealed drawing.','Votes determine points; the top vote count earns 100.','Draw a dancing mango… then see the masterpiece!'],
  ['Find the real cost.','Check the discount, extras or split.','Estimate or calculate the number.','Enter your best whole-number guess.','Closest earns 100 in a group. Solo scores depend on accuracy.','₹360 split three ways, ₹50 already paid → ₹70 due.'],
  ['Identify the anonymous author.','Write a harmless answer to the prompt, without naming yourself.','Read an anonymous selected response.','Guess who submitted it.','Correct guesses earn 100; authors are not scored on their own response.','“I always pack snacks first” → choose a player.'],
- ['Beat the five-second clock.','Read one short playful rule.','Choose the only matching option.','Lock before five seconds expire.','Correct choices earn up to 100; speed matters.','Which is NOT a snack? → Umbrella.'],
+ ['Beat the five-second clock.','Read one short playful rule.','Choose the only matching option.','Lock before five seconds expire.','Correct choices earn up to 100; speed matters.','Reverse 042 → 240.'],
  ['Rack up the most taps.','Wait for GO before touching the button.','Tap repeatedly with one finger. Holding does not count.','Your total locks automatically when time runs out.','The leader earns 100 points. Everyone else scores in proportion to the top count.','If the best score is 40 taps, 30 taps earns 75 points.']
 ]
 const RIOT_NAMES_PROMPTS={

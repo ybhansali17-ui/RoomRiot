@@ -63,7 +63,7 @@ function overallTable(s,final=false){let snap=roundSnapshot(s),ps=rankedPlayers(
 function personalScore(s){if(!me)return '';let ps=rankedPlayers(s.players,s.phase==='final'?s.tie:null),p=ps.find(x=>x.name===me);if(!p)return '';let above=ps.filter(x=>x.score>p.score).at(-1),gap=above?above.score-p.score:0,rec=roundSnapshot(s).scores.find(x=>x.name===me);return '<div class=personal-score><div><small>Your position</small><b>#'+p.rank+' <em>of '+ps.length+'</em></b></div><div><small>Total points</small><b>'+p.score+'</b></div><div><small>'+(above?'To next place':'Round gain')+'</small><b>'+(above?gap+' pts':'+'+(rec?.points||0))+'</b></div></div>'}
 function raceCallout(s){let ranked=rankedPlayers(s.players),last=roundSnapshot(s),best=ranked[0],runner=ranked[1],move=[...last.scores].sort((a,b)=>(b.prev-b.rank)-(a.prev-a.rank))[0];if(!best)return '';let gap=best.score-(runner?.score||0),prev=s.ledger?.at(-2),win=prev?.scores.filter(x=>x.rank===1).map(x=>x.name)||[],streak=0;for(let r of [...(s.ledger||[])].reverse()){let pts=Math.max(0,...r.scores.map(x=>x.points));if(pts>0&&r.scores.some(x=>x.name===best.name&&x.points===pts))streak++;else break}streak=best.stats?.streak??streak;let msg=streak>=3?'🔥 '+best.name+' has a '+streak+'-game winning streak!':prev&&win.length&&!win.includes(best.name)?'👑 New leader: '+best.name+'!':move&&move.prev-move.rank>=2?'📈 '+move.name+' climbed '+(move.prev-move.rank)+' places!':runner&&gap===0?'⚔️ The lead is tied!':runner?'⚡ '+gap+' points separate the top two!':'🏆 '+best.name+' leads';return chaosDuelResults(s)+(rivalComment(s)||'<div class=race-callout>'+safeText(msg)+'</div>')}
 function roomStumper(g){
- if(![6,7,28,30,35,37,39,42,48].includes(g.i))return ''
+ if(![6,7,8,28,30,35,37,38,39,42,48,50].includes(g.i))return ''
  const a=g.arc
  let best=null
  for(const [j,d] of (a.stageDetails||[]).entries()){
@@ -74,7 +74,7 @@ function roomStumper(g){
  }
  if(!best)return ''
  const {d}=best
- return '<div class="show-details"><small>ROUND REPLAY</small><p>'+safeText(d.prompt)+'</p><strong>'+safeText(d.answer)+'</strong>'+(d.explain===d.answer?'':'<p class="answer-explain">'+safeText(d.explain)+'</p>')+'</div>'
+ return '<div class="show-details"><small>ROUND REPLAY</small><p>'+gameArtText(d.prompt)+'</p><strong>'+safeText(d.answer)+'</strong>'+(d.explain===d.answer?'':'<p class="answer-explain">'+safeText(d.explain)+'</p>')+'</div>'
 }
 function stageDetail(g,s){
  if(g.skipped)return '<div class=skip-notice><strong>No points awarded</strong><p>'+safeText(g.skipped)+'</p></div>';let a=g.arc;if(g.i===25)return spyReveal(g)+'<details class=show-details><summary>Voting breakdown</summary>'+showDistribution(g.spy.votes.map(x=>[x.name,x.count]))+'</details>'

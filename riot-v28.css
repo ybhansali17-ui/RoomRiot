@@ -1,0 +1,49 @@
+/* Use dark surfaces even when the phone tries to darken bright panels.
+   Keep the game colour in small illuminated details. */
+:root{color-scheme:only dark}
+body[data-phase=intro] .flash.studio-countdown{
+ --signal:var(--a,#dcff42);
+ background:#141128 radial-gradient(ellipse at 50% 0%,#452a77 0%,#211638 40%,#100f22 90%);
+ color:#fff;box-shadow:0 16px 48px #04021085,inset 0 1px #ffffff1f;
+ border:1px solid #59467d;border-radius:28px;max-width:660px;width:100%;margin:auto;
+ grid-template-columns:minmax(0,1fr);padding:clamp(14px,3svh,32px) 12px;
+ min-height:min(70svh,680px);gap:clamp(8px,1.6svh,16px)!important;
+}
+body[data-phase=intro] .flash.studio-countdown:before{
+ inset:0;animation:none;opacity:.55;background:
+ radial-gradient(1.5px 1.5px at 15% 22%,#fff,transparent),
+ radial-gradient(2px 2px at 80% 13%,#fff,transparent),
+ radial-gradient(2px 2px at 18% 70%,#b69aff,transparent),
+ radial-gradient(1.5px 1.5px at 86% 65%,#fff,transparent);
+}
+body[data-phase=intro] .studio-countdown>small{color:#cdc8e8;letter-spacing:.12em;font:800 clamp(10px,2.9vw,13px)/1.4 system-ui,sans-serif}
+body[data-phase=intro] .studio-countdown>small:first-child{color:#fff;background:#241a40;border:1px solid #7962aa;border-radius:30px;padding:6px 14px}
+body[data-phase=intro] .studio-countdown h2{
+ -webkit-text-stroke:0;text-shadow:0 3px 12px #0b061f80;letter-spacing:.005em;
+ font:clamp(26px,8vw,52px)/1.12 var(--display);text-wrap:balance;color:#fff;
+}
+body[data-phase=intro] .studio-countdown>p{font-size:clamp(16px,4.4vw,20px);line-height:1.26;color:#eee9ff;text-wrap:balance;max-width:32ch}
+body[data-phase=intro] .count-game-art{background:transparent;border:0;box-shadow:none;width:clamp(72px,14svh,124px);margin:0 auto;isolation:auto}
+body[data-phase=intro] .count-game-art .deck-toy{width:100%;filter:brightness(1.16) saturate(1.12)}
+body[data-phase=intro] .studio-countdown .count-orbit{
+ background:radial-gradient(circle at 50% 5%,#302356,#110c25 80%);color:#fff;
+ border:3px solid var(--signal);box-shadow:0 0 0 7px #b699ff14,0 0 38px #926dff44,inset 0 0 25px #a681ff20;
+ width:clamp(110px,20svh,172px);margin:12px auto;
+}
+body[data-phase=intro] .studio-countdown .count-orbit:before{border:1px dashed #b6a5f6;opacity:.65}
+body[data-phase=intro] .studio-countdown #count{font:clamp(57px,11svh,96px)/1 var(--display);letter-spacing:0;color:#fff;text-shadow:none}
+body[data-phase=intro] .studio-countdown .count-pips i{background:#554a71}
+body[data-phase=intro] .studio-countdown .count-pips i.pending{background:var(--signal)}
+body .memory.room-grid{width:min(100%,43svh,410px);padding:7px;gap:6px;background:#241942;border:1px solid #65548d}
+body .memory.room-grid b{background:radial-gradient(circle,#453564,#2a2147);border:1px solid #65548d;box-shadow:0 2px #120c25;font-size:clamp(22px,6svh,48px)}
+body .memory.room-grid b .game-art{max-width:76%;max-height:76%}
+.rebus-strip{display:flex;justify-content:center;align-items:center;gap:2vw;font-size:clamp(36px,11vw,64px);margin:12px auto}
+.rebus-strip>span{display:grid;place-items:center;width:1.55em;aspect-ratio:1;background:linear-gradient(#46316e,#21173d);border:1px solid #7961ad;border-radius:.4em}
+.rebus-strip .game-art{width:1.05em;height:1.05em;margin:0}
+@media(max-height:690px){
+ body[data-phase=intro] .flash.studio-countdown{padding:12px 10px;gap:6px!important}
+ body[data-phase=intro] .count-game-art{width:56px}
+ body[data-phase=intro] .studio-countdown .count-orbit{width:96px}
+ body[data-phase=intro] .studio-countdown h2{font-size:clamp(23px,6.8vw,32px)}
+}
+@media(prefers-reduced-motion:reduce){body[data-phase=intro] .studio-countdown * ,body[data-phase=intro] .studio-countdown .count-orbit:before{animation:none!important}}

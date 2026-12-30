@@ -180,7 +180,7 @@ const RIOT_PANIC_SMART=[
  ['Which is a prime number?','29','27','25','21'],
  ['Which number is missing? 9, 18, __, 36','27','26','24','30']
 ];
-function panicQuestion(level){return miniChoices(uniquePrompt('panic-'+level,level===0?RIOT_PANIC:RIOT_PANIC_SMART),'quiz',5)}
+function panicQuestion(level){return panic28(level)}
 function everydayNear(stage,hard=false){
  let a=4+Math.floor(Math.random()*13),b=3+Math.floor(Math.random()*8),c=2+Math.floor(Math.random()*7),x=stage%6;
  if(x===0)return {type:'near',prompt:'A family orders '+a+' pizzas cut into '+b+' slices each. They eat '+c+' slices. How many are left?',key:a*b-c,explain:a+' × '+b+' − '+c+' = '+(a*b-c),sec:12}
@@ -205,4 +205,36 @@ function qualityContextPuzzle(level=1,type='quiz'){
  if(type==='near')return {type,prompt,key,explain,sec:16,qualityKind:kind}
  const offsets=shuffle([-9,-5,-2,1,3,5,7,10,15,20]).map(v=>key+v).filter(v=>v>=0&&v!==key).slice(0,3)
  return {type,prompt,key:unit+key,options:shuffle([key,...offsets].map(v=>unit+v)),explain,sec:level===0?17:15,qualityKind:kind}
+}
+
+function panic28(level){
+ const rule=uniquePrompt('panic28-rules',['change','digit','gate','mirror','late','bill','odd','seat','letters','word'])
+ const n=2+Math.floor(Math.random()*7),m=1+Math.floor(Math.random()*8)
+ const quiz=(prompt,key,alts,explain)=>({type:'quiz',prompt,key:String(key),options:shuffle([key,...alts]).map(String),explain,sec:5})
+ const around=(p,v,unit='')=>quiz(p,unit+v,[v-1,v+1,v+pick([-2,2])].map(x=>unit+x),'Answer: '+unit+v)
+ if(rule==='change'){let cost=10*n+(level?m:5);return around('₹100 paid. ₹'+cost+' spent. Change?',100-cost,'₹')}
+ if(rule==='digit'){const third=level===2?pick([1,3,5,7]):0;return around('Digit sum of '+n+m+(third||'')+'?',n+m+third)}
+ if(rule==='gate'){
+  const base=n*100+m*10
+  return quiz('Gate '+(base+4)+' · two gates earlier?',base+2,[base+1,base+3,base+6],'Count back two.')
+ }
+ if(rule==='mirror'){
+  const a=String(n),b=String(n===m?9:m),c='0'
+  return quiz('Reverse '+c+a+b,b+a+c,[a+b+c,b+c+a,c+b+a],'Read the digits from right to left.')
+ }
+ if(rule==='late'){
+  const t=pick([5,10,15,20]),hh=n+1
+  return quiz(n+':50 + '+(10+t)+' min?',hh+':'+String(t).padStart(2,'0'),[hh+':00',hh+':'+(t+10),n+':'+(t+10)],'Ten minutes to the hour, then '+t+' more.')
+ }
+ if(rule==='bill'){const share=n+level*6,people=3+level;return around('₹'+share*people+' split '+people+' ways?',share,'₹')}
+ if(rule==='odd'){const k=n*10+2*m;return quiz('Only odd token?',k+1,[k-2,k,k+2],'Only '+(k+1)+' ends in an odd digit.')}
+ if(rule==='seat')return around('Seats '+n+' to '+(n+m+2)+' inclusive?',m+3)
+ const bank=['JALEBI','KULFI','PAKORA','CHAI','DOSA','POHA','PANEER','MITHAI','PURI','KHEER','DHOKLA','BARFI','CHUTNEY','PARATHA','MOMOS','CHAAT','SAMOSA','LASSI','PAPAD','BHELPURI','KACHORI']
+ const key=uniquePrompt('panic28-word',bank)
+ if(rule==='letters'){
+  const size=key.length
+  return quiz('Exactly '+size+' letters?',key,shuffle(bank.filter(w=>w.length!==size)).slice(0,3),key.split('').join(' · '))
+ }
+ const letter=pick(key.split(''))
+ return quiz('Contains '+letter+'?',key,shuffle(bank.filter(w=>!w.includes(letter))).slice(0,3),letter+' in '+key)
 }

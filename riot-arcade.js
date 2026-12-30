@@ -34,7 +34,7 @@ function makeMini(i,stage,diff){
  if(i===5){let len=[8,9,11][level],symbols=stage%2===0&&level>0?'23456789ABCDEFGHJKLMNPQRSTUVWXYZ':'0123456789',display=Array.from({length:len},()=>symbols[Math.floor(Math.random()*symbols.length)]);if(display[0]==='0')display[0]='8';return {type:'echo',prompt:'Memorise the exact sequence',display,key:display.join(''),reveal:[5200,5000,4500][level],sec:13}}
  if(i===6)return addaNumber(i,level)
  if(i===7)return addaPuzzle(i,level)
- if(i===8)return miniChoices(uniquePrompt('emoji',riotEmoji),'quiz',8)
+ if(i===8)return decoderQuestion(level)
  if(i===9){let target=uniquePrompt('target-time',[3000,4000,5000,6000,7000,8000]);return {type:'target',prompt:'Tap after exactly '+(target/1000)+' seconds',target,sec:target/1000+4}}
  if(i===10){let row=stage===1&&q.arc.entry?rememberPrompt('rare',q.arc.entry):funPrompt('rare','rare',[...rare,...riotRare]);return {type:'rare',prompt:row[0],options:shuffle(row.slice(1)),sec:14}}
  if(i===11)return reactionQuestion()
@@ -53,7 +53,7 @@ function makeMini(i,stage,diff){
   return {type:i===31?'buzzer':'quiz',prompt:x+' '+op+' '+y+' = ?',options:opts,key:String(v),explain:x+' '+op+' '+y+' = '+v,sec:i===31?12:7}
  }
  if(i===21){let size=[7,9,11][level],all=shuffle(RIOT_OBJECT_ATLAS),display=all.slice(0,size),key=pick(display);return {type:'missing',prompt:'Which object disappeared?',display,remaining:display.filter(x=>x!==key),options:shuffle([key,...similarMissingOptions(key,all.slice(size),3)]),key,reveal:3500+level*300,sec:10}}
- if(i===26){if(stage%2===0||stage>=3)return randomRoom();let scene=uniquePrompt('scene',riotScenes.map((_,i)=>i)),questions=shuffle(riotScenes[scene].questions).slice(0,3).map(row=>miniChoices(row));return {type:'scene',prompt:'Study '+riotScenes[scene].name,scene,sceneName:riotScenes[scene].name,questions,key:questions.map(x=>x.key),reveal:9000,sec:25}}
+ if(i===26){if(stage>1||level===2)return recallBoard(level);let scene=uniquePrompt('scene',riotScenes.map((_,i)=>i)),questions=shuffle(riotScenes[scene].questions).slice(0,3).map(row=>miniChoices(row));return {type:'scene',prompt:'Study '+riotScenes[scene].name,scene,sceneName:riotScenes[scene].name,questions,key:questions.map(x=>x.key),reveal:9000,sec:25}}
  if(i===27)return doublePortraitQuestion(level)
  if(i===28)return addaPuzzle(i,level)
  if(i===29){let item=funPrompt('mind','mind',riotSocial);return {type:'mind',prompt:item[0],options:shuffle(item.slice(1)),sec:14}}
@@ -63,7 +63,7 @@ function makeMini(i,stage,diff){
  if(i===35)return addaCompare(level)
  if(i===36)return outlierQuestion(level)
  if(i===37)return addaPuzzle(i,level)
- if(i===38)return miniChoices(uniquePrompt('globe',globeRows),'quiz',12)
+ if(i===38)return globeQuestion(level)
  if(i===39){const [prompt,key,a,b,explain]=uniquePrompt('adda-lie',addaLies);return {type:'quiz',prompt,key,options:shuffle([key,a,b]),explain,sec:16}}
  if(i===40)return roomMedianQuestion()
  throw Error('Unknown arcade game '+i)
@@ -270,10 +270,10 @@ function miniRenderBody(){
  else if(t==='reaction')body='<button id=miniSignal class="reaction-pad" '+(m.watch?'disabled':'')+' onpointerdown="if(event.isPrimary&&event.button===0)miniSignalTap()" onclick="miniSignalTap()">WAIT…</button>'
  else if(t==='target'){prompt='<div id=targetCue class="target-cue" role=status>GO! Start counting now</div>';body='<div class="target-dial" aria-label="Target '+c.target/1000+' seconds"><span>'+c.target/1000+'s</span><small>TARGET TIME</small></div><p class=target-instruction>Count silently from GO. Tap STOP when you think '+c.target/1000+' seconds have passed.</p><button id=miniSignal class="target-stop" '+(m.watch?'disabled':'')+' onpointerdown="if(event.isPrimary&&event.button===0)miniSignalTap()" onclick="miniSignalTap()">STOP</button>'}
  else if(t==='count'||t==='echo'||t==='missing'||t==='scene'||t==='pattern'){
-  if(!m.revealed){body=t==='scene'?(c.board?miniMemory(c.board,'room-grid'):sceneTile(c.scene)):miniMemory(c.display,t==='echo'?'digits':t==='pattern'?'pattern-grid':(c.moving?'moving-memory':''));prompt='<div class=challenge-mode id=memoryCue>👀 WATCH · <span id=memoryClock></span></div><h2 class="mini-question">'+gameArtText(c.prompt)+'</h2><p class="mini-note">'+(t==='count'?'Count only matching pictures before they disappear.':t==='pattern'&&c.reverse?'Remember the order; you will enter it backwards.':'Memorise before it disappears.')+'</p>'}
+  if(!m.revealed){body=t==='scene'?(c.board?miniMemory(c.board,'room-grid'):sceneTile(c.scene)):miniMemory(c.display,t==='echo'?'digits':t==='pattern'?'pattern-grid':(c.moving?'moving-memory':''));prompt='<div class=challenge-mode id=memoryCue>👀 WATCH · <span id=memoryClock></span></div><h2 class="mini-question">'+gameArtText(c.prompt)+'</h2><p class="mini-note">'+(t==='count'?'Count only matching pictures before they disappear.':t==='pattern'&&c.reverse?'Remember the order; you will enter it backwards.':c.board?'Remember what’s here, where it is and its neighbours.':'Memorise before it disappears.')+'</p>'}
   else if(t==='pattern'){prompt='<div class=challenge-mode>✍️ ANSWER NOW</div><h2 class=mini-question>'+(c.reverse?'Enter the sequence backwards':'Recreate the sequence')+'</h2>';body='<div class=pattern-answer>'+Array.from({length:c.display.length},(_,i)=>'<span>'+(m.selected[i]?gameArtText(m.selected[i]):'·')+'</span>').join('')+'</div>'+miniButtons(c.options,'pattern-picks')+'<div class=pair><button class=quiet '+(m.watch?'disabled':'')+' onclick="miniLocal.selected.pop();miniRenderBody()">Undo</button><button class=hot '+(m.watch||m.selected.length!==c.display.length?'disabled':'')+' onclick="miniSubmit(miniLocal.selected)">Lock sequence</button></div>'}
   else if(t==='missing')body='<p class=mini-note>One object is gone. Pick the one you remember.</p>'+miniMemory(c.remaining,'missing-grid')+miniButtons(c.options,'missing-picks')
-  else if(t==='scene'){let j=m.sceneAnswers.length,q=c.questions[j];if(q){prompt='<small class="mini-note">Detail '+(j+1)+' / '+c.questions.length+'</small><h2 class="mini-question">'+safeText(q.prompt)+'</h2>';body=miniButtons(q.options)}else body='<h2>Details submitted</h2>'}
+  else if(t==='scene'){let j=m.sceneAnswers.length,q=c.questions[j];if(q){prompt='<small class="mini-note">Detail '+(j+1)+' / '+c.questions.length+'</small><h2 class="mini-question">'+gameArtText(q.prompt)+'</h2>';body=miniButtons(q.options)}else body='<h2>Details submitted</h2>'}
   else{body=t==='count'?numberDeck(c,m.watch):miniAnswerForm();prompt='<h2 class="mini-question">'+(t==='echo'?'Type the sequence':gameArtText(c.prompt))+'</h2>'}
  }
  else if(t==='near')body=numberDeck(c,m.watch)
@@ -649,3 +649,107 @@ A lift serves floors 1 to 12 except 4 and 8. Spot the lie.|It serves 5 even floo
 A 12-seat tempo has 3 rows of 4. Seven seats are taken. Spot the lie.|Every row must have a rider|5 seats are empty|One row has at least 3|Four plus three can fill only two rows.
 A tea stall shuts only on Tuesdays. Today is Sunday. Spot the lie.|It closes in 10 days|It closes in 2 days|It closes in 9 days|The next Tuesdays are 2 and 9 days away.
 `)
+
+// Literal image clues with related distractors. All use the bundled artwork.
+const decoder28=addaRows(`
+🐂 👁️|Bull’s eye|Red flag|Seeing red|Eye of the storm|Bull + eye
+🪨 ❤️|Patthar dil|Dil toot gaya|Dil ka bojh|Dil garden garden|Stone + heart
+🔥 💧|Aag aur paani|Aag baboola hona|Paani pherna|Angaaron par chalna|Fire and water
+👁️ ⭐|Aankhon ka taara|Taare ginna|Nazar lagna|Aankh dikhana|A star in someone’s eyes
+👅 🔒|Zubaan par taala|Zubaan phisalna|Bolti band|Dil ki baat|A lock on the tongue
+🧂 🤏|A pinch of salt|Salt in the wound|Worth your salt|Spill the beans|Salt + a pinching hand
+🐊 😢|Crocodile tears|Cry wolf|A river of tears|Fish out of water|Crocodile + tears
+☕ 🌪️|Storm in a teacup|Wake up and smell the coffee|Spill the tea|Calm before the storm|Cup + storm
+🕯️ ↔️ 🔥|Burn the candle at both ends|Hold a candle to someone|Light at the end of the tunnel|Play with fire|Candle + both directions + fire
+🎵 🪑|Musical chairs|Face the music|Play it by ear|Strike a chord|Music + chair
+🐈 👜 ➡️|Let the cat out of the bag|Raining cats and dogs|A bag of tricks|Curiosity killed the cat|The cat is leaving the bag
+🧊 🦶|Get cold feet|Break the ice|Put your foot down|On thin ice|Ice + foot
+🐟 🚫 💧|Fish out of water|Plenty of fish in the sea|A drop in the ocean|Test the waters|A fish without water
+2️⃣ 🐦 🪨|Two birds with one stone|Birds of a feather|A bird in the hand|Leave no stone unturned|Birds + a stone + two
+🪙 ↔️ 🪙|Two sides of the same coin|A penny for your thoughts|Money talks|Heads will roll|Two sides facing opposite ways
+👄 💧|Muh mein paani aana|Paani paani hona|Muh banana|Paani pherna|Water in the mouth
+💰 🌳 🚫|Money doesn’t grow on trees|Money talks|Barking up the wrong tree|A cash cow|Money + tree + no
+👁️ ↔️ 👁️|See eye to eye|Keep an eye out|Turn a blind eye|More than meets the eye|Two eyes facing each other
+❤️ ➡️ ❤️|Dil se dil tak|Dil toot gaya|Dil ka bojh|Dil garden garden|One heart reaching another
+👁️ 👄|Aankhon se baat karna|Aankh dikhana|Muh banana|Zubaan phisalna|Speaking with your eyes
+🏠 🐔|Ghar ki murgi daal barabar|Chor ki daadhi mein tinka|Naach na jaane aangan tedha|Daal mein kuch kaala|A home and its chicken open this saying about undervaluing familiar things.
+1️⃣ ➡️ 2️⃣|Ek se bhale do|Nau do gyarah|Chaar chaand lagana|Sau sunaar ki ek lohaar ki|Two are better than one.
+👁️ 🚫 🙈|Aankhen band kar lena|Nazar lagna|Aankhon ka taara|Aankh dikhana|Eyes covered to ignore something
+✊ 💰|Mutthi mein paisa|Haath khaali|Paani ki tarah bahana|Paise ped par ugna|Money held in a fist
+🌙 ⭐|Chaand taare|Chaand ka tukda|Din mein taare|Chaar chaand|Moon and star
+🐍 🪜|Saanp seedhi|Ludo|Chor police|Kho kho|Snake and ladder
+💡 🏠|Lighthouse|Powerhouse|Housewarming|Light show|Light + house
+🌙 🪨|Moon rock|Moonwalk|Space station|Rock star|Moon + rock
+⭐ 🐟|Starfish|Jellyfish|Goldfish|Shooting star|Star + fish
+💧 ⬇️|Waterfall|Dewdrop|Rainbow|Waterslide|Water + fall
+🔥 🪰|Firefly|Butterfly|Housefly|Wildfire|Fire + fly
+🌞 🌻|Sunflower|Sunshine|Sunrise|Daylight|Sun + flower
+🌙 💡|Moonlight|Moonwalk|Spotlight|Midnight sun|Moon + light
+🐝 🏠|Beehive|Birdhouse|Honeycomb|Farmhouse|A bee’s home
+📚 🪱|Bookworm|Bookkeeper|Page turner|Night owl|Books + worm
+🌧️ ⬇️|Downpour|Rain check|Waterfall|Drizzle|Rain pouring down
+`)
+function decoderQuestion(level){
+ const rows=level===0?decoder28.slice(-8):level===1?decoder28.slice(0,-8):decoder28.slice(0,23)
+ const [pictures,key,a,b,c,explain]=uniquePrompt('rebus28',rows)
+ return {type:'quiz',prompt:pictures,tiles:pictures.split(' '),options:shuffle([key,a,b,c]),key,explain,sec:12}
+}
+
+const globe28=addaRows(`
+A traveller leaves Jaipur for the blue lanes below Mehrangarh Fort. Which city?|Jodhpur|Udaipur|Bikaner|Jaisalmer|Mehrangarh overlooks Jodhpur.
+A trip pairs the Golden Temple with the Attari border ceremony. Which city makes the closest base?|Amritsar|Chandigarh|Ludhiana|Jalandhar|Both stops are in Amritsar district.
+You cross the Brahmaputra by ferry to Majuli. Which state are you in?|Assam|Meghalaya|Tripura|Manipur|Majuli is a river island in Assam.
+A sunrise at Tiger Hill followed by a toy train through Batasia Loop. Where are you?|Darjeeling|Shimla|Ooty|Matheran|Batasia Loop is on the Darjeeling Himalayan Railway.
+You visit the Shore Temple at Mamallapuram. Which body of water is in front of you?|Bay of Bengal|Arabian Sea|Gulf of Kutch|Palk Strait|Mamallapuram is on India’s east coast, south of Chennai.
+You leave Mumbai for the white salt desert of Kutch. In which state do you unpack?|Gujarat|Rajasthan|Maharashtra|Haryana|The White Rann is in Gujarat.
+A road trip from Bengaluru to Mysuru stays in which state?|Karnataka|Kerala|Tamil Nadu|Telangana|Both cities are in Karnataka.
+From Pune, which city is farthest south?|Kochi|Panaji|Mangaluru|Mumbai|Kochi lies south of Mangaluru on the west coast.
+Start at Mumbai and follow the coast south. Which city comes first?|Panaji|Kochi|Mangaluru|Kozhikode|Goa comes before coastal Karnataka and Kerala.
+You leave the ghats of Varanasi following the Ganga downstream. Which city lies ahead?|Patna|Prayagraj|Kanpur|Haridwar|Patna is downstream in Bihar.
+Which pair is in the same Indian state?|Hampi and Mysuru|Ooty and Munnar|Surat and Nashik|Kochi and Coimbatore|Hampi and Mysuru are both in Karnataka.
+In which Indian state can you see both the Konark Sun Temple and Chilika Lake?|Odisha|West Bengal|Andhra Pradesh|Tamil Nadu|Both are on the Odisha coast.
+Which city is closest to Chennai in a straight line?|Colombo|Kathmandu|Dhaka|Bangkok|Sri Lanka lies just south of India.
+A trip from India to Bhutan by road crosses which Indian state at Jaigaon?|West Bengal|Assam|Sikkim|Arunachal Pradesh|Jaigaon faces Phuentsholing on the West Bengal border.
+From Delhi, which neighbouring capital lies to the west?|Islamabad|Kathmandu|Dhaka|Thimphu|Islamabad is northwest of Delhi.
+Which country shares land borders with both India and Thailand?|Myanmar|Bangladesh|Laos|Cambodia|Myanmar links India’s northeast to Thailand.
+Which country would you enter by crossing the Palk Strait from India?|Sri Lanka|Maldives|Indonesia|Myanmar|The strait separates Tamil Nadu and Sri Lanka.
+You visit Petra and then float in the Dead Sea without crossing a border. Which country?|Jordan|Egypt|Türkiye|Oman|Petra is in Jordan, on the eastern side of the Dead Sea region.
+Which city spans Europe and Asia across the Bosphorus?|Istanbul|Athens|Cairo|Dubai|The Bosphorus separates Istanbul’s European and Asian sides.
+You fly from Mumbai to Bali. Which country’s currency will you use there?|Indonesia|Malaysia|Philippines|Thailand|Bali is an Indonesian island.
+Which pair of destinations is in the same country?|Phuket and Chiang Mai|Bali and Phuket|Langkawi and Bali|Krabi and Hanoi|Phuket and Chiang Mai are both in Thailand.
+Which country has a coastline on both the Mediterranean Sea and the Red Sea?|Egypt|Oman|Greece|Morocco|Egypt faces the Mediterranean to the north and the Red Sea to the east.
+Which city is farther east than Singapore?|Tokyo|Mumbai|Dubai|Bangkok|Japan lies east of Singapore, beyond the South China Sea.
+A holiday includes both the Louvre and the Palace of Versailles. Which river runs through the city of the Louvre?|Seine|Rhine|Danube|Thames|The Louvre is next to the Seine in Paris.
+`)
+function globeQuestion(level){
+ const easier=[0,5,6,7,10,11,16,19,20,22]
+ const rows=globe28.filter((_,i)=>level===1||easier.includes(i)===(level===0))
+ const [prompt,key,a,b,c,explain]=uniquePrompt('globe28',rows)
+ return {type:'quiz',prompt,key,options:shuffle([key,a,b,c]),explain,sec:14-level}
+}
+
+const roomSets28=[
+ ['sangeet stage',['🎤','🎸','🎧','🥁','🪘','🎺','🎹','🎵','💃','🕺','🪩','🎈','🎊','📷','🎁']],
+ ['chai break',['☕','🍵','🍪','🍋','🥛','🍫','🫖','🍩','🍱','🥪','🍰','🥐','🧁','🧃','🍓']],
+ ['station platform',['🧳','🚂','🚆','🚌','🛺','🚕','🎒','🗺️','🕰️','☕','📕','👟','🍱','🧢','🎧']],
+ ['society sports day',['🏏','🎾','🏸','🏅','🏆','🥇','🥈','🥉','🎽','👟','🧢','🎤','🎯','🏀','⚽']],
+ ...roomThemes
+]
+function recallBoard(level){
+ const [name,pool]=uniquePrompt('room28',roomSets28)
+ const items=shuffle(pool),board=items.slice(0,9)
+ const places=['top left','top centre','top right','middle left','centre','middle right','bottom left','bottom centre','bottom right']
+ const steps=[[-3,'above'],[3,'below'],[-1,'left of'],[1,'right of']]
+ const [delta,word]=pick(steps)
+ const valid=board.map((_,i)=>i).filter(i=>board[i+delta]&&(Math.abs(delta)===3||Math.floor(i/3)===Math.floor((i+delta)/3)))
+ const from=pick(valid),target=from+delta,spot=pick(places.map((_,i)=>i).filter(i=>i!==target&&i!==from))
+ function detail(prompt,key,others){
+  return {type:'quiz',prompt,key,options:shuffle([key,...shuffle(others.filter(x=>x!==key)).slice(0,3)])}
+ }
+ const questions=[
+  detail('Which item was NOT on the board?',items[9],board),
+  detail('What was in the '+places[spot]+' tile?',board[spot],level?board:items.slice(10)),
+  detail('What was immediately '+word+' '+board[from]+'?',board[target],board.filter(x=>x!==board[from]))
+ ]
+ return {type:'scene',prompt:'Study the '+name,sceneName:name,board,questions,key:questions.map(x=>x.key),reveal:[9200,8000,6900][level],sec:26}
+}

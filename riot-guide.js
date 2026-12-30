@@ -8,7 +8,7 @@ const RIOT_GUIDES=[
  ['Remember the sequence.','Memorise the digits or letters during WATCH.','The sequence disappears before you answer.','Type every character in the original order, without spaces.','An exact sequence scores up to 100.','3 7 2 9 → type 3729'],
  ['Beat the clock.','Check if you need minutes, seconds or a count.','Enter your best estimate as a number.','Lock it before time runs out.','Closest earns 100 in a group. Solo scores depend on accuracy.','11:55 pm to 12:10 am → 15 minutes.'],
  ['Decide if the statement is true.','Read the whole statement carefully.','Choose True or False.','Answer quickly, but don’t rush past tricky wording.','Correct answers score up to 100.','₹120 less 25% is ₹90 → True'],
- ['Decode the emoji clue.','Look at the emoji combination.','Think of the familiar phrase represented by it.','Choose the closest matching answer.','Correct answers earn up to 100.','⏰ 🪰 → Time flies'],
+ ['Decode the emoji clue.','Look at the emoji combination.','Look for an English or Hindi phrase, or a compound word.','Choose the closest matching answer.','Correct answers earn up to 100.','⏰ 🪰 → Time flies'],
  ['Estimate a hidden stopwatch.','Read the target (for example, 8 seconds).','Wait for 3–2–1 and the green GO; count silently from GO.','Tap STOP when you think the target time has elapsed.','Closer to the target earns more; either early or late costs points.','8s target → GO → count eight seconds → STOP'],
  ['Choose what others won’t pick.','Read the category and choices.','Pick the answer you think nobody else will choose.','Lock your choice.','A unique pick earns 100; matching players split 100.','2 people pick Mango → 50 each.'],
  ['Spot the matching reaction description.','Look closely at the illustrated face and clothing.','Read the four descriptions and compare their visible details.','Pick the description that uniquely matches the picture.','Correct selections score up to 100.','A person holding a long receipt → the worried bill reaction.'],
@@ -26,7 +26,7 @@ const RIOT_GUIDES=[
  ['Draw, then vote.','Draw the word assigned to your table on the canvas.','Use the colours, brush, undo and eraser; submit your picture.','During voting, choose your favourite entry per table (no self-vote in rooms of 3+).','Votes determine points; the top vote count earns 100.','Word: Dancing mango → quick sketch.'],
  ['Be the last player with a chair.','While the music plays, wait as the chairs rotate.','When the music stops and SIT appears, tap one chair.','First to claim each chair advances; early taps, late claims or a taken chair eliminate you.','One fewer chair than active players each stage; last player standing earns 100.','5 players → 4 chairs → 3 chairs → 2 → 1'],
  ['Find the disguised player.','Read your private word. Most players receive one word; the undercover gets a related word.','Write a clue without revealing the word itself.','Read the clues and vote for the most suspicious player.','Catch the undercover for points; an uncaught undercover scores 100. At least three real players are required.','Words: Chai / Coffee. Clue: “Hot drink”.'],
- ['Remember the room’s details.','Study the illustrated scene or object board during WATCH.','The image disappears, and three detail questions follow.','Answer each question using only your memory.','Points reflect the number of details remembered correctly.','What colour was the bag?'],
+ ['Remember the room’s details.','Study the scene during WATCH. On a grid, remember neighbours too.','The image disappears, and three detail questions follow.','Answer each question using only your memory.','Points reflect the number of details remembered correctly.','What colour was the bag?'],
  ['Recognise the same person in two poses.','Study the realistic portrait grid.','Look for two pictures of the same person with different expressions or angles.','Tap both. The second selection locks your answer.','Only a correct pair earns points; faster matches score more.','The same person smiling and winking → tap both.'],
  ['Decide whether to risk your points.','Check the topic, then bank 50 or play.','If you risk it, solve the question that appears.','Lock your answer before the timer ends.','Safe = 50; risky correct = 100; risky incorrect = 0.','Bank 50 or gamble on a puzzle.'],
  ['Think like your table.','You get a partner, or a trio if the player count is odd.','Choose what you think your tablemates will choose.','Lock your own choice without discussing it.','Matching choices earn 100; trios average both matches.','You and your partner choose the same snack.'],
@@ -38,7 +38,7 @@ const RIOT_GUIDES=[
  ['Compare two values.','Read whether you need the higher OR lower value.','Convert the units if necessary.','Choose the correct option.','Correct answers earn up to 100.','Which is longer? 60 minutes or 70 minutes → 70'],
  ['Find the choice that breaks a rule.','Read the rule carefully.','Check all four choices using the rule, rather than just looking for a different category.','Tap the one exception.','Correct answers score up to 100.','Divisible by 6 but not 4: 18, 30, 42, 24 → 24.'],
  ['Solve a quick logic puzzle.','Read the puzzle carefully.','Work out the pattern, calculation or reasoning.','Select the answer.','Correct answers earn up to 100; faster is better.','3rd from both ends → 5 people'],
- ['Travel the world through clues.','Read the city, country, landmark or geography question.','Think of the place that matches.','Tap the correct option.','Correct answers earn up to 100.','Eiffel Tower → France'],
+ ['Travel the world through clues.','Read the city, country, landmark or geography question.','Think of the place that matches.','Tap the correct option.','Correct answers earn up to 100.','Backwaters of Alappuzha → Kerala'],
  ['Find the one false statement.','Read all three statements.','Two are true; one is false.','Tap ONLY the false statement.','Choosing the lie earns up to 100.','A stands ahead of B. “B is first” is the lie.'],
  ['One estimate. Closest to the room median wins.','Read the everyday question and the unit.','Enter your one best numerical estimate, without discussing it.','After everyone locks in, all estimates are sorted and the middle value is revealed.','Closest estimates get 100; ties share first place. At least three answers are needed.','Answers 10, 15, 20, 24 → median 17.5; 15 and 20 tie.']
 ]
@@ -189,7 +189,7 @@ const RIOT_GAME_STUDIO=[
  ['compare','COMPARE VALUES','Check which value the question asks for', ['Compare','60 min | 70 min'],['Higher','70 min'],['Choose','70 ✓']],
  ['logic','RULE BREAKER','Find the single exception', ['Rule','Divisible by 6, not 4'],['Choices','18 · 30 · 42 · 24'],['Exception','24']],
  ['logic','LOGIC LAB','Work out the pattern', ['Sequence','2 · 4 · 8'],['Rule','× 2'],['Next','16']],
- ['world','WORLD QUIZ','Recognise the place', ['Clue','Eiffel Tower'],['Think','Paris'],['Country','France']],
+ ['world','WORLD QUIZ','Recognise the place', ['Clue','Backwaters'],['Town','Alappuzha'],['State','Kerala']],
  ['fact','TWO TRUTHS, ONE LIE','Select only the false statement', ['Read','2 truths'],['Spot','“Sun is a planet”'],['Choose','The lie ✓']],
  ['estimate','ROOM MEDIAN','One estimate; closest to the middle wins', ['Estimates','10 · 15 · 20 · 24'],['Median','17.5'],['Closest','15 & 20']],
  ['spy','BLUFF DETECTOR','Submit a story, then guess', ['Story','Wore odd shoes'],['Guess','True / Invented'],['Reveal','Author confirms']],
@@ -201,7 +201,7 @@ const RIOT_GAME_STUDIO=[
  ['draw','BLIND ART STUDIO','Draw without seeing your ink', ['Prompt','Mango'],['Draw blind','✏️ • •'],['Reveal','🥭']],
  ['estimate','BILL SPLIT','Enter your answer in rupees', ['Fare','₹360 ÷ 3'],['Paid','₹50 each'],['Still due','₹70 each']],
  ['spy','ANONYMOUS STORIES','Identify the author', ['Confession','I pack snacks first'],['Guess','A participant'],['Reveal','Author']],
- ['panic','FIVE SECOND PANIC','Read the rule, pick quickly', ['Rule','NOT a snack'],['Choices','🍿 ☂️ 🍪'],['Choose','☂️']],
+ ['panic','FIVE SECOND PANIC','Read the rule, pick quickly', ['Rule','Reverse 042'],['Read','Right to left'],['Choose','240']],
  ['sprint','TAP SPRINT','Most taps wins',['Wait','GO!'],['Tap','+1 +1 +1'],['Win','42 taps']]
 ]
 function qualityProfile(i){return RIOT_GAME_STUDIO[i]||['quiz','QUICK QUIZ','Choose one answer',['Read','Question'],['Think','Options'],['Choose','Answer']]}
@@ -240,6 +240,7 @@ function qualityCue(t,c,m,elapsedMs){
 function qualitySyncCue(c,m,time){let e=$('liveRuleText'),copy=qualityCue(c.type,c,m,time);if(e&&copy)setRoomText(e,copy)}
 function qualityOptionClass(i,c){let t=c.type,theme=qualityProfile(i)[0];return ' studio-options studio-'+theme+(i===7||i===41&&t==='story-guess'?' studio-binary':'')+(i===35?' studio-compare':'')+(t==='duel'?' studio-duel':'')+(t==='crowd'||t==='rare'||t==='mind'?' studio-polls':'')+(i===34?' studio-words':'')+(t==='scene'?' studio-detail':'')}
 function qualityQuestion(c,i){
+ if(i===8&&c.tiles)return '<small class="mini-note">Read the pictures together</small><div class="rebus-strip">'+c.tiles.map(x=>'<span>'+gameArtText(x)+'</span>').join('')+'</div>' 
  if(i===42&&c.menu)return '<h2 class=mini-question>What is the total for this order?</h2>'+qualityReceipt(c)
  if(i===43){let v=c.type==='rare'?'MINORITY':'MAJORITY';return '<div class="crowd-rule '+(c.type==='rare'?'minority':'majority')+'"><strong>'+v+'</strong><span>'+(c.type==='rare'?'Choose what nobody else will pick.':'Choose what most people will pick.')+'</span></div><h2 class=mini-question>'+gameArtText(c.prompt.replace(/^(MAJORITY|MINORITY) · /,''))+'</h2>'}
  if(i===34&&c.prompt.startsWith('Unscramble: '))return '<h2 class=mini-question>Unscramble the word</h2><div class=letter-tray>'+c.prompt.slice(12).trim().split(/\s+/).map(x=>'<b>'+safeText(x)+'</b>').join('')+'</div>'
