@@ -314,6 +314,8 @@ function themedFunRows(kind,vibe=selectedFunVibe()){return (vibe==='mixed'?['com
 function funPool(kind,classic=[],vibe=selectedFunVibe()){return [...themedFunRows(kind,vibe),...classic]}
 function funPrompt(key,kind,classic=[]){
  const pool=themedFunRows(kind),recent=new Set(recentPrompts()),used=riotUsed.get(key)||new Set()
+ const featured=addaSocial[kind]?.filter(row=>{const id=promptFingerprint(key,row);return !recent.has(id)&&!used.has(id)})
+ if(featured?.length&&used.size%2===0)return uniquePrompt(key,featured)
  if(pool.some(row=>{const id=promptFingerprint(key,row);return !recent.has(id)&&!used.has(id)}))return uniquePrompt(key,pool)
  return uniquePrompt(key,funPool(kind,classic))
 }
@@ -455,3 +457,62 @@ Compose a formal complaint from the last gulab jamun to the cousins.`)
  }
 };
 for(const [vibe,sets] of Object.entries(RIOT_FRESH_FUN))for(const [kind,rows] of Object.entries(sets)){FUN_PROMPTS[vibe][kind]??=[];FUN_PROMPTS[vibe][kind].push(...rows)}
+
+// Lead with a new situation, then alternate with the selected audience's bank.
+const addaSocial={
+ vote:lines(`
+The cab is downstairs. Which reply means you should cancel it?|Putting on shoes|Bas two minutes|Send the location again|Is everyone wearing jeans?
+You paid for the whole table. Which UPI note hurts the most?|Full and final|Balance next time|Thanks sponsor|Trial payment ₹1
+The DJ stops mid-sangeet. Who saves the night?|Dhol uncle|The cousin with a speaker|The bride on the mic|The clapping aunties
+Which society WhatsApp message gets 83 replies before breakfast?|Whose car is this?|Leopard spotted nearby|Lift working now|Please stop replying OK
+The wedding buffet closes in 90 seconds. What is your move?|Make a chaat run|Stack two plates|Send a cousin for dessert|Find the live counter
+What counts as a bigger betrayal on a train trip?|Taking the window seat|Opening chips while I sleep|Trading our seats away|Forgetting the achar
+Which line makes a Goa plan officially dead?|Let's make a poll|Check after appraisal|My cousin has a villa|What about Lonavala?
+Which family fridge discovery hurts most?|Dhaniya in an ice cream tub|Water in a Sprite bottle|Sewing kit in a sweet box|Empty dabba with a lid`),
+ mind:lines(`
+Complete the sentence. “Beta, just show them one…”|Dance step|Report card|Holiday photo|Magic trick
+Mum calls twice while you are out. Guess the third message.|Pick up|Bring dahi|Where are you?|Call Papa
+A cousin walks into the shaadi with an empty backpack. What goes in first?|Bride's slippers|Return gifts|Emergency snacks|Phone chargers
+The auto driver says “meter se”. What do you check first?|The meter|The route|Your luck|If he meant you
+Someone says “light dinner” at 10 pm. What arrives?|Khichdi|Pav bhaji|Three starters|Maggi
+There is one steel dabba in the hotel room. What's inside?|Thepla|Dry fruits|Mathri|Yesterday's parathas
+The cricket ball lands on a balcony. Who goes to ask for it?|The youngest|The batter|The polite one|The building resident
+Dad says “take one nice picture of me”. Where will it end up?|WhatsApp DP|Office profile|Family group|Framed at home`),
+ rare:lines(`
+Hide the last kaju katli where nobody will look.|Oats tin|Fridge door|Roti box|Puja shelf|Laptop bag|Freezer
+You have to save a dull train journey with one item.|Uno deck|Bluetooth speaker|Achar|Power bank|Crossword|Chai flask
+Choose a cover story for leaving garba after one song.|Broken sandal|Early flight|Missing cousin|Heavy outfit|Lost earring|Parking drama
+Pick your position in the family wedding photo.|Edge|Behind the groom|Front row|Near the kids|On the stairs|Behind a pillar
+The family trip has one spare seat. What travels on it?|Snack bag|Neck pillow|Big handbag|Water cooler|Extra blanket|Bluetooth speaker
+Choose a job to avoid dancing at the sangeet.|Hold phones|Manage the DJ|Watch the gifts|Film reels|Find relatives|Guard the shoes`),
+ punchline:funText(`
+Your auto driver accepts the first fare you offer. What does the narrator say?
+The lift opens and the entire baraat is inside. What does the security guard say?
+Your cousin accidentally sends the Goa budget to the family group. Write Dad's reply.
+Write the last line of a breakup letter to a dabba that never came back.
+Aunty has seen your marks, salary and wedding outfit. What does she ask next?
+Name the award for the person who sent ₹1 to test UPI and forgot the other ₹799.
+Your society bans “Good morning” forwards. Write the first protest slogan.
+A detective finds dhaniya in every ice cream tub. Give the film a title.
+The DJ plays your song just as you get your dosa. Write your inner monologue.
+The family group admin resigns. What is their one-line farewell message?`),
+ drawing:funText(`
+A pani puri bursting before it reaches your mouth
+A groom on a scooter stuck behind his own baraat
+An auto carrying a sofa
+A pressure cooker whistling during a video call
+A pigeon stealing a vada pav
+A cricketer fishing a ball out of a water tank
+A monkey taking a selfie at a hill station
+A dandiya dancer tangled in fairy lights`),
+ spy:lines(`
+Mehendi|Haldi
+Pani puri|Sev puri
+Dandiya|Garba
+Sleeper coach|AC coach
+Jalebi|Imarti
+Idli|Dhokla
+Local train|Metro train
+Dabba|Lunch tray`)
+}
+for(const [kind,rows] of Object.entries(addaSocial))FUN_PROMPTS.common[kind].push(...rows)

@@ -32,8 +32,8 @@ function makeMini(i,stage,diff){
  if(i===3){let wait=1900+Math.floor(Math.random()*3500);return {type:'reaction',prompt:'Only tap on GREEN',wait,fake:Math.floor(wait*.45),sec:(wait+2500)/1000}}
  if(i===4){let [target,...other]=uniquePrompt('count',RIOT_VISUAL_THEMES),size=[20,25,30][level],key=4+Math.floor(Math.random()*(Math.floor(size/2)-2)),display=shuffle(Array.from({length:size},(_,j)=>j<key?target:pick(other)));return {type:'count',prompt:'Count '+target,target,display,key:String(key),reveal:[4100,3600,3300][level],moving:level===2,sec:11}}
  if(i===5){let len=[8,9,11][level],symbols=stage%2===0&&level>0?'23456789ABCDEFGHJKLMNPQRSTUVWXYZ':'0123456789',display=Array.from({length:len},()=>symbols[Math.floor(Math.random()*symbols.length)]);if(display[0]==='0')display[0]='8';return {type:'echo',prompt:'Memorise the exact sequence',display,key:display.join(''),reveal:[5200,5000,4500][level],sec:13}}
- if(i===6){if(stage%2===0)return qualityContextPuzzle(level,'near');let item=mixedContent('near',riotNear,generatedNear);return {type:'near',prompt:item[0],key:Number(item[1]),sec:9}}
- if(i===7){let item=mixedContent('facts',riotFacts,generatedFacts);return {type:'quiz',prompt:item[0],options:shuffle(['True','False']),key:item[1],sec:5.8}}
+ if(i===6)return addaNumber(i,level)
+ if(i===7)return addaPuzzle(i,level)
  if(i===8)return miniChoices(uniquePrompt('emoji',riotEmoji),'quiz',8)
  if(i===9){let target=uniquePrompt('target-time',[3000,4000,5000,6000,7000,8000]);return {type:'target',prompt:'Tap after exactly '+(target/1000)+' seconds',target,sec:target/1000+4}}
  if(i===10){let row=stage===1&&q.arc.entry?rememberPrompt('rare',q.arc.entry):funPrompt('rare','rare',[...rare,...riotRare]);return {type:'rare',prompt:row[0],options:shuffle(row.slice(1)),sec:14}}
@@ -44,7 +44,7 @@ function makeMini(i,stage,diff){
  if(i===17){let size=[9,12,16][level];return {type:'number',prompt:'Tap the numbers in order',display:shuffle(Array.from({length:size},(_,j)=>j+1)),size,sec:9+level*2}}
  if(i===18)return {type:'mango',prompt:'🥭 +10 · ✨ +20 · 🌶️ / 🍋 −8',size:9,goal:60+level*20,sec:7+level}
  if(i===19)return {type:'duel',prompt:'Rock, paper or scissors?',options:['🪨 Rock','📄 Paper','✂️ Scissors'],sec:6}
- if(i===31&&stage%3===2)return miniChoices(uniquePrompt('buzzer-facts',riotFacts.map(r=>[r[0],r[1],r[1]==='True'?'False':'True'])),'buzzer',12)
+ if(i===31&&stage%3===2)return addaPuzzle(i,level)
  if(i===31&&stage%3===0)return miniChoices(uniquePrompt('buzzer-emoji',riotEmoji),'buzzer',12)
  if(i===20||i===31){
   let x=Math.floor(Math.random()*[18,42,75][level])+8,y=Math.floor(Math.random()*[8,16,25][level])+3,op=pick(level===0?['+','−']:['+','−','×','÷']),v
@@ -55,18 +55,16 @@ function makeMini(i,stage,diff){
  if(i===21){let size=[7,9,11][level],all=shuffle(RIOT_OBJECT_ATLAS),display=all.slice(0,size),key=pick(display);return {type:'missing',prompt:'Which object disappeared?',display,remaining:display.filter(x=>x!==key),options:shuffle([key,...similarMissingOptions(key,all.slice(size),3)]),key,reveal:3500+level*300,sec:10}}
  if(i===26){if(stage%2===0||stage>=3)return randomRoom();let scene=uniquePrompt('scene',riotScenes.map((_,i)=>i)),questions=shuffle(riotScenes[scene].questions).slice(0,3).map(row=>miniChoices(row));return {type:'scene',prompt:'Study '+riotScenes[scene].name,scene,sceneName:riotScenes[scene].name,questions,key:questions.map(x=>x.key),reveal:9000,sec:25}}
  if(i===27)return doublePortraitQuestion(level)
- if(i===28){let item=mixedContent('risk',[
-  ['Which number comes next? 2, 6, 18, 54, …','162','108','216','81'],['If 5 friends split ₹850 equally, each pays…','170','150','175','185'],['What number comes next? 1, 4, 9, 16, …','25','20','24','32'],['Which has the most seconds?','2 hours','100 minutes','5000 seconds','1.5 hours'],['Three 20% discounts on three separate ₹100 items save…','₹60','₹20','₹30','₹80'],['A box has 4 red and 6 blue balls. Red fraction?','2/5','3/5','1/4','1/6'],['A clock shows 3:00. Angle between hands?','90°','60°','120°','180°'],['What is 15% of 240?','36','24','48','30'],['Sequence: 3, 5, 9, 17, …','33','25','27','31'],['A train covers 90 km in 90 minutes. Average speed?','60 km/h','90 km/h','45 km/h','30 km/h'],['What is 12 × 13?','156','144','146','166'],['A square has a perimeter of 36 cm. What is its area?','81 cm²','72 cm²','36 cm²','18 cm²'],['3.5 hours is how many minutes?','210','180','230','350'],...logicRows],generatedLogic);return {...miniChoices(item,'risk',12),prompt:item[0]}
- }
+ if(i===28)return addaPuzzle(i,level)
  if(i===29){let item=funPrompt('mind','mind',riotSocial);return {type:'mind',prompt:item[0],options:shuffle(item.slice(1)),sec:14}}
- if(i===30){let item=mixedContent('timeline',riotTimeline,generatedOrders);return {type:'timeline',prompt:item[0],options:shuffle(item.slice(1)),key:item.slice(1),sec:12}}
+ if(i===30)return addaOrder(level)
  if(i===32||i===33){let opts=['🔴','🟦','🟡','🟩','🟣','🔶'],size=[5,6,8][level],display=Array.from({length:size},()=>pick(opts));return {type:'pattern',prompt:i===33?'Remember, then reverse the sequence':'Memorise the colour sequence',display,options:opts,key:i===33?[...display].reverse():display.slice(),reverse:i===33,reveal:[4400,5000,5800][level],sec:17}}
- if(i===34){let word=uniquePrompt('scramble',scrambleWords.filter(w=>w.length<=9)),mixed=shuffle(word.split('')).join('');if(mixed===word)mixed=word.slice(1)+word[0];let possible=shuffle(scrambleWords.filter(w=>w!==word&&w.split('').sort().join('')!==word.split('').sort().join(''))),similar=w=>20*(w.length===word.length)+[...w].filter(ch=>word.includes(ch)).length;let distract=possible.sort((a,b)=>similar(b)-similar(a)).slice(0,3);return {type:'quiz',prompt:'Unscramble: '+mixed.split('').join(' '),key:word,options:shuffle([word,...distract]),sec:11}}
- if(i===35)return miniChoices(mixedContent('compare',compareRows,generatedCompare),'quiz',10)
+ if(i===34){let words='JALEBI DHOKLA KULFI MATKA LADOO DOSAI LASSI KATORI KACHORI PAKORA RANGOLI SANGEET BARAAT MEHENDI KHICHDI VADAPAV PARATHA MISAL PANIPURI CHUTNEY CHIKKI MASALA PANEER KULCHA FALOODA GARBA DUPATTA SHERWANI ANARKALI RASGULLA VINDALOO CHAPATI KHAKHRA TANDOOR NAUTANKI TAMBOLA BIRYANI KABADDI DANDIYA DIWALI KIRANA'.split(' '),word=uniquePrompt('scramble',words.filter(w=>w.length>=5+level)),mixed=shuffle(word.split('')).join('');if(mixed===word)mixed=word.slice(1)+word[0];let possible=shuffle(words.filter(w=>w!==word&&w.split('').sort().join('')!==word.split('').sort().join(''))),similar=w=>20*(w.length===word.length)+[...w].filter(ch=>word.includes(ch)).length;let distract=possible.sort((a,b)=>similar(b)-similar(a)).slice(0,3);return {type:'quiz',prompt:'Unscramble: '+mixed.split('').join(' '),key:word,options:shuffle([word,...distract]),sec:11}}
+ if(i===35)return addaCompare(level)
  if(i===36)return outlierQuestion(level)
- if(i===37)return stage%2===0?qualityContextPuzzle(level):miniChoices(mixedContent('logic',logicRows,generatedLogic),'quiz',12)
+ if(i===37)return addaPuzzle(i,level)
  if(i===38)return miniChoices(uniquePrompt('globe',globeRows),'quiz',12)
- if(i===39)return miniChoices(uniquePrompt('lie',lieRows),'quiz',14)
+ if(i===39){const [prompt,key,a,b,explain]=uniquePrompt('adda-lie',addaLies);return {type:'quiz',prompt,key,options:shuffle([key,a,b]),explain,sec:16}}
  if(i===40)return roomMedianQuestion()
  throw Error('Unknown arcade game '+i)
 }
@@ -162,7 +160,7 @@ function miniStageScores(c,people=players,ans=answers){
    }else if(['tap','number','mango'].includes(t)){pts=v;label=v+' / 100';correct=v>=70?1:0}
    else if(t==='reaction'){reaction=v-c.wait;pts=reaction<0?0:Math.max(0,100-Math.round(reaction/13));label=reaction<0?'Too early':reaction+' ms';if(reaction<0)reaction=null;correct=pts>0?1:0}
    else if(t==='target'){pts=Math.max(0,100-Math.round(Math.abs(v-c.target)/18));label=(v/1000).toFixed(2)+'s';correct=pts>=70?1:0}
-   else if(t==='near'){let error=Math.abs(v-c.key);pts=error===nearBest?100:Math.max(0,Math.min(90,Math.round(100-100*error/Math.max(1,c.key))));label=String(v)+' · answer '+c.key;correct=error===0?1:0}
+   else if(t==='near'){let error=Math.abs(v-c.key);pts=error===0||(people.length>1&&error===nearBest)?100:Math.max(0,Math.min(90,Math.round(100-100*error/Math.max(1,c.key))));label=String(v)+' · answer '+c.key;correct=error===0?1:0}
    else if(t==='meter'){if(median===null){pts=0;label='Not enough answers (need 3)';attempt=0}else{let error=Math.abs(v-median);pts=medianPoints(v,median,meterBest,c.max);label=v+' '+c.unit+' · '+error+' from median';correct=error===meterBest?1:0}}
    else if(t==='pattern'){attempt=c.display.length;correct=c.key.filter((x,j)=>x===v[j]).length;pts=Math.round(100*correct/attempt);label=correct+'/'+attempt+' in position'}
    else if(t==='rare'){pts=Math.round(100/Math.max(1,dist[v]));label=v+' · '+dist[v]+' picked';correct=dist[v]===1?1:0}
@@ -282,7 +280,7 @@ function miniRenderBody(){
  else if(t==='meter')body=numberDeck(c,m.watch)
  else if(t==='meme')body='<div class="meme-card">'+portraitTile(c.portrait)+'</div>'+miniButtons(c.options)
  else if(t==='double')body='<div class="pair-intro"><span>'+m.selected.length+' / 2 picked</span><small>Same face, different pose. Tap two portraits to lock.</small></div><div class="portrait-grid portrait-v15 cols-'+c.cols+(c.display.length>=12?' pair-hard':'')+'">'+c.display.map((x,j)=>'<button '+(m.watch?'disabled':'')+' aria-label="Portrait '+(j+1)+'" aria-pressed="'+m.selected.includes(j)+'" class="'+(m.selected.includes(j)?'selected':'')+'" onclick="miniSelect('+j+')">'+pairedPortrait(x)+'<span>'+(j+1)+'</span></button>').join('')+'</div><p class=mini-note>Tap the first portrait again if you want to change it.</p>'
- else if(t==='risk'){if(!m.risky){prompt='<h2 class="mini-question">Play safe or take the risk?</h2>';body='<div class="risk-choices"><button '+(m.watch?'disabled':'')+' onclick="miniSubmit({safe:true})"><strong>50</strong><span>Guaranteed points</span></button><button '+(m.watch?'disabled':'')+' onclick="miniLocal.risky=true;miniRenderBody()"><strong>100</strong><span>Correct or zero</span></button></div>'}else body=miniButtons(c.options)}
+ else if(t==='risk'){if(!m.risky){prompt='<h2 class="mini-question">'+safeText(c.topic||'Mystery question')+' · Bank 50 or risk it?</h2>';body='<div class="risk-choices"><button '+(m.watch?'disabled':'')+' onclick="miniSubmit({safe:true})"><strong>50</strong><span>Guaranteed points</span></button><button '+(m.watch?'disabled':'')+' onclick="miniLocal.risky=true;miniRenderBody()"><strong>100</strong><span>Correct or zero</span></button></div>'}else body=miniButtons(c.options)}
  else if(t==='timeline'){body='<div class="timeline-picked">'+(m.selected.length?m.selected.map((v,j)=>'<div><b>'+(j+1)+'</b>'+safeText(v)+'</div>').join(''):'<p>Tap cards in the correct order</p>')+'</div><div class="mini-options">'+c.options.map((v,j)=>'<button '+(m.watch||m.selected.includes(v)?'disabled':'')+' onclick="miniOrder('+j+')">'+safeText(v)+'</button>').join('')+'</div><div class=pair><button class=quiet '+(m.watch?'disabled':'')+' onclick="miniLocal.selected.pop();miniRenderBody()">Undo</button><button class=hot '+(m.watch||m.selected.length!==c.options.length?'disabled':'')+' onclick="miniSubmit(miniLocal.selected)">Lock order</button></div>'}
  else if(t==='buzzer'){
   prompt='<h2 class="mini-question">'+gameArtText(c.prompt)+'</h2>'
@@ -508,3 +506,146 @@ function pressDigit(form,key){
 function sendDigits(form){
  if(checkDigits(form))miniText(form.elements.answer.value)
 }
+
+// Indian party rounds. All information needed to solve a puzzle is on the card.
+// topic | question | correct | three distractors | reveal
+const addaRows=s=>s.trim().split('\n').map(line=>line.split('|'))
+const addaLogic=addaRows(`
+Local train|Imagine a local that skips every second stop after Dadar. It stops at the first one. How many of the next 9 does it skip?|4|5|3|6|It skips stops 2, 4, 6 and 8.
+Shaadi photos|You are 8th from the left and 11th from the right in a single row. How many people are in the photo?|18|19|20|17|You appear in both counts, so subtract one.
+Lift logic|The society lift takes 12 seconds from floor 1 to 4. At the same speed, no stops, floor 1 to 10 takes…|36 s|30 s|40 s|48 s|Three gaps take 12 seconds. Nine gaps take 36.
+Chai run|The chai stall gives a free cup for every 4 paid cups. What is the fewest paid cups needed to serve 19 people one each?|16|15|14|18|15 paid gets only 18 cups. 16 paid gets 20.
+Auto queue|Neha overtakes the person in second place in the race to the last auto. What place is she in now?|Second|First|Third|Fourth|She takes the place of the person she passes.
+Last laddoo|A box has 5 besan and 7 motichoor laddoos. Picking blind, how many guarantee at least one of each?|8|6|7|9|You could pick all 7 motichoor before the first besan.
+Tiffin mix-up|Three dabbas have different owners. Exactly two went to the wrong people. How many people got their own lunch?|1|0|2|3|Two swapped lunches. The third stayed put.
+Movie seats|Seats 14 through 26 are booked for the cousins. Seat 20 is empty. How many cousins are sitting there if all others are full?|12|11|13|14|There are 13 seats including both ends, minus the empty one.
+Gully cricket|A batter gets 48 runs from just fours and sixes. Exactly 6 fours. How many sixes?|4|6|3|5|Six fours make 24. Four sixes supply the other 24.
+Festival lights|A garland repeats red, gold, blue, blue. If bulb 1 is red, what colour is bulb 46?|Gold|Red|Blue|Cannot tell|44 bulbs make 11 full blocks. Bulb 46 is second in the next block.
+Tambola night|Prizes on multiples of 6 and multiples of 8. Which tambola call first wins both?|24|14|36|48|24 is the first positive multiple of both 6 and 8.
+Cousin maths|Asha has twice as many cousins at the table as siblings. There are 10 people including Asha, all others are her cousins or siblings. How many siblings?|3|4|5|6|Nine relatives split into three equal parts. One part is siblings.
+Wedding gifts|Four cousins each give every other cousin one envelope. How many envelopes change hands?|12|6|16|8|Each of four gives three. Giving in both directions counts twice.
+Dosa counter|Two tawas cook two dosas in 3 minutes. Six identical tawas cook 12 dosas in how many minutes?|6|9|12|18|Six dosas per batch, two batches.
+Kitty party|Everyone at a kitty party shakes hands once with everyone else. There are 15 handshakes. How many people?|6|5|8|7|Six people have five partners each. Divide by two to avoid double counting.
+Luggage tags|From bag numbers 1 to 30, how many times do you write the digit 2?|13|12|11|10|Ten times in the twenties, plus the units digit in 2, 12 and 22.
+Buffet detective|Ravi ate neither idli nor poha. Mira ate poha. The third dish was upma. Each of three friends ate a different dish. What did Dev eat?|Idli|Upma|Poha|Cannot tell|Ravi had upma, Mira had poha, leaving idli.
+Bus seats|Nia sits immediately left of Jay. Jay is immediately left of Pia. All face forward. Who is two seats right of Nia?|Pia|Jay|Nia|Cannot tell|From left to right: Nia, Jay, Pia.
+Missed call|It is Thursday. Your aunt called the day before yesterday and will call 10 days after that call. Which day will she call?|Friday|Sunday|Tuesday|Saturday|The first call was Tuesday. Ten days later is Friday.
+Chai code|In a family code CHAI becomes DIBJ. Each letter moves forward one. How do you write DOSA?|EPTB|EPUB|ENRB|DPTB|D to E, O to P, S to T, A to B.
+Sangeet slots|A duet must go after the solo but before the finale. The cousins open. With just these four acts, what comes second?|Solo|Duet|Finale|Cousins|The remaining three are fixed: solo, duet, finale.
+Parcel puzzle|If the courier comes, the bell always rings. The bell rang. Did the courier definitely come?|Cannot tell|Definitely yes|Definitely no|Only if twice|Someone else might have rung the bell.
+Last slice|A pizza is cut into 8 equal slices. You eat half, then Jay eats half of what remains. What fraction is left?|One quarter|One half|One eighth|None|After four slices go, Jay takes two of the remaining four.
+Society election|Three candidates got 45, 39 and 16 votes. Fewest votes that must switch from first to second for second to win outright?|4|3|6|7|Three switches tie it. Four make it 41 to 43.
+Wedding tables|A straight row of 5 identical square tables is pushed together edge to edge. One guest per exposed side. How many guests fit?|12|10|14|16|Each of four joins hides two of the original 20 sides.
+The late friend|At 7 pm, Jay says “Give me half the time I have already kept you waiting.” He arrives at 7:15. When were you meant to meet?|6:30 pm|6:45 pm|6:15 pm|6:00 pm|The extra 15 minutes is half of 30 minutes.
+Diwali sale|A kurta goes up 25% before a 20% discount. Compared with the original price, you pay…|The same|5% more|5% less|10% less|Start at ₹100. It becomes ₹125, then ₹100.
+Platform puzzle|A train passes a pole in 12 seconds and a 180 m platform in 30 seconds at constant speed. Train length?|120 m|108 m|150 m|180 m|The extra 18 seconds cover 180 m. At 10 m per second the train is 120 m long.
+Family selfie|Mira points at a boy. “His mother is my mother’s only daughter.” Mira is a woman. Who is he to Mira?|Son|Brother|Nephew|Cousin|Mira is her mother’s only daughter, so she is the boy’s mother.
+Snack tins|Three tins hold only mathri, only khakhra, or both. All labels are wrong. Which tin should you sample once to identify all three?|The one marked Both|The one marked Mathri|The one marked Khakhra|Any tin works|The Both label must hide a single snack. Knowing which one forces the other two labels.
+Cricket chase|A team needs 13 off 3 legal balls. Only 1, 4 or 6 can be scored on each. How many different orders total exactly 13?|3|2|4|6|Only 6, 6, 1 works. The single can come first, second or third.
+Family group|A message goes to 3 cousins. Each forwards it to 2 new people, who each forward it to 2 more new people. How many recipients in all?|21|12|18|22|There are 3 + 6 + 12 recipients. The original sender is excluded.
+Shagun mystery|One envelope has cash. A says “In B”, B says “Not in B”, C says “Not in A”. Exactly one label is true. Where is the cash?|A|B|C|Cannot tell|A and B contradict each other, so C must be false.
+Train seats|Four friends line up. A is before B, C is after B and D is before A. Who is second from the back?|B|A|C|D|Front to back: D, A, B, C.
+Halwai puzzle|A tray doubles its sweet count every minute by magic. Full at 8:00 pm, when was it one eighth full?|7:57 pm|7:52 pm|7:56 pm|7:58 pm|Go back three doublings: half, quarter, eighth.
+Dabba code|Every dabba marked red has parathas. No box with parathas has rice. Which is impossible?|Red with rice|Blue with rice|Blue with parathas|Red without rice|Red guarantees parathas, which rule out rice.
+Society parking|Bikes and cars occupy 12 spots, one each. They have 34 wheels total, 2 or 4 each. How many cars?|5|6|7|4|All bikes would have 24 wheels. Ten extra wheels mean five cars.
+Shaadi seating|Four cousins sit at a round table, one per side. A is opposite C. Who must sit opposite B?|D|A|C|Cannot tell|A and C fill one opposite pair. B and D fill the other.
+The return gift|A pen and a diary cost ₹110 together. The diary costs ₹100 more than the pen. Pen price?|₹5|₹10|₹15|₹1|Remove the extra ₹100 and split ₹10 equally.
+Ticket trap|A ticket queue halves after each bus. After 3 buses, 7 people remain. Nobody joins. How many started?|56|42|49|28|Working backwards, 7 doubles to 14, 28, then 56.
+`)
+const addaFacts=addaRows(`
+A ₹1,000 kurta with two successive 10% discounts costs ₹800.|False|The second discount is ₹90. You pay ₹810.
+Six friends split ₹999 equally. Each owes ₹166.50.|True|₹166.50 × 6 = ₹999.
+A local leaves at 11:48 pm and arrives at 12:17 am the next day. The ride takes 29 minutes.|True|12 minutes to midnight plus 17 more.
+The 12th person in a queue has 12 people ahead of them.|False|There are only 11 people ahead.
+Six teams each play every other team once. That makes 30 gully cricket matches.|False|Six teams have five opponents each. Divide by two for 15 matches.
+Three friends each bring two guests to garba. They need nine tickets if everyone is different.|True|Three friends plus six guests makes nine.
+A 250 g mithai box at ₹180 is cheaper per kilo than a 1 kg box at ₹700.|False|Four small boxes cost ₹720.
+A shop can give exactly ₹90 change using five notes, each worth ₹10 or ₹20.|True|Four twenties and a ten make ₹90.
+If Rakhi falls on Sunday, exactly 100 days later is Tuesday.|True|98 days is 14 weeks. Two more days gives Tuesday.
+You can split 42 modaks equally among 8 cousins without cutting any or leaving any over.|False|Five each leaves two.
+A 2.5 litre jug fills exactly ten 250 ml glasses.|True|2,500 ml divided by 250 ml is 10.
+A pair of shoes marked ₹2,000 is cheaper at 30% off than at ₹650 off.|False|30% saves ₹600. The flat offer saves ₹50 more.
+A square rangoli with a 36 cm perimeter covers 81 square cm.|True|Each side is 9 cm, so its area is 9 × 9.
+A car doing 60 km/h out and 40 km/h back over the same distance averages 50 km/h.|False|For 120 km each way it takes 2 + 3 hours. 240 ÷ 5 = 48 km/h.
+If 40% of a wedding party are kids and there are 36 adults, the party has 60 people.|True|Adults are 60% of the party. 36 ÷ 0.6 = 60.
+Doubling the diameter of a round roti doubles its area.|False|The radius doubles, so the area quadruples.
+A ₹100 item with 5% added, then 5% taken off the new price, ends below ₹100.|True|₹105 × 0.95 = ₹99.75.
+A 90-minute movie starting at 9:40 pm with a separate 15-minute interval ends at 11:15 pm.|False|105 minutes after 9:40 pm is 11:25 pm.
+A ₹500 voucher bought for ₹400 gives 25% more spending power than the cash you paid.|True|The extra ₹100 is a quarter of ₹400.
+A taxi covering 18 km in 24 minutes averages 40 km/h.|False|24 minutes is 0.4 hours. 18 ÷ 0.4 = 45 km/h.
+`)
+
+// Keep each family in rotation before reusing it with new figures.
+function addaNumber(i,level){
+ const n=3+level+Math.floor(Math.random()*4),p=pick([12,15,18,24])+level*2,r=pick([5,10,15,20])
+ const models=i===6?[
+  ['midnight','The sleeper leaves at 11:'+ (60-p)+' pm. You get off at 12:'+ (10+n)+' am the next day. Minutes aboard?',p+10+n,p+' to midnight plus '+(10+n)+' after.'],
+  ['metro','A metro runs every '+n+' minutes from 8 am. How many departures from 8 to 9 am inclusive?',1+Math.floor(60/n),'Count the first train, then each full '+n+'-minute gap.'],
+  ['queue','You are number '+(n*3+2)+' at the dosa stall. They serve 3 at once every '+r+' minutes, first batch after '+r+'. Minutes until your batch?',(n+1)*r,'You are in batch '+(n+1)+'. Multiply by '+r+'.'],
+  ['sangeet','At the sangeet, '+n+' acts last '+r+' minutes each. Allow 2 minutes between acts. Total minutes?',n*r+2*(n-1),n+' acts with '+(n-1)+' gaps.'],
+  ['cab','The cab takes '+p+' minutes. You leave '+n+' minutes late and stop for '+r+' minutes. Minutes from planned departure to arrival?',p+n+r,'Add the delay, drive and stop.'],
+  ['lift','The lift starts on floor 1 and takes '+n+' seconds per floor. It pauses once for '+r+' seconds. Seconds to floor '+p+'?',(p-1)*n+r,(p-1)+' floor gaps plus one pause.']
+ ]:[
+  ['thali','Buy 2 thalis, get 1 free. For '+(3*n+1)+' people at ₹'+(p*5)+' per thali, what is the bill in rupees?',(2*n+1)*p*5,n+' free. Pay for '+(2*n+1)+' thalis.'],
+  ['upi',n+' friends split ₹'+(n*p*10)+' equally. You already paid ₹'+(r*3)+'. How many more rupees do you owe?',p*10-r*3,'Your share is ₹'+p*10+'. Subtract the advance.'],
+  ['coupon','20% off a ₹'+(p*50)+' order, capped at ₹'+(n*25)+'. Delivery adds ₹'+r+' after discount. Final rupees?',p*50-Math.min(p*10,n*25)+r,'Discount is the smaller of ₹'+p*10+' and ₹'+n*25+'. Then add delivery.'],
+  ['auto','An auto charges ₹'+(r+20)+' for the first 2 km and ₹'+p+' per extra km. Rupees for '+(n+2)+' km?',r+20+p*n,'Only '+n+' km cost extra.'],
+  ['mithai','Kaju katli is ₹'+(p*40)+' per kg. Add ₹'+r+' for the box. Total rupees for 750 g including the box?',p*30+r,'Three quarters of the kilo price, plus the box.'],
+  ['turf','Turf costs ₹'+(n*200)+' for the slot. Of '+(n+2)+' players, 2 play free. The rest split turf plus ₹'+(n*r)+' for water. Rupees each?',200+r,n+' payers each cover ₹200 plus ₹'+r+'.']
+ ]
+ const [,prompt,key,why]=uniquePrompt('adda-number-'+i,models)
+ return {type:'near',prompt,key,explain:why,sec:16}
+}
+function addaCompare(level){
+ const n=pick([4,5,6,8]),p=pick([15,20,25,30,35]),gap=pick([-1,1])*(3-level),b=p+gap
+ const rows=[
+ ['chai','Which stall has the cheaper chai per cup?',n+' for ₹'+n*p,(n+1)+' for ₹'+(n+1)*b,p,b,'₹ per cup'],
+ ['deal','Which offer saves more on ₹'+p*50+'?', '20% off','₹'+b*10+' off',p*10,b*10,'₹ saved'],
+ ['train','Which trip takes longer?','11:'+ (60-p)+' pm to 12:10 am',b+10+' minutes',p+10,b+10,'minutes'],
+ ['lassi','Which gives more lassi?',n+' × '+p*10+' ml',(n*p+gap)/100+' litres',n*p*10,(n*p+gap)*10,'ml'],
+ ['snacks','Which pack costs less per kilo?','250 g for ₹'+p*2,'500 g for ₹'+b*4,p*8,b*8,'₹ per kg'],
+ ['fare','Which is cheaper per person?',n+' splitting ₹'+n*p*2,(n-1)+' splitting ₹'+(n-1)*b*2,p*2,b*2,'₹ each']]
+ const [,prompt,a,d,x,y,unit]=uniquePrompt('adda-compare',rows)
+ const key=(/cheaper|less/.test(prompt)?x<y:x>y)?a:d
+ return {type:'quiz',prompt,options:shuffle([a,d]),key,explain:a+' = '+x+' '+unit+'. '+d+' = '+y+' '+unit+'.',sec:12}
+}
+function addaOrder(level){
+ const [prompt,...items]=uniquePrompt('timeline',[
+ ['Shortest to longest ride','48 min','0.9 hours','56 min','3,600 sec','1 h 5 min','4,200 sec','1.25 hours'],
+ ['Smallest to largest shagun','₹9,900','₹0.1 lakh','₹10,101','₹11 thousand','₹0.12 lakh','₹12,501','₹0.15 lakh'],
+ ['Cheapest to priciest per plate','4 for ₹180','3 for ₹144','5 for ₹250','2 for ₹106','6 for ₹330','4 for ₹240','3 for ₹195'],
+ ['Least to most juice','3 × 150 ml','0.5 L','2 × 260 ml','0.55 L','4 × 150 ml','0.65 L','3 × 225 ml'],
+ ['Smallest to biggest saving on ₹800','₹75 off','10% off','₹100 off','15% off','₹150 off','20% off','₹175 off'],
+ ['Earliest to latest finish, all starting at 7 pm','+45 min','7:55 pm','+1 hour','8:05 pm','+75 min','8:25 pm','+1.5 hours']])
+ const key=shuffle(items).slice(0,4).sort((a,b)=>items.indexOf(a)-items.indexOf(b))
+ const options=shuffle(key)
+ if(options.every((x,j)=>x===key[j]))options.push(options.shift())
+ return {type:'timeline',prompt,key,options,explain:key.join(' → '),sec:18-level}
+}
+function addaPuzzle(i,level){
+ if(i===7||i===31){
+  const [prompt,key,explain]=uniquePrompt('adda-facts',addaFacts)
+  return {type:i===7?'quiz':'buzzer',prompt,key,explain,options:shuffle(['True','False']),sec:11}
+ }
+ const [topic,prompt,key,a,b,c,explain]=uniquePrompt('adda-logic-'+level,addaLogic.slice([0,8,24][level],[8,24,40][level]))
+ return {type:i===28?'risk':'quiz',topic,prompt,key,options:shuffle([key,a,b,c]),explain,sec:i===28?20:17}
+}
+
+const addaLies=addaRows(`
+In the auto queue, Dev is behind Pia but ahead of Alia. Spot the lie.|Alia is ahead of Pia|Pia is ahead of Dev|Alia is behind Dev|Front to back: Pia, Dev, Alia.
+Only Asha, Noor and Jai danced. Jai went before Asha but did not open. Spot the lie.|Asha opened|Noor opened|Jai went second|Noor must open, then Jai, then Asha.
+Meera is Ria’s sister. Ria is Kabir’s mother. Spot the lie.|Kabir is Meera’s cousin|Meera is Kabir’s aunt|Kabir is Ria’s child|A mother’s sister is an aunt.
+A coupon works on weekdays before 6 pm and never otherwise. Spot the lie.|Friday at 6 pm qualifies|Monday at noon qualifies|Sunday at 3 pm fails|Exactly 6 pm misses the cutoff.
+A train skips even stops except multiples of 6. It serves all others. Spot the lie.|It skips stop 18|It skips stop 16|It serves stop 15|18 is a multiple of six.
+Buy two, get one free. A kurta is ₹600. Spot the lie.|5 cost ₹1,800|3 cost ₹1,200|6 cost ₹2,400|For five you pay for four. That costs ₹2,400.
+A mithai box has only 4 red and 3 yellow sweets. Draw blind without replacement. Spot the lie.|4 guarantee both colours|5 guarantee both colours|3 guarantee a matching pair|The first four could all be red.
+A 9:45 pm film runs for 110 minutes plus a 15-minute break. Spot the lie.|It ends at 11:45 pm|It lasts 125 min in all|It ends before midnight|Two hours and five minutes brings you to 11:50 pm.
+The society plays housie every 4 days starting on a Monday. Spot the lie.|Game 4 is on Sunday|Game 2 is on Friday|Game 3 is on Tuesday|Monday, Friday, Tuesday, Saturday.
+Three cousins split ₹960 equally. Dev paid ₹600, Tara ₹360, Noor nothing. Spot the lie.|Tara owes ₹40|Noor owes ₹320|Dev gets ₹280 back|Each owes ₹320. Tara should get ₹40 back.
+Raj lives on floor 3. Tia lives exactly one floor above him. Spot the lie.|Tia is on 2|Raj is below Tia|Tia is on 4|One level above 3 is 4.
+A dabbawala delivers to A before C, and B after C. Spot the lie.|B is before A|C is between A and B|A is before B|Delivery order: A, C, B.
+A group buys 4 tickets at ₹250 each with 15% off the total. Spot the lie.|Each saves ₹35|Total saving is ₹150|They pay ₹850|₹150 divided by four is ₹37.50.
+A lift serves floors 1 to 12 except 4 and 8. Spot the lie.|It serves 5 even floors|It serves 10 floors|It serves 6 odd floors|Only 2, 6, 10 and 12 are even and served.
+A 12-seat tempo has 3 rows of 4. Seven seats are taken. Spot the lie.|Every row must have a rider|5 seats are empty|One row has at least 3|Four plus three can fill only two rows.
+A tea stall shuts only on Tuesdays. Today is Sunday. Spot the lie.|It closes in 10 days|It closes in 2 days|It closes in 9 days|The next Tuesdays are 2 and 9 days away.
+`)

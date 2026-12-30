@@ -7,20 +7,20 @@ const RIOT_NEW_GAMES=[
  ['Telepathy','Match your partner’s answer without talking.',14,'#8ce5ff','🔮'],
  ['Blame Game','Vote for the player who best fits a playful scenario. No right answer!',14,'#ffadce','👉'],
  ['Blind Drawing','Draw without seeing the ink. Reveal the pictures only when voting starts.',35,'#64f3cf','🙈'],
- ['Closest Wins','Estimate the answer to a playful, unusual maths situation. Closest wins.',12,'#ffd454','🎯'],
+ ['Closest Wins','Split bills and spot deals. Enter your best guess in rupees.',12,'#ffd454','🎯'],
  ['Who Said That?','Submit a harmless confession anonymously, then identify its author.',20,'#c7a7ff','🗣️'],
  ['Five Second Panic','A fast, silly five-second choice challenge. One answer fits the rule.',5,'#ff995f','⏱️'],
  ['Tap Sprint','Tap the button as fast as you can until time runs out. Most taps wins.',6,'#caff60','🔥']
 ]
 const RIOT_NEW_GUIDES=[
  ['Spot the bluff.','Write a short story and mark whether it is true or invented.','Read a selected player’s story; decide true or invented.','The author reveals the answer after voting.','Correct guesses score 100; the author is not scored on their own story.','“I once wore two different shoes” → True or Invented.'],
- ['Work out the fictional bill.','Read the displayed menu and quantities.','Enter the total rupees, excluding any unstated charges.','Closest estimate wins; exact is best.','Closest guess earns 100; other guesses earn partial points.','2 chai at ₹20 and a samosa at ₹30 = ₹70.'],
+ ['Work out the fictional bill.','Read the displayed menu and quantities.','Enter the total rupees, excluding any unstated charges.','Closest estimate wins; exact is best.','Closest earns 100 in a group. Solo scores depend on accuracy.','2 chai at ₹20 and a samosa at ₹30 = ₹70.'],
  ['Follow the crowd—or escape it.','Check the rule at the top: MAJORITY or MINORITY.','Pick one of the choices without discussing.','See what the room chose.','Majority: most popular scores 100. Minority: unique answer scores 100.','Two people pick Chai during MINORITY → 50 each.'],
  ['Invent the funniest wrong answer.','Read the question.','Type a clearly silly, deliberately wrong answer.','Vote anonymously for the funniest entry, not your own.','The top vote count earns 100; others scale by votes.','What is a cloud made of? → Rejected cotton candy.'],
  ['Think like your partner.','You are assigned a pair or a trio.','Choose the option your partner is likely to select.','Reveal the match after both lock in.','Matching earns 100; trios average both matches.','Both select midnight Maggi → 100.'],
  ['Choose who fits the situation.','Read the friendly scenario.','Pick a real participant, including yourself if appropriate.','Reveal the anonymous room vote.','Matching the most popular nomination earns 100; others earn proportionally.','Who would pack for Goa two weeks early?'],
  ['Draw without seeing your ink.','Read your drawing prompt.','Draw on a covered canvas; your strokes are saved but hidden.','Vote for your favourite revealed drawing.','Votes determine points; the top vote count earns 100.','Draw a dancing mango… then see the masterpiece!'],
- ['Get closest to an unusual number.','Read the playful situation and units.','Estimate or calculate the number.','Enter your best whole-number guess.','Closest guess earns 100; other guesses score by accuracy.','12 cousins each eat 3 pani puris → 36.'],
+ ['Find the real cost.','Check the discount, extras or split.','Estimate or calculate the number.','Enter your best whole-number guess.','Closest earns 100 in a group. Solo scores depend on accuracy.','₹360 split three ways, ₹50 already paid → ₹70 due.'],
  ['Identify the anonymous author.','Write a harmless answer to the prompt, without naming yourself.','Read an anonymous selected response.','Guess who submitted it.','Correct guesses earn 100; authors are not scored on their own response.','“I always pack snacks first” → choose a player.'],
  ['Beat the five-second clock.','Read one short playful rule.','Choose the only matching option.','Lock before five seconds expire.','Correct choices earn up to 100; speed matters.','Which is NOT a snack? → Umbrella.'],
  ['Rack up the most taps.','Wait for GO before touching the button.','Tap repeatedly with one finger. Holding does not count.','Your total locks automatically when time runs out.','The leader earns 100 points. Everyone else scores in proportion to the top count.','If the best score is 40 taps, 30 taps earns 75 points.']
@@ -60,6 +60,11 @@ Which has a handle and holds liquid?|Mug|Pillow|Sock|Coin
 Which dessert is normally served frozen?|Ice cream|Chai|Toast|Samosa
 `)
 const RIOT_PRICE_MENUS=[
+ [['Cutting chai',17],['Bun maska',48],['Khari',23],['Poha',42]],
+ [['Kathi roll',97],['Chaap',125],['Chaas',32],['Kulfi',58]],
+ [['Misal pav',89],['Extra pav',12],['Kanda bhaji',46],['Sol kadhi',39]],
+ [['Momos',78],['Chow mein',119],['Lime soda',49],['Corn chaat',67]],
+ [['Jalebi',64],['Fafda',82],['Khandvi',73],['Masala chaas',29]],
  [['Chai',20],['Samosa',35],['Vada pav',25],['Cold coffee',90]],
  [['Pani puri plate',40],['Sev puri plate',60],['Dabeli',30],['Nimbu pani',25]],
  [['Dosa',110],['Idli plate',70],['Filter coffee',45],['Upma',55]],
@@ -68,17 +73,12 @@ const RIOT_PRICE_MENUS=[
 ]
 function newMini(i,stage,diff){
  if(i===41||i===49)return {type:i===41?'liar-entry':'confess',prompt:uniquePrompt('story'+i,RIOT_STORIES),sec:20}
- if(i===42){let level=Math.min(2,diff+Math.floor((stage-1)/2)),menu=shuffle(pick(RIOT_PRICE_MENUS)).slice(0,level===2?3:2).map(([name,price])=>({name,price,qty:1+Math.floor(Math.random()*(level===0?3:5))})),key=menu.reduce((n,x)=>n+x.qty*x.price,0);return {type:'near',prompt:'Fictional café: '+menu.map(x=>x.qty+' × '+x.name+' at ₹'+x.price+' each').join(', ')+'. What is the total in rupees?',menu,key,explain:menu.map(x=>x.qty+' × ₹'+x.price).join(' + ')+' = ₹'+key,sec:level===2?18:14}}
+ if(i===42){let level=Math.min(2,diff+Math.floor((stage-1)/2)),menu=shuffle(uniquePrompt("counter",RIOT_PRICE_MENUS)).slice(0,level===2?3:2).map(([name,price])=>({name,price,qty:1+Math.floor(Math.random()*(level===0?3:5))})),key=menu.reduce((n,x)=>n+x.qty*x.price,0);return {type:'near',prompt:'Fictional café: '+menu.map(x=>x.qty+' × '+x.name+' at ₹'+x.price+' each').join(', ')+'. What is the total in rupees?',menu,key,explain:menu.map(x=>x.qty+' × ₹'+x.price).join(' + ')+' = ₹'+key,sec:level===2?18:14}}
 
  if(i===43){let minority=stage%2===0,row=minority?funPrompt('twistRare','rare',[...rare,...riotRare]):funPrompt('twistCrowd','vote',riotBank(16));return {type:minority?'rare':'crowd',prompt:(minority?'MINORITY · ':'MAJORITY · ')+row[0],options:shuffle(row.slice(1)),sec:14}}
  if(i===45){let row=funPrompt('telepathy','mind',riotSocial);return {type:'mind',prompt:row[0],options:shuffle(row.slice(1)),sec:14}}
  if(i===46){let vibe=selectedFunVibe(),pool=[...RIOT_NAMES_PROMPTS.common,...(vibe==='mixed'?Object.keys(RIOT_NAMES_PROMPTS).filter(k=>k!=='common').flatMap(k=>RIOT_NAMES_PROMPTS[k]):RIOT_NAMES_PROMPTS[vibe]||[])];return {type:'crowd',prompt:uniquePrompt('blame',pool),options:shuffle(players.filter(p=>p.online!==false).map(p=>p.name)),sec:15}}
- if(i===48){if(stage%2===0)return qualityContextPuzzle(Math.min(2,diff+Math.floor((stage-1)/2)),'near');let a=3+Math.floor(Math.random()*18),b=2+Math.floor(Math.random()*9),kind=stage%5;
- if(kind===1)return {type:'near',prompt:'If '+a+' cousins each spend '+b+' minutes deciding what to order, how many seconds is that in total?',key:a*b*60,explain:a+' × '+b+' × 60 = '+a*b*60+' seconds',sec:13}
- if(kind===2)return {type:'near',prompt:'At a wedding, '+a+' tables each receive '+b+' jugs of 500 ml. How many millilitres in total?',key:a*b*500,explain:a+' × '+b+' × 500 = '+a*b*500+' ml',sec:13}
- if(kind===3)return {type:'near',prompt:'A group of '+a+' friends each contributes ₹'+b*50+' to snacks. What is their total in rupees?',key:a*b*50,explain:a+' × '+b*50+' = ₹'+a*b*50,sec:13}
- if(kind===4)return {type:'near',prompt:'A DJ plays '+a+' tracks, each '+b+' minutes long, with no gaps. How many seconds of music?',key:a*b*60,explain:a+' × '+b+' × 60 = '+a*b*60+' seconds',sec:13}
- let stories=[['cousins each eat','pani puris. How many in total?'],['friends each take','selfies. How many photos in total?'],['tables each have','chair covers. How many covers in total?'],['people each send','memes. How many memes in total?'],['trains each carry','boxes of mangoes. How many boxes in total?']];let [left,right]=pick(stories);return {type:'near',prompt:'Imagine '+a+' '+left+' '+b+' '+right,key:a*b,explain:a+' × '+b+' = '+a*b,sec:12}}
+ if(i===48)return addaNumber(i,Math.min(2,diff+Math.floor((stage-1)/2)))
 
  if(i===50)return panicQuestion(Math.min(2,diff+Math.floor((stage-1)/2)))
  return null

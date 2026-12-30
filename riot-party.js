@@ -57,9 +57,31 @@ function partySetup(m){
 function setPartyVibe(v){if(!FUN_VIBES.includes(v))return;riotSettings.vibe=v;if(mode==='rare')partyChoosePack('all')}
 function partyPool(){return mode==='rare'?funPool('rare',[...rare,...riotRare]):setupGamePool(pack)}
 function partyChoosePack(v){pack=v;let num=$('num'),old=Number(num.value)||5,pool=partyPool();if(v==='custom'){lineup=[...lineup];partyRenderLineup();return}num.disabled=false;num.innerHTML=[1,3,5,7,10,15,20,25,30,35,pool.length].filter((x,i,a)=>x<=pool.length&&a.indexOf(x)===i).sort((a,b)=>a-b).map(x=>'<option>'+x+'</option>').join('');num.value=[...num.options].some(o=>+o.value===old)?old:pool.length<5?pool.length:5;partyRoll()}
+const shuffleFamilies=[
+ [0,1,3,9,17,18,24,51],[2,4,5,21,26,27,32,33],
+ [10,16,19,25,29,40,43,45,46],[22,23,41,44,47,49],
+ [6,20,28,30,31,35,36,37,42,48,50],[7,8,12,34,38,39]]
+function shuffleFamily(i){return shuffleFamilies.findIndex(group=>group.includes(i))}
 function sprintShuffle(pool,count){
- const rest=[...new Set(pool)].filter(i=>isPlayableGame(i)&&i!==51)
- return shuffle([51,...shuffle(rest).slice(0,Math.max(0,count-1))])
+ const remaining=new Set(pool.filter(isPlayableGame)),result=[],turns=new Map()
+ remaining.add(51)
+ for(const i of remaining)turns.set(shuffleFamily(i),0)
+ const length=Math.min(remaining.size,Math.max(1,count))
+ // Reserve a place for Tap Sprint within the first rotation.
+ const sprintAt=Math.floor(Math.random()*Math.min(length,turns.size))
+ while(result.length<length){
+  let next=51
+  if(result.length!==sprintAt){
+   const last=shuffleFamily(result.at(-1))
+   const candidates=shuffle([...remaining].filter(i=>i!==51))
+   const cost=i=>turns.get(shuffleFamily(i))+(shuffleFamily(i)===last?100:0)+(remaining.has(51)&&shuffleFamily(i)===shuffleFamily(51)?200:0)
+   next=candidates.sort((a,b)=>cost(a)-cost(b))[0]
+  }
+  result.push(next);remaining.delete(next)
+  const family=shuffleFamily(next)
+  turns.set(family,turns.get(family)+1)
+ }
+ return result
 }
 function partyRoll(){
  const count=Number($('num').value)||5
