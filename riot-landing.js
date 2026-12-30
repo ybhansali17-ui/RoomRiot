@@ -1,3 +1,14 @@
+function arcadeIcon(name){
+ const paths={
+  play:'<rect x="2" y="4" width="20" height="15" rx="4"/><path d="M6 11h5m-2.5-2.5v5M15 12h.1M18 9h.1M9 22h6"/>',
+  invite:'<path d="M21 3 3 10l7 3 3 8 8-18Zm-11 10L21 3"/>',
+  trophy:'<path d="M6 3h12v6a6 6 0 0 1-12 0V3Zm0 2H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5M7 21h10"/>',
+  ticket:'<path d="M2 5h20v5a2 2 0 0 0 0 4v5H2v-5a2 2 0 0 0 0-4V5Zm13 0v2m0 4v2m0 4v2"/>',
+  arrow:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
+  bolt:'<path d="M14 2 4 14h7l-1 8 10-12h-7l1-8Z" fill="currentColor"/>'
+ }
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" class="arc-icon" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>'
+}
 /* RoomRiot's mobile-first entry experience. Existing room creation/join logic is reused. */
 function homeNormalizeCode(value){return String(value||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5)}
 function homeCodeInput(input){
@@ -28,13 +39,13 @@ function roomHomeMarkup(){
  return `<div class="rr-home">
  <section class="rr-hero" aria-labelledby="rr-home-title">
   <div class="rr-hero-content">
-   <div class="rr-hero-kicker"><span></span> 2–20 PLAYERS &nbsp; / &nbsp; ${games.filter((_,i)=>isPlayableGame(i)).length} GAMES</div>
-   <h1 id="rr-home-title">Game night.<br><em>Gone wild.</em></h1>
+   <div class="rr-hero-kicker"><span></span> 2–20 PLAYERS <i></i> ${games.filter((_,i)=>isPlayableGame(i)).length} GAMES</div>
+   <h1 id="rr-home-title">Game night.<br><em>Gone wild.<svg class="wild-line" aria-hidden="true" viewBox="0 0 300 18"><path fill="currentColor" d="M2 14C52 1 234-6 298 9L266 8 278 12C184 5 83 12 2 17Z"/></svg></em></h1>
    <p class="rr-hero-copy">Bring your people. Your phones are the controllers.</p>
    <div class="rr-entry">
-    <button class="rr-create" onclick="homeAction(()=>setup('mix'))"><span><strong>Create a room</strong></span><b aria-hidden=true>→</b></button>
+    <button class="rr-create" onclick="homeAction(()=>setup('mix'))"><span>${arcadeIcon('play')}<strong>Create a room</strong></span><b aria-hidden=true>${arcadeIcon('arrow')}</b></button>
     <div class="rr-join-card">
-     <label for="rr-home-code">Join with a code</label>
+     <label for="rr-home-code">${arcadeIcon('ticket')}Join with a code</label>
      <form class="rr-code-form" onsubmit="event.preventDefault();homeJoinAdvance(this)">
       <input id="rr-home-code" name="roomCode" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="homeCodeStatus" aria-label="5-character room code" pattern="[A-Za-z0-9]{5}" minlength="5" maxlength="5" placeholder="ROOM CODE" required oninput="homeCodeInput(this)">
       <button type="submit" class="rr-join-button">Join room <span aria-hidden="true">↗</span></button>
@@ -48,15 +59,15 @@ function roomHomeMarkup(){
   <div class="rr-hero-image">
    <img src="riot-assets/riot-crew.webp" width="1200" height="800" alt="Three colourful monsters bouncing on a giant arcade button" loading="eager" fetchpriority="high">
    <button class="crew-poke" onclick="pokeCrew(this)" aria-label="Tap the arcade button"><span aria-hidden=true></span></button>
-   <button class="crew-play" onclick="homeAction(()=>openGameGuide(51,'practice'))"><i>▶</i> Try Tap Sprint</button>
+   <button class="crew-play" onclick="homeAction(()=>openGameGuide(51,'practice'))"><i>${arcadeIcon('bolt')}</i> Try Tap Sprint</button>
   </div>
  </section>
  <section class="rr-how" id="how-to-play" tabindex="-1">
    <div class="rr-section-title"><h2>How to play</h2><span>No downloads. Just a browser.</span></div>
    <div class="rr-steps">
-    <article><span class="rr-step-num">01</span><div><h3>Create a room</h3><p>Pick your games, rounds and difficulty. You can host and play too.</p></div></article>
-    <article><span class="rr-step-num">02</span><div><h3>Invite your people</h3><p>Send the room code or QR link. Everyone joins on their own phone.</p></div></article>
-    <article><span class="rr-step-num">03</span><div><h3>Play. Laugh. Repeat.</h3><p>Read the quick rules, compete for points and crown the party champion.</p></div></article>
+    <article><span class=step-glyph>${arcadeIcon('play')}</span><span class="rr-step-num">01</span><div><h3>Create a room</h3><p>Pick your games, rounds and difficulty. You can host and play too.</p></div></article>
+    <article><span class=step-glyph>${arcadeIcon('invite')}</span><span class="rr-step-num">02</span><div><h3>Invite your people</h3><p>Send the room code or QR link. Everyone joins on their own phone.</p></div></article>
+    <article><span class=step-glyph>${arcadeIcon('trophy')}</span><span class="rr-step-num">03</span><div><h3>Play. Laugh. Repeat.</h3><p>Read the quick rules, compete for points and crown the party champion.</p></div></article>
    </div>
  </section>
  <section class="rr-explore">
