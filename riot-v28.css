@@ -47,3 +47,12 @@ body .memory.room-grid b .game-art{max-width:76%;max-height:76%}
  body[data-phase=intro] .studio-countdown h2{font-size:clamp(23px,6.8vw,32px)}
 }
 @media(prefers-reduced-motion:reduce){body[data-phase=intro] .studio-countdown * ,body[data-phase=intro] .studio-countdown .count-orbit:before{animation:none!important}}
+/* Blend the whole sprite layer while it transforms, including its entrance. */
+body[data-phase=intro] .count-game-art{mix-blend-mode:screen}
+body[data-phase=intro] .count-game-art .deck-toy{mix-blend-mode:normal;border-radius:24%}
+@keyframes lift28{from{transform:translate(-12%,7%) rotate(-12deg) scale(.72)}to{transform:none}}
+@keyframes beat28{from{transform:scale(.84)}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ body[data-phase=intro] .studio-countdown[data-entry=launch]{--entrance:lift28}
+ body[data-phase=intro] .studio-countdown #count.count-burst{animation:beat28 .28s cubic-bezier(.2,.9,.3,1.3)!important}
+}
