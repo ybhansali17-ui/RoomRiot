@@ -290,7 +290,7 @@ function miniRenderBody(){
   else if(a.buzzer===me&&!m.watch)body='<p class=mini-note>⚡ You won the buzzer. Answer now!</p>'+miniButtons(c.options)
   else body='<div class="mini-locked"><span>⚡</span><h2>'+safeText(a.buzzer)+' has the buzzer!</h2></div>'
  }
- else body=(t==='duel'||t==='mind'?vs(g):'')+miniButtons(c.options)
+ else body=(t==='duel'||t==='mind'?'<div id=liveDuel>'+duelStage(state)+'</div>':'')+miniButtons(c.options)
  el.innerHTML=(c.reveal&&m.revealed&&t!=='pattern'?'<div class=challenge-mode>✍️ ANSWER NOW</div>':'')+prompt+body
 }
 function miniSelect(j){if(locked||miniLocal.watch)return;let a=miniLocal.selected,i=a.indexOf(j);if(i>=0)a.splice(i,1);else if(a.length<2)a.push(j);if(a.length===2){riotFx('tap',2);miniSubmit(a.slice());return}miniRenderBody();ping(630,7)}
@@ -478,18 +478,12 @@ function personalFastView(s){
 function fastPendingMarkup(mode){
  return '<div class="fast-pending" role=status><span aria-hidden=true>'+(mode==='expired'?'⌛':'✓')+'</span><strong>'+(mode==='expired'?'Time’s up':'Locking your answer…')+'</strong><small>Loading your next question</small></div>'
 }
-function fastRows(s){
- const live=s.q.arc.flowLive,total=s.q.arc.total
- return s.players.filter(p=>p.online!==false).map(p=>{const e=live.players.find(x=>x.name===p.name),completed=Math.max(0,Math.min(total,(e?.stage||1)-1));return '<div class="fast-row"><div><strong>'+safeText(p.name)+(p.name===me?' · You':'')+'</strong><span>'+(completed===total?'✓ Finished':completed+' / '+total)+'</span></div><i><b style="width:'+100*completed/total+'%"></b></i></div>'}).join('')
-}
 function renderFastProgress(s){
  const el=$('play');if(!el)return
  const own=s.q.arc.fastView.finished
- el.dataset.mechanic='flow-progress';el.innerHTML='<div class=fast-finished><span class=fast-finished-icon aria-hidden=true>'+(own?'✓':'◉')+'</span><h2>'+(own?'You’re finished!':'Game in progress')+'</h2><p>'+(own?'All your answers are locked. The final scores will appear when the room finishes.':'Players are moving through their own questions.')+'</p><div id=fastProgressRows>'+fastRows(s)+'</div></div>'
+ el.dataset.mechanic='flow-progress';el.innerHTML='<div class=fast-finished><span class=fast-finished-icon aria-hidden=true>'+(own?'✓':'◉')+'</span><h2>'+(own?'You’re finished!':'Game in progress')+'</h2><p>'+(own?'All your answers are locked. The final scores will appear when the room finishes.':'Players are moving through their own questions.')+'</p>'+waitPanel(s)+'</div>'
  setRoomText($('clock'),own?'DONE':'LIVE');if($('bar'))$('bar').hidden=true
 }
-function syncFastProgress(s){const el=$('fastProgressRows');if(el){const html=fastRows(s);if(el.innerHTML!==html)el.innerHTML=html}}
-
 // Use one form for touch, hardware keyboards and assistive technology.
 function numberDeck(c,watch){
  const meter=c.type==='meter',max=meter?Number(c.max):99999999

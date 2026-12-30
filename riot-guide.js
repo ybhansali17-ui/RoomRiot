@@ -281,7 +281,7 @@ function stopQualityWaiting(){clearInterval(qualityWaitBeat);qualityWaitBeat=nul
 function qualityWaitMarkup(mode){
  const title=mode==='confirmed'?'Locked in!':mode==='expired'?'Time is up':'Sending answer…';
  const copy=mode==='confirmed'?'Your answer reached the host.':mode==='expired'?'Waiting for the host to reveal this challenge.':'Checking that your answer reached the host.';
- return '<div class="answer-receipt studio-receipt state-'+mode+'" role=status><div class=receipt-symbol aria-hidden=true>'+(mode==='confirmed'?'✓':mode==='expired'?'⌛':'⋯')+'</div><h2>'+title+'</h2><p>'+copy+'</p><div class=wait-progress><i id=waitingFill></i></div><strong id=waitingPlayers>Checking room…</strong><div id=waitingClock class=waiting-clock></div></div>'
+ return '<div class="answer-receipt studio-receipt state-'+mode+'" role=status><div class=receipt-symbol aria-hidden=true>'+(mode==='confirmed'?'✓':mode==='expired'?'⌛':'⋯')+'</div><h2>'+title+'</h2><p>'+copy+'</p><div class=wait-progress><i id=waitingFill></i></div><strong id=waitingPlayers>Checking room…</strong><div id=waitingClock class=waiting-clock></div></div>'+waitPanel(state)
 }
 function updateQualityWaiting(s){
  if(!s||qualityWaitId!==s.id||!$('waitingPlayers'))return

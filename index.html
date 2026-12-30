@@ -118,14 +118,14 @@ body[data-phase=vote] main{align-content:start}body[data-phase=vote] .stage{alig
 @media(max-width:480px){.memory{gap:4px;padding:2px}.disco{width:min(94%,44svh,360px)}}
 @media(prefers-reduced-motion:reduce){.disco:before{animation:none}}
 </style>
-<header><div class=brand onclick="home()">ROOM<b>RIOT</b><i>✷</i></div><nav><button class=homeNav onclick="homeAction(gameLibrary)">Games</button><button class=homeNav onclick="homeHow()">How to play</button><button class=quiet id=sound onclick="mute()">Sound on</button><button class=quiet onclick="home()" id=exitBtn hidden>Leave</button></nav></header>
+<header><div class=brand onclick="home()">ROOM<b>RIOT</b><i>✷</i></div><nav><button class=homeNav onclick="homeAction(gameLibrary)">Games</button><button class=homeNav onclick="homeHow()">How to play</button><button class=quiet id=stageMode aria-label="Full screen" aria-pressed=false onclick="toggleStage()">⛶</button><button class=quiet id=sound onclick="mute()">Sound on</button><button class=quiet onclick="home()" id=exitBtn hidden>Leave</button></nav></header>
 <main id=app></main><footer>Room Riot · Party arcade &nbsp; / &nbsp; <button class=link onclick="info.showModal()">Privacy & play rules</button></footer>
 <dialog id=info><h3>Play fair. Keep it friendly.</h3><p>Use a nickname and keep your room code within your group. No real stakes or drinking required. Anyone can leave at any time.</p><p>Supabase Realtime relays nicknames, drawings, replies, votes and scores. Names are hidden on voting cards, but the underlying messages include them. Anyone with the code can access room messages. Use this beta with trusted friends only. GitHub Pages serves the site, Google Fonts supplies typefaces and jsDelivr provides scripts. These services may keep technical logs.</p><p>The game keeps scores in your current browser tab’s session storage and writes no game records to a database. Completed party summaries are saved locally on this device in Party history. Results are shared in the room. Use Resume room after an accidental refresh. Closing your host session may end the game. Undercover secret messages are intended for each player, but room members could inspect the underlying messages. No accounts, photos or app analytics.</p><button onclick="info.close()">Got it</button></dialog>
 <link rel="stylesheet" href="chairs.css?v=2">
 <script src="chairs.js?v=23"></script>
 <link rel="stylesheet" href="riot-v6.css?v=6">
 <link rel="preload" as="image" href="riot-assets/riot-crew.webp" fetchpriority="high"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/objects-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/pairs-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/props-v15.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-0.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-1.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-2.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-3.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-4.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-5.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-6.webp"><link rel="preload" as="image" fetchpriority="low" href="riot-assets/glyphs-v15-7.webp"><link rel="preload" as="image" href="riot-assets/scenes.webp"><link rel="preload" as="image" href="riot-assets/portraits.webp">
-<script src="riot-glyph-map.js?v=15"></script><script src="riot-v15-content.js?v=18"></script><script src="riot-content.js?v=14.1"></script><script src="riot-expansion.js?v=15"></script><script src="riot-social-fun.js?v=17"></script><script src="riot-show.js?v=22"></script><script src="riot-fx.js?v=21"></script><script src="riot-arcade.js?v=23"></script><script src="riot-party.js?v=22"></script><script src="riot-spy.js?v=12"></script><script src="riot-upgrade.js?v=21.1"></script><script src="riot-guide.js?v=23"></script><script src="riot-memes.js?v=17"></script><script src="riot-landing.js?v=22.1"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=15"><link rel="stylesheet" href="riot-home.css?v=16"><link rel="stylesheet" href="riot-quality.css?v=17.1"><link rel="stylesheet" href="riot-polish.css?v=19"><link rel="stylesheet" href="riot-v20.css?v=20.1"><link rel="stylesheet" href="riot-v21.css?v=21"><link rel="stylesheet" href="riot-v22.css?v=22.1"><link rel="stylesheet" href="riot-v23.css?v=23">
+<script src="riot-glyph-map.js?v=15"></script><script src="riot-v15-content.js?v=18"></script><script src="riot-content.js?v=14.1"></script><script src="riot-expansion.js?v=15"></script><script src="riot-social-fun.js?v=17"></script><script src="riot-show.js?v=22"></script><script src="riot-fx.js?v=21"></script><script src="riot-arcade.js?v=24"></script><script src="riot-party.js?v=22"></script><script src="riot-spy.js?v=12"></script><script src="riot-upgrade.js?v=21.1"></script><script src="riot-guide.js?v=24"></script><script src="riot-memes.js?v=17"></script><script src="riot-landing.js?v=22.1"></script><link rel="stylesheet" href="riot-v7.css?v=7"><link rel="stylesheet" href="riot-v8.css?v=8.1"><link rel="stylesheet" href="riot-v9.css?v=9"><link rel="stylesheet" href="riot-v10.css?v=15"><link rel="stylesheet" href="riot-home.css?v=16"><link rel="stylesheet" href="riot-quality.css?v=17.1"><link rel="stylesheet" href="riot-polish.css?v=19"><link rel="stylesheet" href="riot-v20.css?v=20.1"><link rel="stylesheet" href="riot-v21.css?v=21"><link rel="stylesheet" href="riot-v22.css?v=22.1"><link rel="stylesheet" href="riot-v23.css?v=23"><link rel="stylesheet" href="riot-v24.css?v=24">
 <script>
 const $=id=>document.getElementById(id),app=$('app'),pick=a=>a[Math.floor(Math.random()*a.length)],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function setRoomText(el,value){if(el&&el.textContent!==String(value))el.textContent=String(value)}
@@ -244,6 +244,83 @@ function groups(names,drawing=false){
  return out
 }
 const mine=(g,name=me)=>g.groups?.find(t=>t.members.includes(name))
+async function toggleStage(){
+ const root=document.documentElement
+ if(document.fullscreenElement){await document.exitFullscreen();return}
+ if(root.requestFullscreen&&!document.body.classList.contains('stage-only')){
+  try{await root.requestFullscreen();return}catch{}
+ }
+ document.body.classList.toggle('stage-only')
+ syncStageButton()
+}
+function syncStageButton(){
+ const btn=$('stageMode');if(!btn)return
+ const active=!!document.fullscreenElement||document.body.classList.contains('stage-only')
+ btn.textContent=active?'⤡':'⛶'
+ btn.setAttribute('aria-label',active?'Exit full screen':'Full screen')
+ btn.setAttribute('aria-pressed',String(active))
+}
+document.addEventListener?.('fullscreenchange',syncStageButton)
+
+function duelStage(s){
+ const g=s.q
+ if(!['duel','mind'].includes(g?.arc?.challenge?.type)||!g.groups)return ''
+ return g.groups.map((team,i)=>{
+  if(me&&!team.members.includes(me))return ''
+  const sides=team.members.map(name=>{
+   const active=s.players.find(p=>p.name===name)?.online!==false
+   const done=s.done?.includes(name)
+   const score=s.players.find(p=>p.name===name)?.score||0
+   return '<div class="rival '+(active?done?'sealed':'choosing':'away')+'">'+riotBuddy(name)+'<b>'+safeText(name)+(name===me?' · You':'')+'</b><small>'+(!active?'Away':done?'✓ Locked':'Choosing')+'</small>'+(s.round>1?'<span>'+Number(score)+' pts</span>':'')+'</div>'
+  })
+  return '<div class=faceoff aria-label="Table '+(i+1)+'">'+sides.join('<i>'+(g.i===29?'&':'VS')+'</i>')+'</div>'
+ }).join('')
+}
+function syncDuel(s){
+ const node=$('liveDuel')
+ if(!node||!['duel','mind'].includes(s.q?.arc?.challenge?.type))return
+ const html=duelStage(s)
+ if(node._last!==html){node.innerHTML=html;node._last=html}
+}
+function roomPulse(s,remaining=false){
+ const a=s.q?.arc,flow=a?.flowLive
+ const rows=s.players.filter(p=>p.online!==false).map(p=>{
+  const n=p.name,entry=flow?.players.find(x=>x.name===n)
+  const done=flow?entry?.stage>a.total:s.done?.includes(n)
+  const label=flow?(done?'Finished':entry?'Q '+entry.stage+' / '+a.total:'Waiting'):done?'Locked':s.phase==='play'?'Playing':'Voting'
+  const progress=flow?Math.max(0,Math.min(100,100*((entry?.stage||1)-1)/a.total)):0
+  return {done,html:'<div class="pulse-player '+(done?'sealed':'')+'" style="--progress:'+progress+'%">'+riotBuddy(n)+'<b>'+safeText(n)+(n===me?' · You':'')+'</b><span>'+(done?'✓ ':'')+label+'</span></div>'}
+ })
+ return rows.filter(r=>!remaining||!r.done).map(r=>r.html).join('')||'<p>Everyone’s in!</p>'
+}
+function waitPanel(s){
+ if(!s?.players||!s.q)return ''
+ if(['duel','mind'].includes(s.q.arc?.challenge?.type)&&s.q.groups)return '<div id=liveDuel>'+duelStage(s)+'</div>'
+ return '<div class=pulse-panel><button type=button aria-pressed=false onclick="filterPulse(this)">Who’s left?</button><div id=pulseList>'+roomPulse(s)+'</div></div>'
+}
+function filterPulse(btn){
+ const active=btn.getAttribute('aria-pressed')!=='true'
+ btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'Show everyone':'Who’s left?'
+ const list=$('pulseList');list.remaining=active;list._cache=null;syncPulse(state)
+}
+function syncPulse(s){
+ const list=$('pulseList')
+ if(!list||!s.players)return
+ const html=roomPulse(s,list.remaining)
+ if(html!==list._cache){list.innerHTML=html;list._cache=html}
+}
+function spotlight(s){
+ const rows=s.results||[],own=rows.find(r=>r.name===me)
+ if(s.q.skipped||!rows.length)return ''
+ const top=Math.max(...rows.map(r=>r.points)),r=own||rows.find(x=>x.points===top)
+ const rank=1+rows.filter(x=>x.points>r.points).length
+ const tied=rows.filter(x=>x.points===r.points).length>1
+ const gap=top-r.points
+ const lead=!gap&&top>0
+ const title=top===0&&!gap?'A quiet round':lead?tied?'Sharing the crown':'Took the crown':gap<=5?'So close!':rank===rows.length?'Comeback loading…':'Still in the chase'
+ return '<div class="spotlight '+(lead?'gold':gap<=5?'close':'rally')+'"><div class=spot-face>'+riotBuddy(r.name)+'</div><div><small>'+safeText(r.name)+' · '+(tied?'Joint ':'')+'#'+rank+'</small><strong>'+title+'</strong>'+(gap?'<span>'+gap+' pts behind the lead</span>':'')+'</div><b>'+r.points+'<small>PTS</small></b></div>'
+}
+
 function vs(g){
  if(!g.groups)return ''
  return g.groups.map((t,j)=>me&&!t.members.includes(me)?'':'<div class=duel><small>Table '+(j+1)+'</small> '+t.members.map(x=>'<span>'+riotBuddy(x)+safeText(x)+'</span>').join(' <i>VS</i> ')+'</div>').join('')
@@ -559,7 +636,8 @@ if(same&&s.phase==='final'){syncMemeMoment(s);updateRoomBoard(s);return}
 if(same&&s.phase==='results'){syncMemeMoment(s);showDeadline=performance.now()+(s.autoLeft??SHOW_RESULTS_MS);if($('reactArea'))$('reactArea').innerHTML=partyReactions(s);updateRoomBoard(s);return}
 if(same&&s.phase==='chaos-duel'){if(s.done.includes(me)&&$('duelStatus'))$('duelStatus').textContent='Answer locked ✓';return}if(same&&s.phase==='mini-ready')return;if(same&&s.phase==='ready'){syncReady(s);syncChaos(s);return}if(same&&s.phase==='tie-play'){if(s.done.includes(me))document.querySelectorAll('.tie-card .mini-options button').forEach(b=>b.disabled=true);return}
 if(same&&['intro','play','vote','spy-vote'].includes(s.phase)){
-if(s.phase==='play'&&s.q?.arc?.fastView){if($('status'))setRoomText($('status'),qualityGameStatus(s));if(s.q.arc.fastView.finished||s.q.arc.fastView.spectator)syncFastProgress(s);updateRoomBoard(s);return}
+if(s.phase!=='intro'){syncDuel(s);syncPulse(s)}
+if(s.phase==='play'&&s.q?.arc?.fastView){if($('status'))setRoomText($('status'),qualityGameStatus(s));updateRoomBoard(s);return}
 if(s.done.includes(me)&&s.q?.i!==24){if(pendingAnswer||!locked){clearPendingAnswer();locked=true;clearInterval(beat);clearTimeout(timeout);if($('play')){$('play').innerHTML=lockedMarkup(true);startQualityWaiting(s,'confirmed')}}}
 if($('status'))setRoomText($('status'),qualityGameStatus(s));updateQualityWaiting(s)
 updateRoomBoard(s);if(s.q?.i===24&&s.phase==='play')syncChairView(s);if(s.q?.arc)syncMini(s);if(s.q?.i===25)syncSpy();return}
@@ -576,7 +654,7 @@ part=host?`<small>${me?"Playing as "+me:"Host only"} / ${total} rounds</small><h
 
 part=finalShow(s);rememberParty(s);actions=host?'<button class=hot onclick="rematchRiot()">Rematch · same players →</button>':role=='solo'?'<button class=hot onclick="role=\'\';practice()">Play another →</button>':'<p>Waiting for the host</p>';if(noScoredParty(s))stopFinale()
 }else if(f=='results'){
-part=`<small>Round ${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><h2>${g.skipped?'Game skipped':g.i==10?'Who stood alone?':g.i==16?'The room has voted!':g.i===24?(g.chair.winner?'🏆 '+safeText(g.chair.winner)+' wins Musical Chairs!':'Musical Chairs results'):g.title+' results'}</h2><div id=resultClock class=mini-note>${s.settings?.autoAdvance?'Next round soon':'Host controls next game'}</div>${scoreSwitcher()}<div id=reactArea>${partyReactions(s)}</div>`
+part=`<small>Round ${r} / ${total} · ${g.title}${g.arc?' · '+g.arc.stage+'/'+g.arc.total:''}</small><h2>${g.skipped?'Game skipped':g.i==10?'Who stood alone?':g.i==16?'The room has voted!':g.i===24?(g.chair.winner?'🏆 '+safeText(g.chair.winner)+' wins Musical Chairs!':'Musical Chairs results'):g.title+' results'}</h2><div id=resultClock class=mini-note>${s.settings?.autoAdvance?'Next round soon':'Host controls next game'}</div>${spotlight(s)}${scoreSwitcher()}<div id=reactArea>${partyReactions(s)}</div>`
 actions=role=='player'?'<p>Waiting for the host…</p>':`<button class=hot onclick="next()">${r==total?'Final scores':'Next round'} →</button><button class=quiet id=autoLabel onclick="toggleAuto()">${riotSettings.autoAdvance?'Pause auto-next':'Enable auto-next'}</button>`
 
 }else if(f==='mini-ready'){part=miniReadyMarkup(s)}else if(f==='mini-break'){part='<small>Round '+r+' / '+total+' · '+g.title+'</small>'+miniBreak(g);let mineRow=g.arc.stageRows.find(x=>x.name===me);riotFx(mineRow?.points>0?'coin':'miss')
@@ -612,6 +690,10 @@ function send(v){
  if(elapsed()>state.q.sec*1000+400)return
  if(state.phase==='vote'&&(!Array.isArray(v)||!v.length))return say('Choose at least one favourite.')
  locked=true;clearInterval(beat);clearTimeout(timeout);riotFx('lock')
+ if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  const stamp=document.createElement('div');stamp.className='pick-flare'+(state.q.arc?.fastView?' quick':'');stamp.setAttribute?.('aria-hidden','true');stamp.textContent='✓'
+  document.body.appendChild?.(stamp);setTimeout(()=>stamp.remove?.(),420)
+ }
  if(state.q.arc?.fastView){$('play').innerHTML=fastPendingMarkup('sending')}else{$('play').innerHTML=lockedMarkup(role!=='player');startQualityWaiting(state,role==='player'?'sending':'confirmed')}
  if(role!=='player'){record(me,v);return}
  const id=state.id,data={type:'answer',id,value:v};pendingAnswer=data
