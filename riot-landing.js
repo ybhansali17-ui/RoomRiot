@@ -42,7 +42,7 @@ function roomHomeMarkup(){
      <small id="homeCodeStatus" aria-live="polite">Enter the 5-character code from your host.</small>
     </div>
    </div>
-   <button class="rr-text-action" onclick="homeHow()">How to play <span aria-hidden=true>↓</span></button>
+   <div class=entry-links><button class="rr-text-action" onclick="homeAction(gameLibrary)">Browse games ↗</button>${savedSet()?'<button class="rr-text-action" onclick="restoreSet(true)">★ Favourite lineup</button>':''}<button class="rr-text-action" onclick="homeHow()">How to play <span aria-hidden=true>↓</span></button></div>
    ${saved?'<div class="rr-resume">'+saved+'</div>':''}
   </div>
   <div class="rr-hero-image">
@@ -81,10 +81,10 @@ function roomJoinMarkup(c=''){
  const code=homeNormalizeCode(c);
  return `<section class="rr-join-screen"><form class="rr-player-form" onsubmit="event.preventDefault();join()">
  <button type="button" class="rr-text-action rr-back" onclick="landing()">← Back to RoomRiot</button>
- <h1>You're in the<br><em>right place.</em></h1>
- <p>Enter your room code and pick a name your friends will recognise.</p>
+ <div class=pass-head><div><small>PLAYER PASS</small><h1>Join the <em>party.</em></h1></div><div id=nickPreview>${riotBuddy('You')}</div></div>
+ <p>Your nickname and monster will appear on the scoreboard.</p>
  <label for="room">Room code</label><input id="room" name="room" aria-label="Room code" required minlength="5" maxlength="5" pattern="[A-Za-z0-9]{5}" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase" oninput="this.value=homeNormalizeCode(this.value)" value="${code.length===5?code:''}" placeholder="ROOM CODE">
- <label for="nick">Your nickname</label><input id="nick" name="nick" placeholder="e.g. Yash" required maxlength="14" autocomplete="nickname">
+ <label for="nick">Your nickname</label><input id="nick" oninput="previewBuddy(this)" name="nick" placeholder="e.g. Yash" required maxlength="14" autocomplete="nickname">
  <button class="rr-create" type="submit"><strong>Join the party</strong><b aria-hidden=true>→</b></button>
  <small>You'll enter the lobby once connected.</small>
  </form></section>`

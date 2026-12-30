@@ -51,21 +51,80 @@ let libraryQuery='',libraryCategory='All',guideDialog=null
 function gameLibrary(){
  if(role==='solo'&&state?.phase==='final')role=''
  clearInterval(beat);clearShowUI();stopInterlude();stopChairMusic();wash();document.body.removeAttribute('data-phase');document.body.style.setProperty('--a','#dcff42')
- app.innerHTML='<section class="library-page stack"><div class=library-head><div><button class="quiet library-back" onclick="landing()">← Back</button><h1>Game library</h1><p>Explore every game, read the rules and try a solo round before hosting.</p></div><div class=library-count><b>'+arcade.length+'</b><span>arcade games</span></div></div><label class=library-search><span>⌕</span><input id=librarySearch type=search autocomplete=off placeholder="Search games or skills" aria-label="Search games" oninput="libraryQuery=this.value;renderLibrary()"></label><div id=libraryFilters class=library-filters></div><div id=libraryResults class=library-grid></div></section>'
+ app.innerHTML='<section class="library-page stack"><div class=library-head><div><button class="quiet library-back" onclick="landing()">← Back</button><h1>Pick your <em>games.</em></h1><p>Tap + to build a lineup, or try a game solo.</p></div><label class=duo-filter><input id=onlyTwo type=checkbox onchange="shelfDuo=this.checked;renderLibrary()"><span></span>Works for two</label></div><label class=library-search><span>⌕</span><input id=librarySearch type=search autocomplete=off placeholder="Search games or skills" aria-label="Search games" oninput="libraryQuery=this.value;renderLibrary()"></label><div id=libraryFilters class=library-filters></div><div id=shelfCount aria-live=polite></div><div id=libraryResults class=library-grid></div><div id=shelfTray hidden></div></section>'
  $('librarySearch').value=libraryQuery;renderLibrary()
+}
+let shelfIds=[],shelfDuo=false,shelfSelected=false
+function shelfReset(){
+ libraryQuery='';libraryCategory='All';shelfSelected=false;shelfDuo=false
+ $('librarySearch').value='';renderLibrary()
+}
+function shelfToggle(i){
+ if(!isPlayableGame(i)||shelfDuo&&!gameSupportsPlayers(i,2))return
+ if(shelfIds.includes(i))shelfIds=shelfIds.filter(x=>x!==i)
+ else shelfIds.push(i)
+ if(shelfSelected){
+  if(!shelfIds.length)shelfSelected=false
+  renderLibrary()
+ }else{
+  const button=$('pick-'+i),picked=shelfIds.includes(i)
+  button?.setAttribute?.('aria-pressed',String(picked))
+  if(button)button.textContent=picked?'✓':'+'
+  shelfTrayUpdate(shelfPicks())
+ }
+ $('pick-'+i)?.focus?.({preventScroll:true})
+}
+function shelfPicks(){return shelfIds.filter(i=>isPlayableGame(i)&&(!shelfDuo||gameSupportsPlayers(i,2)))}
+function shelfHost(){
+ const picks=shelfPicks()
+ if(!picks.length)return
+ partySetup('mix');pack='custom';lineup=picks.slice()
+ if(shelfDuo){$('partyPlayerCount').value='2';riotSettings.playerCountHint='2'}
+ partyRenderLineup();homeTop()
+}
+const covers22=new Map()
+function gameCover(i){
+ if(covers22.has(i))return covers22.get(i)
+ const symbol=x=>gameArtText(x,{prop:true,hide:true})
+ const specials={
+  2:()=>'<i class=spot-demo>😃😃😄😃</i>',
+  4:()=>symbol('🍓')+symbol('🍒')+symbol('🍓'),
+  5:()=>'<i class=digits-demo>7 2 9 5</i>',
+  19:()=>symbol('🪨')+symbol('📄')+symbol('✂️'),
+  24:()=>symbol('🪑')+symbol('🪑')+symbol('🪑'),
+  27:()=>pairedPortrait(0)+pairedPortrait(1),
+  40:()=>'<i class=digits-demo>12 16 20</i>',
+  51:()=>'<i class=pad-demo>TAP</i>'
+ }
+ const html='<div aria-hidden=true class="cover cover-'+i+'"><div>'+(specials[i]?.()||symbol(icons[i]))+'</div></div>'
+ covers22.set(i,html);return html
+}
+function shelfCard(i){
+ const active=shelfIds.includes(i)
+ return '<article class=library-game style="--game-colour:'+games[i][3]+'">'+gameCover(i)+'<button id="pick-'+i+'" class=pick-game aria-label="Select '+safeText(games[i][0])+'" aria-pressed="'+active+'" onclick="shelfToggle('+i+')">'+(active?'✓':'+')+'</button><div class=game-info><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players</small><h3>'+safeText(games[i][0])+'</h3><p>'+safeText(guideFor(i)[0])+'</p></div><div class=pair><button class=quiet onclick="openGameGuide('+i+',\'library\')">How to play</button><button class=hot onclick="openGameGuide('+i+',\'practice\')">Try solo →</button></div></article>'
 }
 function renderLibrary(){
  if(!$('libraryResults'))return
- const cats=['All',...riotCategories.map(x=>x[0])],query=libraryQuery.trim().toLowerCase()
- $('libraryFilters').innerHTML=cats.map(cat=>'<button class="'+(libraryCategory===cat?'hot':'quiet')+'" aria-pressed="'+(libraryCategory===cat)+'" onclick="libraryCategory=\''+cat+'\';renderLibrary()">'+cat+'</button>').join('')
- const ids=games.map((_,i)=>i).filter(i=>isPlayableGame(i)&&(libraryCategory==='All'||categoryOf(i)===libraryCategory)&&(!query||[games[i][0],categoryOf(i),...guideFor(i)].join(' ').toLowerCase().includes(query)))
- $('libraryResults').innerHTML=ids.length?ids.map(i=>'<article class=library-game style="--game-colour:'+games[i][3]+'"><div class=library-card-head><span class=library-icon>'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h3>'+safeText(games[i][0])+'</h3></div></div><p>'+safeText(guideFor(i)[0])+'</p><div class=pair><button class=quiet onclick="openGameGuide('+i+',\'library\')">How to play</button><button class=hot onclick="openGameGuide('+i+',\'practice\')">Try solo →</button></div></article>').join(''):'<p class=empty-library>No matching games. Try another search.</p>'
+ const cats=['All',...riotCategories.map(x=>x[0])],query=libraryQuery.trim().toLowerCase(),picks=shelfPicks()
+ const bar=$('libraryFilters'),pos=bar.scrollLeft
+ bar.innerHTML=cats.map(cat=>'<button class="'+(libraryCategory===cat&&!shelfSelected?'hot':'quiet')+'" aria-pressed="'+(libraryCategory===cat&&!shelfSelected)+'" onclick="libraryCategory=\''+cat+'\';shelfSelected=false;renderLibrary()">'+cat+'</button>').join('')
+ bar.scrollLeft=pos
+ const ids=(shelfSelected?picks:games.map((_,i)=>i)).filter(i=>isPlayableGame(i)&&(!shelfDuo||gameSupportsPlayers(i,2))&&(shelfSelected||libraryCategory==='All'||categoryOf(i)===libraryCategory)&&(!query||[games[i][0],categoryOf(i),...guideFor(i)].join(' ').toLowerCase().includes(query)))
+ $('libraryResults').innerHTML=ids.length?ids.map(shelfCard).join(''):'<div class=empty-library><h3>No games found</h3><button class=quiet onclick="shelfReset()">Clear filters</button></div>'
+ $('shelfCount').textContent=ids.length+' game'+(ids.length===1?'':'s')
+ $('onlyTwo').checked=shelfDuo
+ shelfTrayUpdate(picks)
+}
+function shelfTrayUpdate(picks){
+ const hidden=shelfIds.length-picks.length
+ $('shelfTray').innerHTML=shelfIds.length?'<button class=tray-count aria-pressed="'+shelfSelected+'" onclick="shelfSelected=!shelfSelected;libraryQuery=document.getElementById(\'librarySearch\').value=\'\';renderLibrary();homeTop()"><strong>'+(shelfSelected?'Browse all':picks.length+' selected')+'</strong><small>'+(hidden?hidden+' need 3+ players':shelfSelected?'Back to the library':'Review your picks')+'</small></button><button class=hot '+(!picks.length?'disabled':'')+' onclick="shelfHost()">Set up party →</button>':''
+ $('shelfTray').hidden=!shelfIds.length
 }
 function closeGameGuide(){if(guideDialog){try{guideDialog.close()}catch{}guideDialog.remove();guideDialog=null}}
 function openGameGuide(i,context='library'){
  closeGameGuide();const g=games[i];if(!g||!isPlayableGame(i))return
  const dialog=document.createElement('dialog');guideDialog=dialog;dialog.className='game-guide-dialog';dialog.setAttribute('aria-labelledby','guideTitle')
- let active=context==='active';dialog.innerHTML='<div class=guide-modal-head><div class=guide-modal-title><span class=library-icon style="--game-colour:'+g[3]+'">'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h2 id=guideTitle>'+safeText(g[0])+'</h2></div></div><button class=quiet aria-label="Close rules" onclick="closeGameGuide()">×</button></div>'+(active?'<p class=guide-running>⏱️ The round timer continues while rules are open.</p>':'')+guideMarkup(i)+(context==='practice'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':context==='library'?'<button class=hot onclick="closeGameGuide();openGameGuide('+i+',\'practice\')">Try this game →</button>':'<button class=hot onclick="closeGameGuide()">Got it</button>')
+ let active=context==='active';dialog.innerHTML='<div class=guide-modal-head><div class=guide-modal-title><span class=library-icon style="--game-colour:'+g[3]+'">'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h2 id=guideTitle>'+safeText(g[0])+'</h2></div></div><button class=quiet aria-label="Close rules" onclick="closeGameGuide()">×</button></div>'+(active?'<p class=guide-running>⏱️ The round timer continues while rules are open.</p>':'')+guideMarkup(i)+(context==='practice'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':context==='library'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':'<button class=hot onclick="closeGameGuide()">Got it</button>')
  document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();closeGameGuide()});dialog.addEventListener('click',e=>{if(e.target===dialog)closeGameGuide()})
  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')
 }
