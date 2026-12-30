@@ -28,7 +28,7 @@ function roomHomeMarkup(){
  return `<div class="rr-home">
  <section class="rr-hero" aria-labelledby="rr-home-title">
   <div class="rr-hero-content">
-   <div class="rr-hero-kicker"><span></span> 2–20 PLAYERS &nbsp; / &nbsp; ${arcade.length} GAMES</div>
+   <div class="rr-hero-kicker"><span></span> 2–20 PLAYERS &nbsp; / &nbsp; ${games.filter((_,i)=>isPlayableGame(i)).length} GAMES</div>
    <h1 id="rr-home-title">Game night.<br><em>Gone wild.</em></h1>
    <p class="rr-hero-copy">Bring your people. Your phones are the controllers.</p>
    <div class="rr-entry">
@@ -60,7 +60,7 @@ function roomHomeMarkup(){
    </div>
  </section>
  <section class="rr-explore">
-  <div class="rr-section-title"><div><h2>Meet the games</h2><p>Fast reactions, tricky challenges and hilarious moments.</p></div><button class="rr-outline" onclick="homeAction(gameLibrary)">All ${arcade.length} games <span aria-hidden=true>↗</span></button></div>
+  <div class="rr-section-title"><div><h2>Meet the games</h2><p>Fast reactions, tricky challenges and hilarious moments.</p></div><button class="rr-outline" onclick="homeAction(gameLibrary)">All ${games.filter((_,i)=>isPlayableGame(i)).length} games <span aria-hidden=true>↗</span></button></div>
   <div class="rr-game-grid">${homePreviewCard('Musical Chairs','chair','Grab a chair before your rivals.')}${homePreviewCard('Double Trouble','face','Spot two photos of the same person.')}${homePreviewCard('Flash count','count','Count fast before the pictures vanish.')}${homePreviewCard('Room Median','median','Get closest to the room’s middle estimate.')}</div>
  </section>
  <section class="rr-vibes"><div class="rr-section-title"><div><h2>Who’s playing?</h2><p>Ready-made lineups for whatever kind of night it is.</p></div></div>

@@ -16,7 +16,7 @@ assert(markup.includes('Join room'));
 assert(markup.includes('name="roomCode"'));
 assert(markup.includes('required oninput="homeCodeInput(this)"'));
 assert(markup.includes('how-to-play'));
-assert(markup.includes('47 games'));
+assert(markup.includes('48 games'));
 assert.equal((markup.match(/class="rr-game-card /g)||[]).length,4);
 assert.equal((markup.match(/class="rr-mode"/g)||[]).length,6);
 assert(markup.includes('art-prop')&&markup.includes('art-pair')&&markup.includes('art-object'));
