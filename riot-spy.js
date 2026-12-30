@@ -5,6 +5,12 @@ function spyPrivateWord(){return role==='player'?spyPrivate.get(state.id):q?.spy
 let spyDeliveredId=-1,spyWordRetry=null
 function resetSpyDelivery(){spyDeliveredId=-1}
 function emitSpyWords(targetUid=null){
+ if(role==='host'&&phase==='play'&&q?.relay?.key){
+  if(!targetUid&&spyDeliveredId===serial)return
+  spyDeliveredId=serial
+  for(const [id,seat] of seats)if(seat.name===q.relay.artist&&(!targetUid||id===targetUid))emit('private',{uid:id,id:serial,word:q.relay.key.split('|')[0]})
+  return
+ }
  if(role!=='host'||q?.i!==25||phase!=='play')return
  if(!targetUid&&spyDeliveredId===serial)return
  if(!targetUid)spyDeliveredId=serial

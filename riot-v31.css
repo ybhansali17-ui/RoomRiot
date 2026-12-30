@@ -1,0 +1,21 @@
+.round-flag{justify-self:center;display:inline-flex;justify-content:center;align-items:center;border:1px solid #ffe8ae;background:linear-gradient(110deg,#ffdb74,#ffc69b);color:#261321;padding:7px 14px;font:900 12px/1.2 system-ui,sans-serif;letter-spacing:.06em;border-radius:22px;box-shadow:0 3px #aa5d32}
+.round-flag.level-flag{background:#2e254b;color:#dcd6ff;border-color:#7865af;box-shadow:none}
+#play:has(#relayCount){gap:9px;max-width:540px;width:100%;margin:auto}
+#play:has(#relaySecret) h2{font-size:clamp(20px,5.5vw,32px);line-height:1.12}
+#relaySecret,.relay-hit{color:#93ffce}
+#relayMask{white-space:pre-wrap;overflow-wrap:anywhere;color:#eff2ff;font:900 clamp(15px,4vw,23px)/1.4 monospace}
+.relay-board,.relay-pic{width:min(100%,49svh,520px);aspect-ratio:3/2;justify-self:center;border-radius:18px;background:white;object-fit:contain}
+.relay-board{display:grid;place-items:center;color:#352557;padding:0;overflow:hidden;box-shadow:0 0 0 3px #b6a2fa33,0 5px 0 #080615}
+.relay-board .relay-pic{width:100%}
+#relayGuess{display:flex;gap:8px;justify-content:center}
+#relayGuess input{flex:1;min-width:0;font-size:16px}
+#relayGuess button{padding:12px 18px;min-height:46px;font-size:18px}
+#relayCount{font-weight:900;font-size:14px;color:#bfb4e4}
+#relayFeed{display:grid;gap:4px;text-align:left;font-size:14px;overflow-wrap:anywhere}
+#relayFeed>div{background:#ffffff0d;padding:6px 12px;border-radius:12px}
+#relayFeed b{margin-right:6px;color:#ded0ff}
+@media(max-width:600px){
+ body:has(#relayGuess:focus) header,body:has(#relayGuess:focus) .play-rule,body:has(#relayGuess:focus) #status{display:none}
+ body:has(#relayGuess:focus) .relay-board{width:min(100%,43dvh)}
+ body:has(#relayGuess:focus) #relayFeed>div:not(:last-child){display:none}
+}

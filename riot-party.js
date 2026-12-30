@@ -1,4 +1,4 @@
-const riotDefaults={difficulty:'normal',vibe:'mixed',playerCountHint:'auto',teamCount:0,autoAdvance:true,music:true,memes:'all',memeModeChosen:false,chaos:false,finalExperience:true,pace:'normal',durations:{},readyCheck:true,suddenDeath:true}
+const riotDefaults={liveSketch:true,personalised:true,adaptive:true,doubleFinal:true,difficulty:'normal',vibe:'mixed',playerCountHint:'auto',teamCount:0,autoAdvance:true,music:true,memes:'all',memeModeChosen:false,chaos:false,finalExperience:true,pace:'normal',durations:{},readyCheck:true,suddenDeath:true}
 let riotSettings={...riotDefaults},partySourceMode=null,riotRestoring=false,autoTimer,autoUntil=0,interlude=null,interludeBuffer=null,interludePromise=null,interludeToken=0
 const TEAM_NAMES=['Lime','Coral','Violet','Ice'],TEAM_COLORS=['#d9ff50','#ff809a','#ba9aff','#68e7ef']
 const RIOT_RETIRED_GAMES=new Set([11,13,14,15]);
@@ -51,7 +51,7 @@ function riotForget(){try{sessionStorage.removeItem('roomriot-v10')}catch{}}
 function resumeButton(){let x=riotStored();return x?'<button class=quiet onclick="resumeRiot()">↻ Resume room '+safeText(x.code)+'</button>':''}
 function partySetup(m){
  wash();mode=m;partySourceMode=m;pack='all';participate=true;riotSettings={...riotDefaults,durations:{}};ping();prepareInterlude();prepareRiotFx()
- app.innerHTML='<div class="setup riot-setup"><section class="panel stack"><h2>Your room</h2><div class=pair><button class=hot id=both onclick="seat(true)">🎮 Host & play</button><button id=screen onclick="seat(false)">📺 Host only</button></div><div class=host-identity><div id=hostNamePreview>'+riotBuddy('Host')+'</div><input oninput="previewBuddy(this)" id=hostName placeholder="Your nickname" maxlength=14 aria-label="Your nickname"></div><p id=tip>Play on this device and control rounds. Friends join on their phones.</p>'+(m==='mix'?'<label class=setting>Expected players <select id=partyPlayerCount onchange="setExpectedPlayers(this.value)"><option value=auto>Auto · 2–20</option><option value=2>2 players</option><option value=group>3–20 players</option></select></label>':'<p class=party-count-note>Rare Dare works best with 3 or more players.</p>')+'<details class=rr-advanced><summary>Difficulty, pace & teams</summary><label class=setting>Difficulty <select id=partyDifficulty onchange="riotSettings.difficulty=this.value;partyRenderLineup()"><option value=easy>Chill</option><option value=normal selected>Party</option><option value=hard>Chaos</option></select></label><label class=setting>Question vibe <select id=partyVibe onchange="setPartyVibe(this.value)"><option value=mixed>Everyone</option><option value=friends>Friends</option><option value=family>Family</option><option value=cousins>Cousins</option></select></label><label class=setting>Play style <select onchange="riotSettings.teamCount=Number(this.value)"><option value=0>Everyone solo</option><option value=2>2 teams</option><option value=3>3 teams</option><option value=4>4 teams</option></select></label><label class=setting>Round pace <select id=partyPace onchange="riotSettings.pace=this.value;partyRenderLineup()"><option value=quick>Quick</option><option value=normal selected>Standard</option><option value=extended>Extended</option></select></label></details><details class=rr-advanced><summary>Sound & game rules</summary><label class=toggle-setting><input id=chaosSetting type=checkbox onchange="riotSettings.chaos=this.checked"> ⚡ Chaos Mode · optional power-ups</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.readyCheck=this.checked"> Ready-up before games</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.suddenDeath=this.checked"> Sudden death if champions tie</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.autoAdvance=this.checked"> Auto-next after results</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.music=this.checked"> Host party soundtrack</label><label class=setting>😂 Meme reactions <select onchange="riotSettings.memes=this.value;riotSettings.memeModeChosen=true"><option value=all selected>Everyone’s phones</option><option value=host>Host only (same-room option)</option><option value=off>Off</option></select></label><p class=meme-mode-note>Memes play on every player’s phone, including remote players. Each person can mute their own sound.</p></details><button class=hot id=openRiot onclick="host()">Open lobby →</button><button class=link onclick="landing()">← Back</button></section><section class="stack preview"><h2>Your lineup</h2>'+ (m==='mix'?'<div class=preset-strip>'+[['all','All games'],['party','🎉 Party Laughs'],['desi','🇮🇳 Desi'],['social','Social'],['family','Family'],['quick','Quick'],['brain','Brain'],['reflex','Reflex'],['chairs','💃 Chairs'],['custom','Custom']].map(([v,label])=>'<button id="preset-'+v+'" class=quiet onclick="partyChoosePack(\''+v+'\')">'+label+'</button>').join('')+'</div>':'<p>Try to choose the least popular answer.</p>')+'<div class=setting><label for=num>Rounds</label><select id=num onchange="partyRoll()"></select><button class=quiet id=shuffleRiot onclick="partyRoll()">↻ Shuffle</button></div><p id=partyEstimate></p><div id=setActions></div><div id=list></div><div id=partyPicker></div></section></div>'
+ app.innerHTML='<div class="setup riot-setup"><section class="panel stack"><h2>Your room</h2><div class=pair><button class=hot id=both onclick="seat(true)">🎮 Host & play</button><button id=screen onclick="seat(false)">📺 Host only</button></div><div class=host-identity><div id=hostNamePreview>'+riotBuddy('Host')+'</div><input oninput="previewBuddy(this)" id=hostName placeholder="Your nickname" maxlength=14 aria-label="Your nickname"></div><p id=tip>Play on this device and control rounds. Friends join on their phones.</p>'+(m==='mix'?'<label class=setting>Expected players <select id=partyPlayerCount onchange="setExpectedPlayers(this.value)"><option value=auto>Auto · 2–20</option><option value=2>2 players</option><option value=group>3–20 players</option></select></label>':'<p class=party-count-note>Rare Dare works best with 3 or more players.</p>')+'<details class=rr-advanced><summary>Game rules, difficulty & teams</summary><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.liveSketch=this.checked;partyRenderLineup()"> Sketch Battle · live drawing and guessing</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.personalised=this.checked"> Punchline Club · use player names</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.adaptive=this.checked"> Adapt difficulty between skill games</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.doubleFinal=this.checked"> Double points for the final game</label><label class=setting>Difficulty <select id=partyDifficulty onchange="riotSettings.difficulty=this.value;partyRenderLineup()"><option value=easy>Chill</option><option value=normal selected>Party</option><option value=hard>Chaos</option></select></label><label class=setting>Question vibe <select id=partyVibe onchange="setPartyVibe(this.value)"><option value=mixed>Everyone</option><option value=friends>Friends</option><option value=family>Family</option><option value=cousins>Cousins</option></select></label><label class=setting>Play style <select onchange="riotSettings.teamCount=Number(this.value)"><option value=0>Everyone solo</option><option value=2>2 teams</option><option value=3>3 teams</option><option value=4>4 teams</option></select></label><label class=setting>Round pace <select id=partyPace onchange="riotSettings.pace=this.value;partyRenderLineup()"><option value=quick>Quick</option><option value=normal selected>Standard</option><option value=extended>Extended</option></select></label></details><details class=rr-advanced><summary>Sound & game rules</summary><label class=toggle-setting><input id=chaosSetting type=checkbox onchange="riotSettings.chaos=this.checked"> ⚡ Chaos Mode · optional power-ups</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.readyCheck=this.checked"> Ready-up before games</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.suddenDeath=this.checked"> Sudden death if champions tie</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.autoAdvance=this.checked"> Auto-next after results</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.music=this.checked"> Host party soundtrack</label><label class=setting>😂 Meme reactions <select onchange="riotSettings.memes=this.value;riotSettings.memeModeChosen=true"><option value=all selected>Everyone’s phones</option><option value=host>Host only (same-room option)</option><option value=off>Off</option></select></label><p class=meme-mode-note>Memes play on every player’s phone, including remote players. Each person can mute their own sound.</p></details><button class=hot id=openRiot onclick="host()">Open lobby →</button><button class=link onclick="landing()">← Back</button></section><section class="stack preview"><h2>Your lineup</h2>'+ (m==='mix'?'<div class=preset-strip>'+[['all','All games'],['party','🎉 Party Laughs'],['desi','🇮🇳 Desi'],['social','Social'],['family','Family'],['quick','Quick'],['brain','Brain'],['reflex','Reflex'],['chairs','💃 Chairs'],['custom','Custom']].map(([v,label])=>'<button id="preset-'+v+'" class=quiet onclick="partyChoosePack(\''+v+'\')">'+label+'</button>').join('')+'</div>':'<p>Try to choose the least popular answer.</p>')+'<div class=setting><label for=num>Rounds</label><select id=num onchange="partyRoll()"></select><button class=quiet id=shuffleRiot onclick="partyRoll()">↻ Shuffle</button></div><p id=partyEstimate></p><div id=setActions></div><div id=list></div><div id=partyPicker></div></section></div>'
  partyChoosePack('all')
 }
 function setPartyVibe(v){if(!FUN_VIBES.includes(v))return;riotSettings.vibe=v;if(mode==='rare')partyChoosePack('all')}
@@ -134,9 +134,9 @@ function partyRenderLineup(){
  $('num').disabled=pack==='custom';if(pack==='custom'){$('num').innerHTML='<option>'+lineup.length+'</option>'}
  $('openRiot').disabled=!lineup.length;$('openRiot').textContent='Open lobby · '+lineup.length+' game'+(lineup.length===1?'':'s')+' →'
  let secs=lineup.reduce((s,i)=>s+(mode==='rare'?paceTime(10,14,9,90)+19:estimateGame(i)+SHOW_RESULTS_MS/1000),0)
- $('partyEstimate').textContent=lineup.length+(lineup.length===1?' game':' games')+' · about '+(lineup.length?Math.max(1,Math.round(secs/60)):0)+' min'+(riotSettings.playerCountHint==='2'?' · for two':'')
+ $('partyEstimate').textContent=lineup.length+(lineup.length===1?' game':' games')+' · about '+(lineup.length?Math.max(1,Math.round(secs/60)):0)+' min'+(riotSettings.playerCountHint==='2'?' · for two':riotSettings.liveSketch&&lineup.includes(23)?' · estimated for 5 artists':'')
  if($('setActions'))$('setActions').innerHTML=mode==='mix'?setActions():''
- $('list').innerHTML=lineup.map((i,j)=>'<div class=line style="--ticket:'+games[mode==='mix'?i:10][3]+'"><b>'+(j+1)+'</b><span>'+gameArtText(mode==='mix'?icons[i]:'🐑',{prop:true,hide:true})+'</span><div class=line-title>'+safeText(mode==='mix'?games[i][0]:i[0])+'<p>'+safeText(guideFor(mode==='mix'?i:10)[0])+'</p><button class="quiet line-rules" onclick="openGameGuide('+(mode==='mix'?i:10)+',\'setup\')">How to play</button></div>'+timingSelect(mode==='mix'?i:10)+(mode==='mix'?'<div class=line-actions><button aria-label="Move up" onclick="partyEdit('+j+',-1)" '+(j===0?'disabled':'')+'>↑</button><button aria-label="Move down" onclick="partyEdit('+j+',1)" '+(j===lineup.length-1?'disabled':'')+'>↓</button><button aria-label="Remove game" onclick="partyEdit('+j+',0)">×</button></div>':'')+'</div>').join('')||'<p>Add games from the picker below.</p>'
+ $('list').innerHTML=lineup.map((i,j)=>'<div class=line style="--ticket:'+games[mode==='mix'?i:10][3]+'"><b>'+(j+1)+'</b><span>'+gameArtText(mode==='mix'?icons[i]:'🐑',{prop:true,hide:true})+'</span><div class=line-title>'+safeText(mode==='mix'?(i===23&&riotSettings.liveSketch?'Sketch Relay':games[i][0]):i[0])+'<p>'+safeText(guideFor(mode==='mix'?i:10)[0])+'</p><button class="quiet line-rules" onclick="openGameGuide('+(mode==='mix'?i:10)+',\'setup\')">How to play</button></div>'+timingSelect(mode==='mix'?i:10)+(mode==='mix'?'<div class=line-actions><button aria-label="Move up" onclick="partyEdit('+j+',-1)" '+(j===0?'disabled':'')+'>↑</button><button aria-label="Move down" onclick="partyEdit('+j+',1)" '+(j===lineup.length-1?'disabled':'')+'>↓</button><button aria-label="Remove game" onclick="partyEdit('+j+',0)">×</button></div>':'')+'</div>').join('')||'<p>Add games from the picker below.</p>'
  $('partyPicker').innerHTML=pack==='custom'&&mode==='mix'?riotCategories.map(([cat,ids])=>[cat,ids.filter(i=>riotSettings.playerCountHint!=='2'||gameSupportsPlayers(i,2))]).filter(([cat,ids])=>ids.length).map(([cat,ids])=>'<div class=picker-category><small>'+cat+'</small><div class=party-picker>'+ids.map(i=>'<div class=picker-game><button class=quiet onclick="openGameGuide('+i+',\'setup\')">'+icons[i]+' '+safeText(games[i][0])+' <small>Rules</small></button><button aria-label="Add '+safeText(games[i][0])+'" '+(lineup.includes(i)?'disabled':'')+' onclick="partyAdd('+i+')">'+(lineup.includes(i)?'✓':'+')+'</button></div>').join('')+'</div></div>').join(''):''
 }
 function assignTeam(p){if(!riotSettings.teamCount)return;p.team=Array.from({length:riotSettings.teamCount},(_,i)=>i).sort((a,b)=>players.filter(x=>x!==p&&x.team===a).length-players.filter(x=>x!==p&&x.team===b).length)[0]}
@@ -162,6 +162,11 @@ function publicQuestion(g,f){
  // Old stage histories are only displayed on the result screen, not during
  // live play. Strip before cloning so long games don't inflate every packet.
  let source={...g}
+ if(source.i===22){
+  if(f==='vote')source.entries=source.entries.map(({name,...entry})=>({...entry,receipt:source.receipts?.find(x=>x.name===name)?.token}))
+  delete source.receipts
+ }
+ if(source.relay){source.relay={...source.relay};delete source.relay.key;delete source.relay.guessTimes}
  if(source.arc?.flow){source.arc={...source.arc};if(f==='play')source.arc.flowLive=publicFastFlow(source.arc);delete source.arc.flow;delete source.arc.challenge}
  if(f!=='results'){
   if(source.arc){source.arc={...source.arc};delete source.arc.history;delete source.arc.stageDetails;delete source.arc.entry;delete source.arc.storyAuthors}
@@ -189,7 +194,7 @@ function requestRiotBackup(){
 }
 function backupRiot(){if(role!=='host')return;clearTimeout(backupTimer);backupTimer=null;backupKey=phase+':'+serial;backupAt=Date.now();riotStore({role,code,me,uid,controlTerm:riotControlTerm,deputy:riotDeputy,recoverySeats:[...recoverySeatHashes],mode,partySourceMode,pack,participate,lineup,deck,n,round,serial,riotRevision,phase,startAt,q,results,players,seats:[...seats],answers:[...answers],originals:[...originals],settings:riotSettings,ledger:riotLedger,tie:riotTie,session:riotSession,memes:riotMemeState,used:[...riotUsed].map(([k,v])=>[k,[...v]])})}
 function resumeRiot(){let x=riotStored();if(!x)return;if(x.role==='player'){me=x.me;code=x.code;uid=x.uid;role='player';try{riotCheckpoint=JSON.parse(sessionStorage.getItem('riot-deputy-'+code)||'null')}catch{}connect();return}if(x.role!=='host')return;({code,me,uid,mode,pack,participate,lineup,deck,n,round,serial,phase,startAt,q,results,players}=x);partySourceMode=x.partySourceMode||mode;riotControlTerm=x.controlTerm||0;riotDeputy=x.deputy||null;recoverySeatHashes=new Map(x.recoverySeats||[]);riotRevision=(x.riotRevision||0)+100;riotSettings={...riotDefaults,...x.settings};if(!x.settings?.memeModeChosen&&riotSettings.memes==='host')riotSettings.memes='all';riotLedger=x.ledger||[];riotTie=x.tie||null;riotSession=x.session||'';riotMemeState=x.memes||{session:riotSession,events:[],event:null};seats.clear();(x.seats||[]).forEach(([k,v])=>seats.set(k,v));answers=new Map(x.answers||[]);originals=new Map(x.originals||[]);riotUsed=new Map((x.used||[]).map(([k,v])=>[k,new Set(v)]));role='host';riotRestoring=true;connect();load('qrcodejs@1.0.0/qrcode.min.js').then(qr).catch(()=>{})}
-function resumeTimer(){if(!riotRestoring)return;riotRestoring=false;clearTimeout(timer);if(phase==='play'&&q?.arc?.flow){fastMiniTick();return}let elapsedMs=Date.now()-(startAt||Date.now()),fn,duration=0;if(phase==='ready'){duration=READY_SECONDS*1000;fn=startCountdown}else if(phase==='chaos-duel'){duration=8300;fn=finishChaosDuel}else if(phase==='tie-intro'){duration=5000;fn=startTiePlay}else if(phase==='tie-play'){duration=q.sec*1000+200;fn=finishTieAttempt}else if(phase==='intro'){duration=(q.introSec||5)*1000;fn=()=>startGamePlay(q.i)}else if(['play','vote','spy-vote'].includes(phase)){duration=(q.sec||15)*1000+(q.arc?650:250);fn=finish}else if(phase==='mini-ready'){duration=MINI_READY_MS;fn=launchMiniStage}else if(phase==='mini-break'){duration=q.arc?.breakMs||qualityBreakDuration(q.arc?.challenge);fn=startMiniStage}else if(phase==='chair-break'){duration=q.chair.replaying?3200:3400;fn=()=>startChairStage(q.chair.nextActive||q.chair.active,q.chair.replaying?1:0)}if(fn)timer=setTimeout(fn,Math.max(40,duration-elapsedMs))}
+function resumeTimer(){if(!riotRestoring)return;riotRestoring=false;clearTimeout(timer);if(phase==='play'&&q?.relay)return armRelay();if(phase==='play'&&q?.arc?.flow){fastMiniTick();return}let elapsedMs=Date.now()-(startAt||Date.now()),fn,duration=0;if(phase==='ready'){duration=READY_SECONDS*1000;fn=startCountdown}else if(phase==='chaos-duel'){duration=8300;fn=finishChaosDuel}else if(phase==='tie-intro'){duration=5000;fn=startTiePlay}else if(phase==='tie-play'){duration=q.sec*1000+200;fn=finishTieAttempt}else if(phase==='intro'){duration=(q.introSec||5)*1000;fn=()=>startGamePlay(q.i)}else if(['play','vote','spy-vote'].includes(phase)){duration=(q.sec||15)*1000+(q.arc?650:250);fn=finish}else if(phase==='mini-ready'){duration=MINI_READY_MS;fn=launchMiniStage}else if(phase==='mini-break'){duration=q.arc?.breakMs||qualityBreakDuration(q.arc?.challenge);fn=startMiniStage}else if(phase==='chair-break'){duration=q.chair.replaying?3200:3400;fn=()=>startChairStage(q.chair.nextActive||q.chair.active,q.chair.replaying?1:0)}if(fn)timer=setTimeout(fn,Math.max(40,duration-elapsedMs))}
 
 // Each client derives the same pocket monster from the nickname.
 function riotBuddy(name){
@@ -266,3 +271,237 @@ function previewBuddy(input){
  const box=$(input.id+'Preview')
  if(box)box.innerHTML=riotBuddy(name||(input.id==='hostName'?'Host':'You'))
 }
+
+// Sketch Relay uses a different artist on each turn. Host clock and scoring only.
+const relayWords=[
+ 'auto rickshaw|rickshaw|auto|autorickshaw','pani puri|golgappa|golgappe|puchka|phuchka','pressure cooker|cooker','school bus','traffic jam','cricket bat|bat','vada pav|vada pao|wada pav','samosa','cutting chai|chai|tea','coconut water|nariyal pani','dosa','jalebi','tiffin box|tiffin|dabba|lunch box','local train|train','ceiling fan|fan','wedding cake','dhol|dholak|drum','sunglasses|shades','badminton','parachute','hot air balloon','ice cream','kite|patang','peacock|mor','elephant|hathi|haathi','bicycle|cycle','umbrella|chhatri','lighthouse','school bag|backpack','watermelon|tarbooz','popcorn','roller coaster','toothbrush','helicopter','washing machine','table tennis|ping pong','guitar','biryani','scooter|scooty','cactus','snowman','tiger','traffic light|traffic signal','windmill','butterfly','headphones','train station|railway station','zebra crossing','birthday cake','water bottle','pizza','ferris wheel|giant wheel','maggi|noodles','rainbow','air fryer','pav bhaji|pao bhaji','crown','high heels','football|soccer','alarm clock'
+]
+function relayNorm(v){return String(v).toLowerCase().replace(/[\s-]+/g,'')}
+function relayMask(word,stage){
+ const letters=Array.from(word),ids=letters.map((x,i)=>x===' '?-1:i).filter(i=>i>=0)
+ const visible=[ids[0],ids[Math.floor(ids.length/2)]].slice(0,Math.min(stage,ids.length-2))
+ return letters.map((ch,i)=>ch===' '?'  ':visible.includes(i)?ch.toUpperCase():'_').join(' ')
+}
+function initRelay(){
+ q.title='Sketch Relay';q.hint='Take turns drawing. Everyone else guesses live.'
+ q.relay={order:shuffle(players.filter(p=>p.online!==false).map(p=>p.name)),turn:0,history:[]}
+}
+function nextArtist(){
+ clearTimeout(timer);const r=q.relay
+ let artist
+ while(r.turn<r.order.length&&!artist){
+  const name=r.order[r.turn++]
+  if(players.some(p=>p.name===name&&p.online!==false))artist=name
+ }
+ if(!artist)return finishRelay()
+ const key=uniquePrompt('relay-word',relayWords),word=key.split('|')[0]
+ Object.assign(r,{artist,key,mask:relayMask(word,0),hits:[],feed:[],art:null,seq:0,reveal:false,lastInk:-500,guessTimes:[],hint:0})
+ q.sec=paceTime(23,r.order.length>8?22:30,12,75)
+ answers.clear();serial++;phase='play';startAt=Date.now();broadcast();armRelay()
+}
+function armRelay(){
+ clearTimeout(timer)
+ const id=serial,r=q.relay
+ const tick=()=>{
+  if(phase!=='play'||serial!==id||q?.relay!==r)return
+  const ms=Date.now()-startAt
+  if(ms>=q.sec*1000){if(r.reveal)nextArtist();else revealRelay();return}
+  if(!r.reveal){
+   if(!players.some(p=>p.name===r.artist&&p.online!==false)){r.cancelled=true;return revealRelay()}
+   const hint=ms>=q.sec*710?2:ms>=q.sec*400?1:0
+   if(hint>r.hint){r.hint=hint;r.mask=relayMask(r.key.split('|')[0],hint);broadcast()}
+  }
+  timer=setTimeout(tick,Math.min(200,Math.max(1,q.sec*1000-ms)))
+ }
+ tick()
+}
+function revealRelay(){
+ const r=q.relay
+ if(r.reveal||phase!=='play')return
+ clearTimeout(timer)
+ const word=r.key.split('|')[0],others=players.filter(p=>p.name!==r.artist&&p.online!==false)
+ const score=r.hits.length?Math.min(100,50+Math.round(50*r.hits.length/Math.max(1,others.length))):0
+ if(!r.cancelled)r.history.push({artist:r.artist,word,score,hits:r.hits.slice()})
+ r.reveal=true;r.mask=r.cancelled?'Artist left · turn skipped':word;r.cancelled=false;delete r.key
+ serial++;q.sec=2.6;startAt=Date.now();broadcast();armRelay()
+}
+function finishRelay(){
+ const r=q.relay
+ if(!r.history.length)return skipActiveRound('No completed drawings')
+ results=players.map(p=>{
+  let total=0,solves=0
+  for(const turn of r.history){
+   const hit=turn.hits.find(x=>x.name===p.name)
+   if(hit)solves++
+   total+=p.name===turn.artist?turn.score:hit?.points||0
+  }
+  const points=Math.round(total/r.history.length)
+  p.score+=points
+  return {name:p.name,points,label:solves+' solved · '+r.history.length+' turns'}
+ }).sort((a,b)=>b.points-a.points)
+ delete r.art;delete r.key
+ phase='results';serial++;startAt=Date.now();broadcast()
+}
+function relayInput(name,d){
+ const r=q?.relay,ms=Date.now()-startAt
+ if(!r||phase!=='play'||r.reveal||d.id!==serial||ms>=q.sec*1000||!players.some(p=>p.name===name&&p.online!==false))return
+ if(name===r.artist){
+  if(d.type!=='ink'||ms-r.lastInk<120||!artwork(d.pic)||!Number.isSafeInteger(d.seq)||d.seq<=r.seq)return
+  r.lastInk=ms;r.art=d.pic;r.seq=d.seq
+  if(role==='host')emit('ink',{id:serial,seq:r.seq,pic:r.art})
+  if(me!==name)paintRelay(r.art)
+  return
+ }
+ if(d.type!=='guess'||typeof d.value!=='string'||d.value.length>40||!d.value.trim()||r.hits.some(x=>x.name===name))return
+ const prior=r.guessTimes.find(x=>x.name===name)
+ if(prior&&ms-prior.ms<350)return
+ if(prior)prior.ms=ms;else r.guessTimes.push({name,ms})
+ const value=d.value.trim().replace(/[<>]/g,'').replace(/[!?.]+$/,'')
+ const solved=r.key.split('|').some(w=>relayNorm(w)===relayNorm(value))
+ if(solved)r.hits.push({name,points:Math.round(100-50*Math.max(0,ms)/(q.sec*1000))})
+ r.feed.push({name,text:solved?'Solved it!':value,solved});r.feed=r.feed.slice(-3)
+ if(players.every(p=>p.online===false||p.name===r.artist||r.hits.some(x=>x.name===p.name)))return revealRelay()
+ queueRoomUpdate('full',160)
+}
+function relaySend(data){
+ if(!state?.q?.relay||state.phase!=='play')return
+ const msg={...data,id:state.id}
+ if(role==='player')conn?.send(msg);else relayInput(me,msg)
+}
+function paintRelay(pic){
+ const img=$('relayPic')
+ if(img&&artwork(pic)){img.src=pic;img.hidden=false;if($('relayEmpty'))$('relayEmpty').hidden=true}
+}
+function receiveInk(d){
+ const r=state?.q?.relay
+ if(state?.phase!=='play'||!r||r.reveal||d?.id!==state.id||!Number.isSafeInteger(d.seq)||d.seq<=r.seq||!artwork(d.pic))return
+ r.seq=d.seq;r.art=d.pic;paintRelay(d.pic)
+}
+function relaySync(){
+ const r=state?.q?.relay
+ if(!r||r.reveal)return
+ const artist=r.artist===me
+ if(artist){
+  const word=role==='player'?spyPrivate.get(state.id):r.key?.split('|')[0]
+  setRoomText($('relaySecret'),word||'Receiving word…')
+ }else{
+  setRoomText($('relayMask'),r.mask)
+  if(r.art&&$('relayPic')?.getAttribute('src')!==r.art)paintRelay(r.art)
+  const hit=r.hits.find(x=>x.name===me)
+  if(hit&&$('relayGuess')){$('relayGuess').outerHTML='<strong class=relay-hit>Correct · '+hit.points+' pts this turn</strong>';riotFx('lock')}
+ }
+ setRoomText($('relayCount'),r.hits.length+' solved')
+ if($('relayFeed'))$('relayFeed').innerHTML=r.feed.map(x=>'<div class="'+(x.solved?'relay-hit':'')+'"><b>'+safeText(x.name)+'</b> '+safeText(x.text)+'</div>').join('')
+}
+function renderRelay(s){
+ const r=s.q.relay,el=$('play'),id=s.id,artist=me===r.artist
+ const title='<small>TURN '+r.turn+' / '+r.order.length+' · '+safeText(r.artist)+' draws</small>'
+ if(r.reveal){
+  el.innerHTML=title+'<h2>'+safeText(r.mask)+'</h2>'+(r.art?'<img class=relay-pic alt="Finished sketch" src="'+r.art+'">':'')+'<p>'+r.hits.length+' solved · '+(r.turn<r.order.length?'Up next · '+safeText(r.order[r.turn]):'Scores next')+'</p>'
+  riotFx('reveal')
+ }else{
+  if(artist){
+   draw(el,{i:23,relay:true,groups:[{members:[me],word:''}]})
+   $('submitPic').remove()
+   el.querySelector('h2').innerHTML='Draw <em id=relaySecret></em>'
+   el.insertAdjacentHTML('afterbegin',title)
+   const paper=$('paper')
+   if(r.art){
+    const prior=new Image()
+    prior.onload=()=>{if(state?.id===id&&!paper.changed)paper.restoreRelay(prior)}
+    prior.src=r.art
+   }
+  }else el.innerHTML=title+'<div id=relayMask></div><div class=relay-board><span id=relayEmpty>Waiting for the first stroke…</span><img id=relayPic class=relay-pic alt="Live drawing" hidden></div>'+(me?'<form id=relayGuess onsubmit="event.preventDefault();relaySend({type:&quot;guess&quot;,value:this.guess.value});this.guess.value=&quot;&quot;"><input name=guess placeholder="Guess the word" aria-label="Guess the word" maxlength=40 required autocomplete=off><button class=hot>Guess</button></form>':'')
+  el.insertAdjacentHTML('beforeend','<div id=relayCount></div><div id=relayFeed aria-live=polite></div>')
+  relaySync()
+ }
+ let seq=r.seq,lastRetry=-2000,lastPaint=-500
+ function tick(){
+  if(state?.id!==id||state.phase!=='play')return
+  const t=elapsed()
+  setRoomText($('clock'),Math.max(0,Math.ceil(s.q.sec-t/1000))+'s')
+  if($('bar'))$('bar').style.transform='scaleX('+Math.max(0,1-t/(s.q.sec*1000))+')'
+  if(!artist||r.reveal)return
+  if(role==='player'&&!spyPrivate.has(id)&&t-lastRetry>1500){lastRetry=t;requestRoomSync()}
+  const canvas=$('paper')
+  if(canvas?.changed&&t-lastPaint>=350){
+   lastPaint=t;canvas.changed=false
+   const pic=exportPic(canvas)
+   if(pic)relaySend({type:'ink',pic,seq:++seq})
+  }
+ }
+ tick();beat=setInterval(tick,90)
+}
+
+const personalisedLines=[
+ 'NAME has ₹10 lakh to spend before midnight. What arrives at the door?',
+ 'NAME walks onto Shark Tank with a steel dabba. What’s the pitch?',
+ 'NAME is made society secretary. What gets banned by breakfast?',
+ 'NAME books the Goa trip. What does the group discover at check-in?',
+ 'NAME takes over the wedding mic. Write the first five words.',
+ 'NAME starts a street food stall. Name the signature dish.',
+ 'NAME just won a lifetime supply of something useless. What is it?',
+ 'NAME has a secret side hustle on the local train. What is it?',
+ 'NAME is Prime Minister for a day. What ridiculous rule comes first?',
+ 'NAME accidentally sends a voice note to the family group. What does it say?',
+ 'NAME opens a gym above a mithai shop. Write the slogan.',
+ 'NAME has to get 50 relatives out of the house in two minutes. What do they shout?',
+ 'NAME invents a new UPI sound. What do you hear when money arrives?',
+ 'NAME is late to their own surprise party. What’s the excuse?',
+ 'NAME buys a billboard outside the colony. What does it say?',
+ 'NAME gets one request from the sangeet DJ. What clears the dance floor?',
+ 'NAME is hired to rename Mumbai’s traffic jams. What’s the new name?',
+ 'NAME has to win a reality show with one household object. What do they bring?',
+ 'NAME starts a travel agency for cousins. What is the one trip nobody survives without snacks?',
+ 'NAME gets an award at the family function. What’s engraved on it?'
+]
+function roomPunchline(){
+ const people=players.filter(p=>p.online!==false).map(p=>p.name)
+ if(role!=='host'||!riotSettings.personalised||people.length<3)return funPrompt('punchline','punchline',[...prompts,...riotPunchlines])
+ const name=pick(people)
+ return uniquePrompt('spotlight-lines',personalisedLines).replace('NAME',()=>name)
+}
+const adaptiveIds=new Set([0,1,2,4,5,17,18,20,21,26,27,28,32,33,34,35,36,37,38,42,48,50])
+function tuneChallenge(i){
+ if(!q.arc||!riotSettings.adaptive||!adaptiveIds.has(i))return
+ const last=riotLedger.slice().reverse().find(x=>!x.skipped&&x.roomLevel)
+ if(!last)return
+ q.arc.settings=last.roomLevel
+ if(q.arc.settings!==riotSettings.difficulty)q.adjusted=q.arc.settings==='hard'?'Challenge up · Chaos':q.arc.settings==='easy'?'Breather · Chill':'Back to Party'
+}
+function nextRoomLevel(g,rows){
+ if(!g.arc||!adaptiveIds.has(g.i)||!riotSettings.adaptive||g.skipped)return
+ const eligible=rows.filter(x=>x.attempt>0&&players.some(p=>p.name===x.name&&p.online!==false))
+ if(eligible.length<2||eligible.length<activePartyCount()*.6)return
+ const levels=['easy','normal','hard'],level=levels.indexOf(g.arc.settings)
+ const rate=eligible.reduce((a,x)=>a+(x.basePoints??x.points),0)/eligible.length
+ return levels[Math.min(2,Math.max(0,level+(rate>=85?1:rate<40?-1:0)))]
+}
+function applyFinalBonus(){
+ if(phase!=='results'||!q?.doubleFinal||q.doubled||q.skipped||q.tie)return
+ q.doubled=true
+ for(const row of results){
+  const p=players.find(x=>x.name===row.name)
+  if(!p||row.points<=0)continue
+  row.basePoints??=row.points
+  row.finaleBonus=row.points
+  p.score+=row.finaleBonus;row.points+=row.finaleBonus
+ }
+}
+function roundFlags(g){
+ return (g.doubleFinal?'<span class="round-flag">2× FINAL · DOUBLE POINTS</span>':'')+(g.adjusted?'<span class="round-flag level-flag">'+safeText(g.adjusted)+'</span>':'')
+}
+
+// Anonymous reply receipts allow a guest to recognise their own card without
+// sending a public name-to-answer mapping during the vote.
+function replyReceipt(create=false){
+ const key='reply-'+state.session+'-'+state.round
+ try{
+  if(create)sessionStorage.setItem(key,crypto.randomUUID())
+  return sessionStorage.getItem(key)
+ }catch{
+  if(create)replyReceipt.local=crypto.randomUUID()
+  return replyReceipt.local
+ }
+}
+function isOwnReply(e){return e.name===me||!!e.receipt&&e.receipt===replyReceipt()}

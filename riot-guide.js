@@ -42,11 +42,18 @@ const RIOT_GUIDES=[
  ['Find the one false statement.','Read all three statements.','Two are true; one is false.','Tap ONLY the false statement.','Choosing the lie earns up to 100.','A stands ahead of B. “B is first” is the lie.'],
  ['One estimate. Closest to the room median wins.','Read the everyday question and the unit.','Enter your one best numerical estimate, without discussing it.','After everyone locks in, all estimates are sorted and the middle value is revealed.','Closest estimates get 100; ties share first place. At least three answers are needed.','Answers 10, 15, 20, 24 → median 17.5; 15 and 20 tie.']
 ]
-RIOT_GUIDES.push(...RIOT_NEW_GUIDES);function guideFor(i){return RIOT_GUIDES[i]||['Read the challenge.','Read the prompt.','Choose an answer.','Lock it.','Scores are shown after the game.','']}
+RIOT_GUIDES.push(...RIOT_NEW_GUIDES);function useRelayGuide(){
+ if(state?.q?.i===23)return !!state.q.relay
+ if(state?.phase==='lobby')return !!state.settings?.liveSketch
+ return role!=='solo'&&!!$('shuffleRiot')&&!!riotSettings.liveSketch
+}
+function guideFor(i){
+ if(i===23&&useRelayGuide())return ['Draw or guess the secret word.','Everyone draws once. Use pictures only, without letters or numbers.','Guess as often as you like. Two letters appear as time runs out.','The turn ends when everyone solves or time expires.','Faster guesses earn 50–100. Artists earn 50 plus up to 50 for the share who solve, or zero if nobody does. Your turn scores are averaged.','Draw a kite → K _ T _ → Kite']
+ return RIOT_GUIDES[i]||['Read the challenge.','Read the prompt.','Choose an answer.','Lock it.','Scores are shown after the game.','']}
 function guideMarkup(i,{compact=false,example=true}={}){
  const g=guideFor(i);return '<div class="rules-card '+(compact?'compact-rules':'')+'"><strong class=rules-goal>'+safeText(g[0])+'</strong><ol class=rules-steps>'+g.slice(1,4).map((x,j)=>'<li><b>'+ (j+1)+'</b><span>'+safeText(x)+'</span></li>').join('')+'</ol><div class=rules-score><span>🏆</span><div><strong>How to score</strong><p>'+safeText(g[4])+'</p></div></div>'+(example&&g[5]?qualityDemo(i):'')+'</div>'
 }
-function guideStageCount(i){if(i===51)return 'One timed sprint';if(i===24)return 'Elimination stages';if(i===25)return 'Clue + vote';if(isCreativeGame(i))return 'Create + vote';return 'Multiple challenges'}
+function guideStageCount(i){if(i===23&&useRelayGuide())return 'Everyone draws once';if(i===51)return 'One timed sprint';if(i===24)return 'Elimination stages';if(i===25)return 'Clue + vote';if(isCreativeGame(i))return 'Create + vote';return 'Multiple challenges'}
 let libraryQuery='',libraryCategory='All',guideDialog=null
 function gameLibrary(){
  if(role==='solo'&&state?.phase==='final')role=''
@@ -124,12 +131,13 @@ function closeGameGuide(){if(guideDialog){try{guideDialog.close()}catch{}guideDi
 function openGameGuide(i,context='library'){
  closeGameGuide();const g=games[i];if(!g||!isPlayableGame(i))return
  const dialog=document.createElement('dialog');guideDialog=dialog;dialog.className='game-guide-dialog';dialog.setAttribute('aria-labelledby','guideTitle')
- let active=context==='active';dialog.innerHTML='<div class=guide-modal-head><div class=guide-modal-title><span class=library-icon style="--game-colour:'+g[3]+'">'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h2 id=guideTitle>'+safeText(g[0])+'</h2></div></div><button class=quiet aria-label="Close rules" onclick="closeGameGuide()">×</button></div>'+(active?'<p class=guide-running>⏱️ The round timer continues while rules are open.</p>':'')+guideMarkup(i)+(context==='practice'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':context==='library'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':'<button class=hot onclick="closeGameGuide()">Got it</button>')
+ let active=context==='active';dialog.innerHTML='<div class=guide-modal-head><div class=guide-modal-title><span class=library-icon style="--game-colour:'+g[3]+'">'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h2 id=guideTitle>'+safeText(i===23&&useRelayGuide()?'Sketch Relay':g[0])+'</h2></div></div><button class=quiet aria-label="Close rules" onclick="closeGameGuide()">×</button></div>'+(active?'<p class=guide-running>⏱️ The round timer continues while rules are open.</p>':'')+guideMarkup(i)+(context==='practice'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':context==='library'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':'<button class=hot onclick="closeGameGuide()">Got it</button>')
  document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();closeGameGuide()});dialog.addEventListener('click',e=>{if(e.target===dialog)closeGameGuide()})
  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')
 }
 function playRule(s){
  const i=s.q.i,c=s.q.arc?.challenge,t=c?.type,g=guideFor(i)
+ if(s.q.relay)return s.q.relay.reveal?'Turn complete':s.q.relay.artist===me?'Pictures only. Your strokes go live automatically.':'Guess as often as you like. Faster solves earn more.'
  if(s.phase==='vote'||s.phase==='spy-vote')return i===25?'Read the clues, then vote for the undercover.':isDrawingGame(i)?'Pick one favourite drawing per table, then lock votes.':'Vote for the funniest reply, then lock your vote.'
  if(i===24)return 'Wait for SIT, then claim one chair. Early or taken-chair taps eliminate you.'
  if(i===25)return 'Read your private word. Write a clue without revealing it.'
@@ -144,7 +152,7 @@ function inGameGuide(s){return '<div class=play-rule><span id=liveRuleText>'+saf
 function lobbyLineup(s){
  let gamesList=s.lineupPreview||[];if(!gamesList.length)return ''
  const adjust=s.lineupAdjustment,note=adjust?.restricted?'<div class=duel-plan-note><strong>⚔️ Two-player lineup</strong>'+ (adjust.switched?'<span>Rare Dare needs 3+. Arcade duels are ready instead.</span>':adjust.replaced?'<span>Group-only games swapped for head-to-head games.</span>':'<span>All selected games work with two players.</span>')+'</div>':''
- return note+'<details class=lobby-lineup open><summary>Party lineup · '+gamesList.length+' game'+(gamesList.length===1?'':'s')+'</summary><div>'+gamesList.map((i,j)=>'<div class=lobby-game style="--ticket:'+games[i][3]+'"><b>'+ (j+1)+'</b><span>'+gameArtText(icons[i],{prop:true})+'</span><div><strong>'+safeText(games[i][0])+'</strong><small>'+safeText(guideFor(i)[0])+'</small></div><button class=quiet onclick="openGameGuide('+i+',\'lobby\')" aria-label="Rules for '+safeText(games[i][0])+'">Rules</button></div>').join('')+'</div></details>'
+ return note+'<details class=lobby-lineup open><summary>Party lineup · '+gamesList.length+' game'+(gamesList.length===1?'':'s')+'</summary><div>'+gamesList.map((i,j)=>'<div class=lobby-game style="--ticket:'+games[i][3]+'"><b>'+ (j+1)+'</b><span>'+gameArtText(icons[i],{prop:true})+'</span><div><strong>'+safeText(i===23&&s.settings?.liveSketch?'Sketch Relay':games[i][0])+'</strong><small>'+safeText(guideFor(i)[0])+'</small></div><button class=quiet onclick="openGameGuide('+i+',\'lobby\')" aria-label="Rules for '+safeText(games[i][0])+'">Rules</button></div>').join('')+'</div></details>'
 }
 async function copyInvite(){let link=location.href.split(/[?#]/)[0]+'?join='+code;try{await navigator.clipboard.writeText(link);say('Invite link copied!')}catch{let e=$('invite');if(e){e.focus();e.select()}say('Select and copy the invite link. Room code: '+code)}}
 
@@ -204,7 +212,7 @@ const RIOT_GAME_STUDIO=[
  ['panic','FIVE SECOND PANIC','Read the rule, pick quickly', ['Rule','Reverse 042'],['Read','Right to left'],['Choose','240']],
  ['sprint','TAP SPRINT','Most taps wins',['Wait','GO!'],['Tap','+1 +1 +1'],['Win','42 taps']]
 ]
-function qualityProfile(i){return RIOT_GAME_STUDIO[i]||['quiz','QUICK QUIZ','Choose one answer',['Read','Question'],['Think','Options'],['Choose','Answer']]}
+function qualityProfile(i){if(i===23&&useRelayGuide())return ['draw','SKETCH RELAY','Draw or guess',['Artist','Kite'],['Hint','K _ T _'],['Guess','Kite']];return RIOT_GAME_STUDIO[i]||['quiz','QUICK QUIZ','Choose one answer',['Read','Question'],['Think','Options'],['Choose','Answer']]}
 function qualityArt(text,i,j){
  if(i===2)return '<div class="demo-value odd-demo">'+safeText(text)+'</div>';
  if(text==='portraits')return '<div class=demo-faces>'+[0,6,14].map(p=>pairedPortrait(p)).join('')+'</div>';
@@ -226,6 +234,7 @@ function qualityGameHud(s){
  return '<div class=game-hud><div class=game-hud-top><span class=game-hud-game>'+safeText(gameLabel)+'</span><span class=game-hud-stage>'+safeText(stageLabel)+dots+'</span><span class=game-hud-clock id=clock aria-label="Game timer"></span></div><div class=game-progress><i style="width:'+Math.max(0,Math.min(100,100*(s.round-1)/Math.max(1,s.n)))+'%"></i></div><div class="bar game-clock-bar" id=bar '+(chair?'hidden':'')+'></div></div>'
 }
 function qualityGameStatus(s){
+ if(s.q?.relay)return s.q.relay.reveal?'':'One turn per player · scores averaged'
  const active=s.players.filter(p=>p.online!==false),done=active.filter(p=>s.done.includes(p.name)).length
  return done+' / '+active.length+(s.q?.arc?.fastView?' finished this game':' locked in')
 }
