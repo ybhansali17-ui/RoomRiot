@@ -125,3 +125,15 @@ body[data-game="52"]:has(.rd)>footer{display:none}
 #rdSettings:empty{display:none}
 label.rdLength{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#08263d;color:#aefff9;border:1px solid #378398;border-radius:14px;padding:10px 13px;margin:6px 0;font:800 15px Nunito,Arial,sans-serif}
 label.rdLength select{width:auto;min-height:44px;padding:8px;background:#041324;color:#fff;border:1px solid #378398;border-radius:10px;font:800 16px Nunito,Arial,sans-serif}
+.rd .rdPosition{width:fit-content;margin:5px auto 0;background:#03142de6;color:#89fff4;padding:5px 9px;font:700 14px monospace;letter-spacing:0}
+.rd .rdWatch{margin:auto;width:min(96%,520px);padding:12px}
+.rd .rdGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:12px}
+.rd .rdGrid>div{display:flex;flex-direction:column;align-items:center;padding:7px 1px 3px;background:#112e50;border:1px solid #28567b;border-radius:4px}
+.rd .rdGrid .game-art{width:clamp(40px,13vw,68px);height:clamp(40px,13vw,68px);margin:0}
+.rd .rdGrid span:last-child{font:700 clamp(11px,3vw,14px)/1.1 Arial,sans-serif;display:grid;align-items:center;min-height:2.3em;letter-spacing:-.03em;text-transform:none;overflow-wrap:anywhere;max-width:100%}
+.rd .rdTiles{display:flex;flex-wrap:wrap;justify-content:center;gap:7px 5px;margin:12px auto 4px}
+.rd .rdTiles button{padding:0;width:clamp(39px,11vw,51px);height:44px;min-height:0;border-radius:4px;background:#b9fbef;border:1px solid white;color:#052644;box-shadow:0 3px #439ba5;font:900 21px monospace;touch-action:manipulation}
+.rd .rdTiles button:disabled{opacity:.32;transform:translateY(3px);box-shadow:none}
+.rd .rdTiles button:last-child{background:#ffbf91;box-shadow:0 3px #cb5745}
+.rd.rdPlay:has(.rdTiles) .rdAsk{margin:12px auto auto;padding:10px;width:95%}
+.rd .rdUnpicked{padding-top:6px;font:700 13px/1.2 Arial,sans-serif;letter-spacing:0;text-transform:none;color:#ffcf8a}

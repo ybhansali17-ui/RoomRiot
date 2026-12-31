@@ -116,6 +116,7 @@ for(const [kind,desc] of [['pixar','Pixar movie through 2024'],['local','Churchg
 function rdWrongPrompt(id,raw){
  if(!raw.trim())return 'Type an answer first.'
  const p=rdPrompts[id],root=p.root??(p.kind==='country'?1:p.kind==='film'&&!p.rows?0:p.kind==='animal'?15:null)
+ if(p.phrase)return rdTileHint(p,raw.trim())||'Word missing from the list. Try another.'
  if(root!=null&&root!==id){
   const answer=rdMatch(root,raw)
   if(answer)return answer.item.name+' is in the list, but misses this rule. Try again.'
@@ -135,18 +136,20 @@ function rdLengthPicker(solo){
 function rdMixDraw(last){
  const used=last.map(x=>rdPrompts.find(p=>p.prompt===x.prompt)?.kind)
  const maps=['city','capital','country','state','usa','olympics','local']
- let pool=Object.keys(rdThemes).filter(k=>!used.includes(k)&&(k!=='word'||RDwords.length===4))
+ let pool=Object.keys(rdThemes).filter(k=>!used.includes(k)&&(!['word','tiles'].includes(k)||RDwords.length===4))
  const prefer=list=>{if(pool.some(k=>list.includes(k)))pool=pool.filter(k=>list.includes(k))}
- if(maps.includes(used.at(-1)))prefer(pool.filter(k=>!maps.includes(k)))
+ if(maps.includes(used.at(-1))||used.filter(k=>maps.includes(k)).length>=3)prefer(pool.filter(k=>!maps.includes(k)))
  if(used.length===0)prefer(['food','film','animal','city','country','state','word'])
  if(used.length===2&&!used.some(k=>['film','food','pixar'].includes(k)))prefer(['food','film','pixar'])
  if(used.length===3&&!used.some(k=>['city','state','film','local','language'].includes(k)))prefer(['city','state','film','local','language'])
+ if(used.length===1)prefer(['tiles','memory','food','film'])
+ if(used.length===4&&!used.some(k=>['tiles','memory'].includes(k)))prefer(['tiles','memory'])
  const kind=uniquePrompt('depth-theme',pool)
  const candidates=rdPrompts.filter(p=>p.kind===kind)
  const fresh=new Set(recentPrompts())
  const unseen=candidates.filter(p=>!fresh.has(promptFingerprint('depth-'+kind,p.prompt)))
  let choices=unseen.length?unseen:candidates
- if(unseen.length&&Math.random()<.47){
+ if(unseen.length&&(!used.length||Math.random()<.47)){
   const easy=choices.filter(p=>p.prompt===rdRules[kind]||p.prompt===rdPrompts[0].prompt||p.prompt===rdPrompts[1].prompt||p.prompt==='Name an animal in one word.'||p.topic==='Bollywood')
   if(easy.length)choices=easy
  }

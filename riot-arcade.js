@@ -147,6 +147,7 @@ function recordMini(name,data){
   a.buzzer=name;a.buzzAt=Math.round(now);q.sec=(now+c.answerSec*1000)/1000;broadcast();clearTimeout(timer);const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='play')finishMiniStage()},c.answerSec*1000);return
  }
  if(c.type==='buzzer'&&name!==a.buzzer)return
+ if(c.type==='depth'&&c.reveal&&(data.ms<c.reveal||now<c.reveal-150))return
  if(!miniValid(c,data.v))return
  if(c.type==='target'&&(data.v>c.sec*1000+400||data.v>data.ms+250))return
  if(isStoryEntry(c))data.v=c.type==='liar-entry'?{story:cleanStory(data.v.story),truth:data.v.truth}:cleanStory(data.v);let meta=data.meta&&typeof data.meta==='object'?Object.fromEntries(['hits','combo','misses','step','raw'].filter(k=>Number.isFinite(data.meta[k])).map(k=>[k,Math.max(0,Math.min(1000,Math.round(data.meta[k])))])):null;answers.set(name,{v:data.v,ms:Math.round(data.ms),meta})
