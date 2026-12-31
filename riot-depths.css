@@ -1,0 +1,67 @@
+@font-face{font-family:Silk;src:url(riot-silk.ttf) format('truetype');font-display:swap}
+body[data-game="52"] #play{width:100%;padding:0;margin:0;display:block}
+body[data-game="52"] :is(.narrow,.stage)>section:has(.rd){background:none!important;padding:0!important;border:0!important;box-shadow:none!important;width:100%;max-width:100%}
+.rd{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:clamp(485px,78svh,740px);width:100%;max-width:760px;margin:auto;color:#efffff;background:#071830;overflow:hidden;border-radius:22px;box-shadow:0 0 0 2px #2996af66,0 20px 50px #02061777;text-align:center;font:700 16px/1.35 Nunito,Arial,sans-serif;color-scheme:dark}
+.rd *{box-sizing:border-box}
+.rd #rdSea{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-2}
+.rd:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(transparent 0 3px,#00152b12 3px 4px)}
+.rd .rdTop{display:flex;align-items:center;justify-content:space-between;gap:5px;width:100%;font:clamp(11px,3vw,15px) Silk,monospace;letter-spacing:-.04em;padding:14px;color:#9cfdff;background:linear-gradient(#03192be8,transparent)}
+.rdTop span{color:white;text-shadow:1px 2px #003b5b}
+.rdTop b{background:#061d36;padding:8px;box-shadow:0 3px #042039;white-space:nowrap}
+.rd .rdTitle{position:absolute;top:10%;width:100%;text-shadow:0 2px white;color:#102c49}
+.rd .rdTitle h2{font:clamp(32px,min(10vw,7svh),68px)/.92 Silk,monospace;letter-spacing:-.09em;color:#102c49;text-shadow:0 3px #faffd4,3px 5px #ff8265;margin:7px auto}
+.rd .rdCall{margin:auto auto 5%;display:grid;gap:8px;justify-items:center;padding:8px 14px;font-size:14px}
+.rd .rdCall p,.rd .rdAsk p{font:800 16px/1.3 Nunito,Arial,sans-serif;letter-spacing:0;color:#edffff;margin:4px 0}
+.rd .rdCall strong{font:56px Silk,monospace;color:#ffce6b}
+.rd button,.rd button:hover{color:#102136;background:#ffbf6a;font:17px Silk,monospace;min-height:46px;border:0;border-radius:8px;box-shadow:0 4px #c55a45;padding:9px 12px;letter-spacing:-.06em}
+.rd button:active{transform:translateY(2px)}
+.rd .rdCall button:not(#readyBtn){font:800 14px Nunito,sans-serif;color:white;background:#1f496a;box-shadow:none}
+.rd small{font:14px/1.3 Silk,monospace;letter-spacing:-.05em;color:#71f8ee;text-transform:uppercase}
+.rd .rdTitle small{color:#102c49;font-size:12px}
+.rd .rdAsk,.rd .rdPodium,.rd .rdFoot{width:min(93%,520px);background:#03152cea;border:1px solid #65d5ef77;box-shadow:0 5px #03142899;padding:16px;border-radius:15px}
+.rd .rdAsk{margin:2% 0 auto}
+.rd .rdAsk h2,.rd .rdPrize h2{font:900 clamp(21px,5.9vw,31px)/1.12 Nunito,Arial,sans-serif;color:white;letter-spacing:-.035em;text-wrap:balance;margin:6px auto;text-transform:none}
+.rd .rdAsk p{color:#c2deed;font-size:14px}
+.rd .rdFoot,.rd .rdPodium{margin:12px auto 20px;padding:12px}
+.rd .rdTime{display:flex;justify-content:space-between;font-size:14px}
+.rd #clock{color:#a0fcfa;font:16px Silk,monospace}
+.rdLine{height:4px;background:#345066;margin:7px 0}
+.rd #bar{display:block;background:#54e6d1;width:100%;height:100%;transform-origin:left}
+.rd .rdForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;margin-bottom:5px}
+.rd .rdForm input{width:100%;min-width:0;min-height:50px;border:2px solid #59d8dd;padding:9px;background:#081d38;color:white;border-radius:9px;font:700 17px Nunito,Arial,sans-serif;letter-spacing:0}
+.rd #rdHint{grid-column:1/-1;color:#ffdb96;font-size:15px;overflow-wrap:anywhere}
+.rd #rdHint button{background:#a6faf4;box-shadow:none;font:800 16px Nunito,sans-serif;letter-spacing:0;width:100%}
+.rdWait{padding:16px 0;font-size:14px}
+.rdWait strong{color:#89fff5;font:20px Silk,monospace}
+.rd .rdPrize{margin:auto 0 0;width:95%;text-shadow:0 2px 5px #000}
+.rd .rdWord{font:900 clamp(20px,5vw,29px)/1.05 Nunito,sans-serif;text-wrap:balance;overflow-wrap:anywhere;animation:rdSink var(--rdtime,1s) ease-in-out calc(0ms - var(--rdlag,0ms)) both}
+.rd .rdBadge{animation:rdShine .48s ease-out calc(var(--rdtime,1s) - var(--rdlag,0ms)) both}
+.rd .rdBadge h2{color:var(--tint);font:clamp(24px,6vw,36px)/1 Silk,monospace;letter-spacing:-.07em;text-shadow:0 0 19px var(--tint),0 3px #122334}
+.rd .rdBadge small{display:block;margin-top:9px;color:#def6ff;font-size:12px}
+.rd .rdPodium{animation:rdShine .35s calc(var(--rdtime,1s) - var(--rdlag,0ms) + .25s) both;margin-top:auto}
+.rdPodium .rdRanks>div{display:grid;grid-template-columns:1fr 1.6fr 54px;gap:5px;font-size:14px;text-align:left;padding:4px;border-bottom:1px solid #244158;overflow-wrap:anywhere}
+.rdPodium em{font-style:normal;color:#ffce70;text-align:right}
+.rdPodium footer{color:#bed6ed;padding-top:5px;font-size:13px}
+@keyframes rdSink{from{transform:translateY(-18svh) scale(.72);opacity:.4}to{transform:none;opacity:1}}
+@keyframes rdShine{from{transform:translateY(9px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.rd *{animation:none!important}}
+@media(max-width:560px){.rd .rdTop{padding:9px}.rd .rdAsk{padding:12px}.rd .rdCall{gap:5px}.rd .rdForm button{font-size:15px}.rd .rdForm:focus-within{scroll-margin-block:16px}.rd.rdPlay:focus-within{min-height:clamp(380px,59svh,550px)}}
+.rd .rdRanks{max-height:94px;overflow-y:auto;overscroll-behavior:contain}
+.rd .rdRace{position:absolute;inset:13% 4% 57%;animation:rdRaceOut .2s calc(var(--rdtime) - var(--rdlag)) both}
+.rdRace i{position:absolute;left:var(--x);transform:translateX(-50%);border-radius:50%;background:var(--c);color:#04162b;font:900 12px/19px Nunito,Arial,sans-serif;min-width:17px;box-shadow:0 0 9px var(--c);animation:rdSwim var(--d) ease-in-out calc(0ms - var(--rdlag)) both}
+.rdRace i:before{content:'';position:absolute;bottom:100%;height:25px;left:48%;width:2px;background:linear-gradient(transparent,var(--c))}
+@keyframes rdSwim{from{top:0}to{top:var(--y)}}
+@keyframes rdRaceOut{to{opacity:0}}
+.rd.rdIntro .rdCall{margin-bottom:3%;max-width:96%}
+.rd.rdIntro .rdTop span{visibility:hidden}
+.rd.rdIntro .rdTitle{top:9%}
+.rd.rdIntro .rdTitle h2{font-size:clamp(33px,6svh,50px)}
+@media(max-height:670px){.rd.rdIntro .rdCall{font-size:12px;gap:3px}.rd.rdIntro .rdCall p{font-size:14px}.rd .rdTitle small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.rdRace{display:none}}
+.rd .rdWord{display:inline-block;padding:4px 9px;border-radius:8px;background:#03152caa}
+.rd .rdPodium footer{width:auto;margin:0;padding:6px 0 0}
+.rd .rdTop b{font-weight:400}
+.rd .rdRace{z-index:1}
+.rd .rdRanks>div span,.rd .rdRanks>div b{line-height:1.25}
+.rd .rdPrize{margin-top:clamp(88px,15svh,142px)}
+@media(max-width:380px){.rd .rdPrize{margin-top:95px}.rd .rdTitle h2{font-size:37px}}
