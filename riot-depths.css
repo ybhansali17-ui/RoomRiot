@@ -122,3 +122,6 @@ body[data-game="52"]:has(.rd)>footer{display:none}
 .rdIntro .rdCall p{text-shadow:1px 1px 1px #051736,-1px -1px 3px #051736}
 .rd.rdReveal .rdGauge{opacity:.78}
 @media(max-width:380px){.rd .rdBadge small{font-size:11px}.rd .rdTitle small{font-size:10px}}
+#rdSettings:empty{display:none}
+label.rdLength{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#08263d;color:#aefff9;border:1px solid #378398;border-radius:14px;padding:10px 13px;margin:6px 0;font:800 15px Nunito,Arial,sans-serif}
+label.rdLength select{width:auto;min-height:44px;padding:8px;background:#041324;color:#fff;border:1px solid #378398;border-radius:10px;font:800 16px Nunito,Arial,sans-serif}

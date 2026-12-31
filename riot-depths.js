@@ -1,6 +1,6 @@
 // RoomRiot · Riot Depths. Only a prompt ID and canonical answers cross the wire.
 RIOT_NEW_GAMES.push(['Riot Depths','Dive deeper with a rare answer. Type one word or title.',22,'#55eced','🌊'])
-RIOT_GUIDES.push(['Rarer answers dive deeper.','Type one valid answer. Take another shot if it is missing.','Tap Dive to lock it. Confirm a spelling fix only if it matches your idea.','Everyone descends together. Your distance adds up over the dives.','10–90 points for rarity plus 10 if nobody else picked it. Each point adds 10 m. Your game score averages the dives.','UK → United Kingdom'])
+RIOT_GUIDES.push(['Rarer answers dive deeper.','Each dive brings a new topic. Type one answer and try again if it’s missing.','Tap Dive to lock it. Confirm a spelling fix only if it matches your idea.','Everyone descends together. Your distance adds up over the dives.','10–90 points for rarity plus 10 if nobody else picked it. Each point adds 10 m. Your game score averages the dives.','UK → United Kingdom'])
 RIOT_GAME_STUDIO.push(['depths','RIOT DEPTHS','Rare answers travel further',['Read','Country'],['Enter','UK'],['Dive','United Kingdom']])
 MINI_GAMES.add(52)
 riotCategories.find(x=>x[0]==='Brain')[1].push(52)
@@ -37,24 +37,30 @@ for(const [i,years] of ['1992–1999','2000–2009','2010–2023'].entries())
 const rdCache=new Map()
 function rdBank(id){
  if(rdCache.has(id))return rdCache.get(id)
- const {kind,accept}=rdPrompts[id],exact=new Map(),items=[]
+ const {kind,accept,rows,aliases}=rdPrompts[id],exact=new Map(),items=[]
+ const alt=aliases||(['country','film'].includes(kind)?rdAliases:{})
  function insert(name,tier){
   const key=kind==='word'?name:rdKey(name)
   if(!accept(key,name))return
   const item={name,tier,key}
   items.push(item);exact.set(key,item)
-  if(['country','film'].includes(kind)&&Object.hasOwn(rdAliases,name))
-   for(const alias of rdAliases[name].split('|'))exact.set(rdKey(alias),item)
+  if(Object.hasOwn(alt,name))
+   for(const alias of alt[name].split('|'))exact.set(rdKey(alias),item)
  }
  if(kind==='word'){
   if(RDwords.length!==4)return {items:[],exact}
   for(const chunk of RDwords)chunk.forEach((row,t)=>{for(const word of row.split(' '))if(word)insert(word,t)})
- }else RDdata[kind].forEach((row,t)=>row.split('|').filter(Boolean).forEach(w=>insert(w,t)))
+ }else (rows||RDdata[kind]).forEach((row,t)=>row.split('|').filter(Boolean).forEach(w=>insert(w,t)))
  if(rdCache.size>=8)rdCache.delete(rdCache.keys().next().value)
  const bank={items,exact};rdCache.set(id,bank);return bank
 }
 function rdChallenge(stage){
  const last=q?.arc?.stageDetails||[]
+ if(typeof rdMixDraw==='function'){
+  const {prompt}=rdMixDraw(last),id=rdPrompts.findIndex(p=>p.prompt===prompt)
+  rdBank(id)
+  return {type:'depth',prompt,id,sec:22}
+ }
  const recentKinds=last.map(d=>rdPrompts.find(x=>x.prompt===d.prompt)?.kind)
  const kinds=Object.keys(rdThemes).filter(k=>k!=='word'||RDwords.length===4)
  let choices=kinds.filter(k=>!recentKinds.includes(k))
@@ -84,15 +90,18 @@ function rdDistance(a,b,limit){
 function rdMatch(id,raw,suggest=false){
  if(typeof raw!=='string'||!raw.trim()||raw.length>72)return null
  const kind=rdPrompts[id].kind,v=raw.trim()
- if(!(kind==='word'||kind==='animal'?/^[a-z]+$/i:/^[\p{L}\p{M}0-9 .’'":!&–()-]+$/u).test(v))return null
+ if(!(kind==='word'||kind==='animal'?/^[a-z]+$/i:/^[\p{L}\p{M}0-9 .,’'":!?&–()-]+$/u).test(v))return null
  const key=rdKey(v),{exact,items}=rdBank(id)
  if(exact.has(key))return {item:exact.get(key),confirm:false}
  if(!suggest||key.length<5||kind==='country'&&key==='congo')return null
  // Never expand a prefix, autocorrect an acronym or offer a list of answers.
  if(items.some(x=>x.key.startsWith(key)))return null
  // A real title outside the release window must never turn into a different film.
- if(kind==='film'&&id!==0&&rdBank(0).exact.has(key))return null
+ if(kind==='film'&&!rdPrompts[id].rows&&id!==0&&rdBank(0).exact.has(key))return null
+ const root=rdPrompts[id].root
+ if(root!=null&&root!==id&&rdBank(root).exact.has(key))return null
  if(kind==='country'&&id!==1&&rdBank(1).exact.has(key))return null
+ if(kind==='animal'&&id!==15&&rdBank(15).exact.has(key))return null
  const max=key.length>=17?3:key.length>=10?2:1
  let best=max+1,winner=null
  for(const x of items){
@@ -116,7 +125,7 @@ function rdSubmit(){
  if(locked||!$('rdInput')||state.phase!=='play')return
  const v=$('rdInput').value,r=rdMatch(miniLocal.c.id,v,true),hint=$('rdHint')
  if(rdPrompts[miniLocal.c.id].kind==='word'&&RDwords.length!==4){hint.textContent='Word list unavailable. Reload to reconnect.';return}
- if(!r){hint.textContent='No match in this list. Try again.';return}
+ if(!r){hint.textContent=rdWrongPrompt(miniLocal.c.id,v);return}
  if(r.confirm){
   hint.innerHTML='<button type=button>Use “'+safeText(r.item.name)+'”?</button>'
   hint.firstChild.onclick=()=>{if($('rdInput')?.value===v)miniSubmit(r.item.name)}
@@ -139,9 +148,9 @@ function rdIntro(s){
 }
 function rdPlay(s,watch=false,waiting=''){
  const c=s.q.arc.challenge,k=rdPrompts[c.id].kind
- const sub={country:'UN members + Palestine & Vatican City. Use common English names.',film:'Cameos and voice roles count. Initials welcome.',animal:'One English name, no spaces. Birds and fish count.',word:'One word, A–Z only. No proper names.'}[k]
+ const sub=rdPrompts[c.id].hint||{country:'UN members + Palestine & Vatican City. Use common English names.',film:'Cameos and voice roles count. Initials welcome.',animal:'One English name, no spaces. Birds and fish count.',word:'One word, A–Z only. No proper names.'}[k]
  let form=waiting?'<div class=rdWait><strong>'+waiting+'</strong><div id=waitingPlayers></div><div id=waitingClock></div></div>':watch?'<div class=rdWait>Waiting for the divers…</div>':'<form class=rdForm onsubmit="event.preventDefault();rdSubmit()"><div id=rdHint aria-live=polite></div><input id=rdInput oninput="rdHint(this)" aria-label="Your dive answer" maxlength=72 autocomplete=off autocorrect=off autocapitalize=off spellcheck=false placeholder="Your answer"><button type=submit>Dive ↓</button></form>'
- return rdFrame(s,'<div class=rdAsk><small>'+rdThemes[k]+'</small><h2>'+safeText(c.prompt)+'</h2><p>'+sub+'</p></div><div class=rdFoot><div class=rdTime><span>Rarer goes deeper</span><b id=clock>'+c.sec+'s</b></div><div class=rdLine><i id=bar></i></div>'+form+'</div>','rdPlay')
+ return rdFrame(s,'<div class=rdAsk><small>'+safeText(rdPrompts[c.id].topic||rdThemes[k])+'</small><h2>'+safeText(c.prompt)+'</h2><p>'+safeText(sub)+'</p></div><div class=rdFoot><div class=rdTime><span>Rarer goes deeper</span><b id=clock>'+c.sec+'s</b></div><div class=rdLine><i id=bar></i></div>'+form+'</div>','rdPlay')
 }
 function rdReveal(s){
  const a=s.q.arc,rows=a.stageRows,own=rows.find(r=>r.name===me),r=own||rows[0],best=rows[0]
@@ -318,5 +327,5 @@ function rdOcean(s){
  draw(performance.now())
 }
 function rdReady(s){
- return rdFrame(s,'<div class=rdTitle><small>THE MIDNIGHT EXPEDITION</small><h2>Riot<br>Depths</h2></div><div class=rdCall><p>Type a rare answer. Dive together.<br>+10 if nobody else picks yours.</p>'+(me?'<button id=readyBtn onclick="readyTap()">Ready to dive ↓</button>':'')+(role==='host'?'<button onclick="startCountdown()">Start now</button>':'')+'<div id=readyCount></div><div>Auto-start in <b id=readyClock>'+READY_SECONDS+'</b>s</div><button onclick="openGameGuide(52,\'active\')">How to play</button></div>','rdIntro')
+ return rdFrame(s,'<div class=rdTitle><small>THE MIDNIGHT EXPEDITION</small><h2>Riot<br>Depths</h2></div><div class=rdCall><p>'+s.q.arc.total+' questions. One answer per dive.<br>+10 if nobody else picks yours.</p>'+(me?'<button id=readyBtn onclick="readyTap()">Ready to dive ↓</button>':'')+(role==='host'?'<button onclick="startCountdown()">Start now</button>':'')+'<div id=readyCount></div><div>Auto-start in <b id=readyClock>'+READY_SECONDS+'</b>s</div><button onclick="openGameGuide(52,\'active\')">How to play</button></div>','rdIntro')
 }

@@ -9,6 +9,7 @@ let miniLocal=null
 function isMini(i){return MINI_GAMES.has(i)}
 function difficultyRank(){return {easy:0,normal:1,hard:2}[riotSettings.difficulty]??1}
 function miniCount(i){
+ if(i===52)return typeof rdCount==='function'?rdCount(riotSettings.depthRounds):7
  if(i===51)return 1
  if(i===10&&mode==='rare'&&role==='host')return 1
  if(i===19)return 3

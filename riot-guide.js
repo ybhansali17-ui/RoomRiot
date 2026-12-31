@@ -128,10 +128,14 @@ function shelfTrayUpdate(picks){
  $('shelfTray').hidden=!shelfIds.length
 }
 function closeGameGuide(){if(guideDialog){try{guideDialog.close()}catch{}guideDialog.remove();guideDialog=null}}
+function startGuideSolo(i){
+ if(i===52&&typeof rdCount==='function')riotSettings.depthRounds=rdCount($('rdSoloLength')?.value)
+ closeGameGuide();solo(i)
+}
 function openGameGuide(i,context='library'){
  closeGameGuide();const g=games[i];if(!g||!isPlayableGame(i))return
  const dialog=document.createElement('dialog');guideDialog=dialog;dialog.className='game-guide-dialog';dialog.setAttribute('aria-labelledby','guideTitle')
- let active=context==='active';dialog.innerHTML='<div class=guide-modal-head><div class=guide-modal-title><span class=library-icon style="--game-colour:'+g[3]+'">'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h2 id=guideTitle>'+safeText(i===23&&useRelayGuide()?'Sketch Relay':g[0])+'</h2></div></div><button class=quiet aria-label="Close rules" onclick="closeGameGuide()">×</button></div>'+(active?'<p class=guide-running>⏱️ The round timer continues while rules are open.</p>':'')+guideMarkup(i)+(context==='practice'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':context==='library'?'<button class=hot onclick="closeGameGuide();solo('+i+')">Start solo practice →</button>':'<button class=hot onclick="closeGameGuide()">Got it</button>')
+ let active=context==='active';dialog.innerHTML='<div class=guide-modal-head><div class=guide-modal-title><span class=library-icon style="--game-colour:'+g[3]+'">'+gameArtText(icons[i],{prop:true})+'</span><div><small>'+categoryOf(i)+' · '+minPlayersForGame(i)+'+ players · '+guideStageCount(i)+'</small><h2 id=guideTitle>'+safeText(i===23&&useRelayGuide()?'Sketch Relay':g[0])+'</h2></div></div><button class=quiet aria-label="Close rules" onclick="closeGameGuide()">×</button></div>'+(active?'<p class=guide-running>⏱️ The round timer continues while rules are open.</p>':'')+guideMarkup(i)+(i===52&&['library','practice'].includes(context)&&typeof rdLengthPicker==='function'?rdLengthPicker(true):'')+(context==='practice'?'<button class=hot onclick="startGuideSolo('+i+')">Start solo practice →</button>':context==='library'?'<button class=hot onclick="startGuideSolo('+i+')">Start solo practice →</button>':'<button class=hot onclick="closeGameGuide()">Got it</button>')
  document.body.append(dialog);dialog.addEventListener('cancel',e=>{e.preventDefault();closeGameGuide()});dialog.addEventListener('click',e=>{if(e.target===dialog)closeGameGuide()})
  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','')
 }
