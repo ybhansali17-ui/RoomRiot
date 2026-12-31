@@ -132,7 +132,7 @@ function rdRace(rows){
 }
 function rdFrame(s,body,scene){
  const a=s.q.arc
- return '<div class="rd '+scene+'"><canvas id=rdSea aria-hidden=true></canvas><div class=rdTop><b id=rdMeters>0 m</b><span>RIOT DEPTHS</span><b>DIVE '+Math.max(1,a.stage)+' / '+a.total+'</b></div>'+body+'</div>'
+ return '<div class="rd '+scene+'"><canvas id=rdSea aria-hidden=true></canvas><div class=rdGauge aria-hidden=true><span></span><b>YOU</b><span></span></div><div class=rdTop><b id=rdMeters>0 m</b><span>RIOT DEPTHS</span><b>DIVE '+Math.max(1,a.stage)+' / '+a.total+'</b></div>'+body+'</div>'
 }
 function rdIntro(s){
  return rdFrame(s,'<div class=rdTitle><small>THE MIDNIGHT EXPEDITION</small><h2>Riot<br>Depths</h2></div><div class=rdCall><p>Type a rare answer to dive deeper.</p><strong id=count>5</strong>DIVING IN</div>','rdIntro')
@@ -166,6 +166,7 @@ function rdOcean(s){
   fxTone(470,54,dur/1000,.12,'sine')
   if(delta)[1,1.25,1.5,2].slice(0,2+Math.floor(row.tier/2)).forEach((k,j)=>fxTone(320*k,330*k,.4,.07,'triangle',dur/1000+j*.082))
  }
+ const marks=canvas.parentElement.querySelectorAll('.rdGauge span')
  const h=220,w=Math.max(110,Math.round(h*canvas.clientWidth/Math.max(1,canvas.clientHeight)))
  canvas.width=w;canvas.height=h
  let prev=-100
@@ -179,40 +180,139 @@ function rdOcean(s){
   const ms=now-start,t=reduce?0:ms/1000,f=reveal?(reduce?1:Math.min(1,ms/dur)):0
   const travel=delta*(1-Math.cos(f*Math.PI))/2,depth=base+Math.round(travel)
   setRoomText($('rdMeters'),depth+' m')
-  const surface=intro?78:base===0?18:0,top=surface-travel*.28
-  const dark=Math.min(1,depth/1700)
-  const g=ctx.createLinearGradient(0,0,0,h)
-  g.addColorStop(0,dark>.55?'#342763':'#127eac');g.addColorStop(.48,dark>.55?'#1a1447':'#074767');g.addColorStop(1,'#050d24')
+  for(let i=0;i<2;i++){
+   const mark=Math.floor(depth/100)*100+(i?100:-100)
+   setRoomText(marks[i],mark<0?'':mark+'m')
+   if(reveal||!marks[i].style.top)marks[i].style.top=(50+(mark-depth)*.27/2.2)+'%'
+  }
+  const surface=intro?85:base===0?19:0,top=surface-travel*.48
+  const dark=Math.min(1,depth/1400)
+  const g=ctx.createLinearGradient(0,Math.max(0,top),0,h)
+  g.addColorStop(0,'#0b94b2');g.addColorStop(.23,'#07557e');g.addColorStop(.6,'#082344');g.addColorStop(1,'#030d21')
   box(0,0,w,h,g)
+  ctx.globalAlpha=dark
+  const abyss=ctx.createLinearGradient(0,0,0,h)
+  abyss.addColorStop(0,'#2c2261');abyss.addColorStop(.5,'#0b1032');abyss.addColorStop(1,'#02061b')
+  box(0,0,w,h,abyss);ctx.globalAlpha=1
+  const sky=Math.max(0,top)
+  // Shafts of surface light move independently of the deeper reef.
+  ctx.globalAlpha=(1-dark)*.085
+  for(let i=0;i<7;i++){
+   const x=i*w/6+Math.sin(i+t*.4)*6
+   ctx.beginPath();ctx.moveTo(x,sky);ctx.lineTo(x+3+i%4,sky)
+   ctx.lineTo(x-35,sky+126);ctx.lineTo(x-50,sky+126);ctx.closePath()
+   const ray=ctx.createLinearGradient(0,sky,0,sky+125)
+   ray.addColorStop(0,'#bafaff');ray.addColorStop(1,'#bafaff00')
+   ctx.fillStyle=ray;ctx.fill()
+  }
+  ctx.globalAlpha=1
   if(top>0){
-   box(0,0,w,top,'#67c5e2')
-   for(let j=0;j<5;j++)box(0,top-7*j-7,w,7,['#ffba85','#ffd19c','#ffe5b2','#aae4e6','#89d8e7'][j])
-   for(let j=-13;j<=13;j++){let r=Math.floor(Math.sqrt(180-j*j));box(w*.77-r,top-22+j,r*2,1,'#fff1b7')}
-   for(let i=0;i<5;i++){let x=(i*59+t*1.4)%(w+35)-30,y=top-32-(i*13)%37;box(x,y,28,3,'#ffffec');box(x+6,y-3,12,4,'#ffffec')}
+   const air=ctx.createLinearGradient(0,0,0,top)
+   air.addColorStop(0,'#489edc');air.addColorStop(.62,'#99e7ed');air.addColorStop(1,'#ffda9c')
+   box(0,0,w,top,air)
+   if(intro){
+    for(let j=-11;j<=11;j++){const r=Math.round(Math.sqrt(128-j*j));box(w*.79-r,top-19+j,r*2,1,'#fff6ad')}
+    for(let i=0;i<6;i++){
+     const x=((i*73+t*1.3)%(w+52))-46,y=top-14-(i*19)%58
+     box(x,y,36,2,'#fff7d7');box(x+4,y-2,27,2,'#fffce7');box(x+10,y-4,16,2,'#fffce7')
+     box(x+13,y-6,9,2,'#fffce7');box(x+7,y+2,19,1,'#f7ffffa0')
+    }
+    for(let side=0;side<2;side++)for(let i=0;i<w*.32;i+=2){
+     const height=Math.max(0,Math.round(13-i*.36+2*Math.sin(i*.48+side)))
+     box(side?w-2-i:i,top-height,2,height,'#528397')
+     if(i<18)box(side?w-2-i:i,top-8+Math.floor(i/3),2,9-Math.floor(i/3),'#153559')
+    }
+    const l=Math.floor(w*.09)
+    box(l,top-22,5,17,'#ffe6b9');box(l,top-16,5,4,'#ed6655')
+    box(l-1,top-24,7,3,'#223457');box(l,top-23,5,2,'#fff269');box(l+1,top-26,3,2,'#ec6260')
+    box(l-1,top-9,7,4,'#243962')
+    for(let i=0;i<4;i++){
+     const bx=w*.68+i*7+Math.sin(t*.6+i)*4,by=top-33+4*Math.sin(i)
+     box(bx,by,1,1,'#284264');box(bx-2,by-1,2,1,'#284264');box(bx+1,by-1,2,1,'#284264')
+    }
+   }
    for(let x=0;x<w;x+=2){
-    let cliff=Math.max(0,20-Math.min(x,w-x)*.7+Math.sin(x)*2)
-    box(x,top-cliff,2,cliff+2,'#1b4060')
-    box(x,top+Math.sin(x*.15+t*2),2,2,'#acfff2')
+    let crest=Math.round(Math.sin(x*.16+t*1.6)+Math.sin(x*.062-t*.9))
+    box(x,top-3,2,3+crest,'#ffe0a5')
+    box(x,top+crest,2,1,'#eeffff');box(x,top+crest+1,2,2,'#54ece0')
+    if(Math.sin(x*.36+t*2)>.2)box(x,top+crest+4,2,1,'#85fff3aa')
    }
   }
-  for(let i=0;i<80;i++){
-   let x=(i*47+Math.sin(t+i)*3)%w,y=(i*71-t*(2+i%5)-travel*.55+1100)%h
-   if(y>top)box(x,y,i%5?1:2,1,i%3?'#a9f7ff55':'#67e9ffc0')
+  for(let i=0;i<74;i++){
+   const x=(i*47+Math.sin(t+i)*3+w)%w,y=(i*71-t*(2+i%5)-travel*.55+11000)%h
+   if(y>top)box(x,y,1,1,i%4?'#b8e4ff50':'#6bf6f9c0')
   }
-  for(let i=0;i<11;i++){
-   let x=((w+40)*3+i*53+(i%2?1:-1)*t*(3+i%4))%(w+40)-18,y=(i*31+550-travel*.31)%h
-   if(y<top+5)continue
-   let color=i%3?'#04213e99':'#30ddde99'
-   box(x,y,7,3,color);box(x+2,y-1,3,5,color);box(x+(i%2?-2:7),y-1,2,5,color)
+  for(let i=0;i<17;i++){
+   const dir=i%2?1:-1
+   const x=((w+40)*100+i*53+dir*t*(3+i%4))%(w+40)-18,y=(i*31+550-travel*.31)%h+Math.sin(i+t)*2
+   if(y<top+7)continue
+   const color=i%4?'#031934aa':'#56e1ef99'
+   box(x,y,6,2,color);box(x+2,y-1,3,4,color);box(x+(dir>0?-2:6),y-1,2,4,color)
+   if(i%4===0)box(x+(dir>0?4:1),y,1,1,'#eefede')
   }
-  for(let side of [0,1])for(let i=0;i<8;i++){
-   let x=side?w-i*3:i*3,y=h-38+i*4+Math.sin(i*8)*7
-   box(x,y,4,65,'#06132c')
-   if(i%2){box(x,y-8,2,9,'#2e7387');box(x-2,y-6,6,2,'#2e7387');box(x-2,y-9,1,5,'#62e2c2')}
+  // Scrolling canyon shelves, branching coral and bioluminescent polyps.
+  for(let side=0;side<2;side++){
+   const edge=x=>side?w-x-1:x
+   for(let i=0;i<4;i++){
+    const y=(((i*85+116+side*27-depth*.29)%340)+340)%340
+    if(y<sky+22||y>h)continue
+    for(let j=0;j<12;j++){
+     const x=edge(j),dy=Math.floor(j*.55+Math.sin(j*1.4))
+     box(x,y+dy,1,32-j*2,'#041128');box(x,y+dy,1,2,'#0c4160')
+    }
+    for(let k=0;k<3;k++){
+     let x=edge(k*3+2),height=9+(i*7+k*9+side*4)%12
+     const c=k===1?'#ef6b85':'#25aead'
+     for(let j=0;j<height;j++){
+      if(j%4===2)x+=side?-1:1
+      box(x,y+k*2-j,1,2,c)
+      if(j%6===3){box(x-2,y+k*2-j,5,1,c);box(x-2,y+k*2-j-2,1,2,c);box(x+2,y+k*2-j-2,1,2,c)}
+     }
+     box(x,y+k*2-height,2,2,k===1?'#ffd28f':'#84fff5')
+    }
+   }
   }
-  const X=intro?w*.5-18:w*.49-17+Math.sin(t)*5,Y=intro?top-8:reveal?24+f*5:104
+  // Lantern jellies drift upwards as the camera tracks the answer.
+  for(let i=0;i<3;i++){
+   const x=w*(i===1?.80:.18)+Math.sin(i+t*.55)*4,y=sky+((i*88+39+2200-t*3-depth*.21)%220)
+   if(y>h+15||y<sky+10)continue
+   const c=i===1?'#ab9aff':'#3cddd9'
+   const glow=ctx.createRadialGradient(x,y,0,x,y,14)
+   glow.addColorStop(0,c+'66');glow.addColorStop(1,c+'00');box(x-14,y-14,28,28,glow)
+   box(x-4,y,9,2,c);box(x-3,y-2,7,2,c);box(x-2,y-3,5,1,'#daffff')
+   for(let j=0;j<4;j++)for(let m=0;m<6+(j%2)*3;m++)box(x+j*2-3+Math.sin(m*.8+t*2),y+2+m,1,1,c+'a0')
+  }
+  const X=intro?w*.5-18:w*.48-17+Math.sin(t)*4,Y=intro?top-10:reveal?22+f*3:99
+  if(reveal&&delta){
+   const cx=Math.round(w/2),cy=34+Math.round(2*Math.sin(2*t)),color=rdColors[row.tier]
+   const glow=ctx.createRadialGradient(cx,cy,1,cx,cy,28)
+   glow.addColorStop(0,color+'88');glow.addColorStop(1,color+'00')
+   ctx.globalAlpha=f;box(cx-28,cy-28,56,56,glow)
+   const jewel=['    +++++++    ','   +wwwwwwc+   ','  +wwc+ccccb+  ',' +wc++w++ccbb+ ','+++++++++++++++',' +cc+wwwcc+bb+ ','  +cb+wwc+bb+  ','   +b+wwc+b+   ','    +b+w+b+    ','     ++c++     ','      +c+      ','       +       ']
+   const inks={'+':color,w:'#fffde3',c:color+'cc',b:'#211844'}
+   for(let j=0;j<jewel.length;j++)for(let i=0;i<15;i++){
+    const ink=inks[jewel[j][i]]
+    if(ink)box(cx+i-7,cy+j-6,1,1,ink)
+   }
+   for(let i=0;i<4+row.tier*3;i++){
+    const angle=i*2.4+t*.4,d=11+((t*7+i*5)%12)
+    box(cx+Math.sin(angle)*d,cy+Math.cos(angle)*d,1,1,color)
+   }
+   ctx.globalAlpha=1
+  }else{
   for(let j=0;j<sub.length;j++)for(let i=0;i<sub[j].length;i++){const color=palette[sub[j][i]];if(color)box(X+i*2,Y+j*2+Math.sin(t*2)*2,2,2,color)}
   for(let i=0;i<5;i++)box(X+36+(t*11+i*4)%21,Y+13-((t*11+i*4)%21)*.6,2,2,'#b6faff')
+  }
+  if(!intro){
+   const origin=110,anchor=Math.max(20,origin-depth*.27)
+   box(w-4,anchor,1,h-anchor,'#a6e8ff5c')
+   for(let n=Math.max(0,Math.floor(depth/20)-17);n<=depth/20+20;n++){
+    const y=origin+(n*20-depth)*.27
+    if(y<20||y>h)continue
+    box(w-(n%5?6:10),y,n%5?2:6,1,'#b7f7fb88')
+   }
+   box(w-12,origin,12,1,'#ffbe79');box(w-13,origin-1,3,3,'#ffbe79')
+  }
   if(!reduce)requestAnimationFrame(draw)
  }
  draw(performance.now())

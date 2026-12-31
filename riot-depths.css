@@ -65,3 +65,60 @@ body[data-game="52"] :is(.narrow,.stage)>section:has(.rd){background:none!import
 .rd .rdRanks>div span,.rd .rdRanks>div b{line-height:1.25}
 .rd .rdPrize{margin-top:clamp(88px,15svh,142px)}
 @media(max-width:380px){.rd .rdPrize{margin-top:95px}.rd .rdTitle h2{font-size:37px}}
+/* Expedition view */
+body[data-game="52"]:is([data-phase="play"],[data-phase="intro"],[data-phase="ready"],[data-phase="mini-break"]){background:#020c1e!important}
+.rd{min-height:clamp(536px,81svh,820px);border-radius:5px;box-shadow:0 0 0 1px #44769e66,0 10px 45px #010917}
+.rd .rdTop{padding:12px;letter-spacing:.015em}
+.rd .rdTop b{color:#90ffff;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px))}
+.rd .rdTop b:last-child{color:#ffc58b}
+.rd .rdGauge{position:absolute;inset:0 8% 0 auto;pointer-events:none;width:45px;text-align:right;font:10px monospace;color:#b4f0ffb0;text-shadow:1px 1px 2px #001429}
+.rdGauge>*{position:absolute;right:0;transform:translateY(-50%)}
+.rdGauge b{top:50%;color:#ffc08a;letter-spacing:.1em}
+.rdIntro .rdGauge,.rdPlay .rdGauge b,.rdReveal .rdGauge b{display:none}
+.rd.rdIntro .rdTitle{top:10.5%}
+.rd.rdIntro .rdTitle h2{font-size:clamp(37px,min(12vw,6.4svh),59px);line-height:.93;color:#102445;text-shadow:2px 0 #fff6cd,0 3px #fff6cd,3px 5px #fa836a}
+.rd .rdTitle small{font-size:11px;letter-spacing:.06em}
+.rd .rdAsk,.rd .rdFoot,.rd .rdPodium{background:#041227e6;border:1px solid #84e3f552;border-radius:3px;box-shadow:0 3px #010e22aa}
+.rd .rdAsk{width:min(89%,480px);margin-top:5%;padding:15px}
+.rd .rdAsk h2{font:800 clamp(19px,5.2vw,26px)/1.13 ui-monospace,monospace;letter-spacing:-.055em}
+.rd .rdAsk p{font-size:13px;font-weight:600}
+.rd .rdAsk small{letter-spacing:.05em;color:#ffbe86}
+.rd .rdCall p{font:700 14px/1.55 monospace;text-shadow:0 2px 4px #00122e}
+.rd.rdIntro .rdCall{margin-bottom:5%;gap:8px;width:min(94%,380px);color:#bde9ff}
+.rd .rdCall #readyBtn,.rd .rdForm button[type=submit]{background:#ffb480;color:#061326;border-radius:2px;border:2px solid #ffe3a4;box-shadow:0 4px #cb5645,0 0 18px #ff994537}
+.rd .rdCall #readyBtn{min-height:52px;width:min(96%,320px);margin-bottom:6px;font-size:18px;letter-spacing:0}
+.rd .rdCall button:not(#readyBtn){background:#071f37;border:1px solid #678aaa77;border-radius:2px;min-height:42px}
+.rd .rdCall #readyCount{color:#78f1f7;font:13px Silk,monospace}
+.rd .rdForm input{border-radius:2px;text-align:left;font:17px monospace}
+.rd .rdBadge small{letter-spacing:.01em}
+.rd .rdBadge h2{margin:12px auto;font-size:clamp(26px,7vw,44px)}
+.rd .rdWord{font:700 clamp(18px,4vw,26px)/1.18 monospace;background:#04152cc9;border-radius:3px;max-width:94%}
+.rd .rdPrize{margin-top:clamp(111px,18svh,180px)}
+.rd .rdBadge strong{font:15px Silk,monospace;color:#fff5cc}
+.rd .rdPodium{padding:11px}
+.rd .rdPodium .rdRanks{max-height:81px}
+.rd .rdRanks>div{min-height:27px}
+.rd .rdPodium small{color:#a4fbff}
+body[data-game="52"]:has(.rd)>footer{display:none}
+@media(max-width:600px){
+ body[data-game="52"]:has(.rd) main{width:100%!important;padding-inline:0!important}
+ body[data-game="52"]:has(.rd) :is(.stage,.narrow){padding:0!important;max-width:100%!important;width:100%!important}
+ .rd{min-height:clamp(520px,calc(100svh - 112px),860px);border-radius:0}
+ .rd .rdGauge{right:8.5%}
+ .rd .rdCall #readyBtn{width:92%}
+ .rd .rdFoot,.rd .rdPodium{margin-bottom:14px}
+}
+@media(max-height:690px){
+ .rd .rdCall p{font-size:13px;margin:0}
+ .rd.rdIntro .rdCall{gap:4px;margin-bottom:2%}
+ .rd .rdPrize{margin-top:94px}
+ .rd .rdBadge h2{margin:6px auto}
+}
+.rd .rdBadge{text-shadow:0 1px 4px #010819,1px 2px 3px #010819}
+.rd .rdBadge strong{display:inline-block;background:#03102d94;padding:5px}
+.rd .rdPodium{position:relative}
+.rd .rdGauge{z-index:-1}
+.rd .rdGauge span{background:#04132980;color:#cbf7ff;padding:1px 2px}
+.rdIntro .rdCall p{text-shadow:1px 1px 1px #051736,-1px -1px 3px #051736}
+.rd.rdReveal .rdGauge{opacity:.78}
+@media(max-width:380px){.rd .rdBadge small{font-size:11px}.rd .rdTitle small{font-size:10px}}
