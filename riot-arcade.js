@@ -349,7 +349,7 @@ function renderMini(g,watch,previousPhase){
  miniLocal={id:state.id,c,watch,revealed:!c.reveal||elapsed()>=c.reveal,selected:[],sceneAnswers:[],risky:false,buzzed:false,lastBuzz:g.arc.buzzer,raw:0,step:1,misses:0,combo:0,hits:0,bestCombo:0,lastTick:4,target:Math.floor(Math.random()*9),gold:false,lastMove:elapsed()}
  if(g.arc.buzzer&&g.arc.buzzer!==me)miniLocal.buzzed=true
  miniRenderBody()
- if(c.type==='depth'){miniTick();beat=setInterval(miniTick,80);return}
+ if(c.type==='depth'){if(c.reveal&&!miniLocal.revealed&&elapsed()<900)riotFx('watch');miniTick();beat=setInterval(miniTick,80);return}
  if(c.type==='target'){
   // Time from the actual local GO render, not from when the host sent the packet.
   const fresh=previousPhase==='mini-ready'||previousPhase==='intro',lag=Math.max(0,elapsed())

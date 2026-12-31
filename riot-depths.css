@@ -137,3 +137,39 @@ label.rdLength select{width:auto;min-height:44px;padding:8px;background:#041324;
 .rd .rdTiles button:last-child{background:#ffbf91;box-shadow:0 3px #cb5745}
 .rd.rdPlay:has(.rdTiles) .rdAsk{margin:12px auto auto;padding:10px;width:95%}
 .rd .rdUnpicked{padding-top:6px;font:700 13px/1.2 Arial,sans-serif;letter-spacing:0;text-transform:none;color:#ffcf8a}
+/* Expedition instruments */
+.rd.rdIntro .rdTitle h2{color:#fff6d9;letter-spacing:-.075em;line-height:1.02;text-shadow:0 3px #ff985b,0 6px #cd4360,3px 8px #251946,-3px 0 #251946,3px 0 #251946,0 -3px #251946,0 9px 25px #56113e}
+.rd.rdIntro .rdTitle small{color:#fff1c7;text-shadow:1px 2px #381550;letter-spacing:.1em}
+.rd .rdCall strong{display:grid;place-items:center;min-width:104px;height:104px;border-radius:50%;background:radial-gradient(#163c5e,#081d39);border:3px solid #79fbff;box-shadow:0 0 0 5px #0f2847,0 0 0 6px #79fbff99,inset 0 0 20px #50edff4d,0 0 30px #35ecff55;color:#fff5c0;margin:10px auto}
+.rd .rdTop{background:linear-gradient(#030c24eb,transparent)}
+.rd .rdAsk,.rd .rdFoot,.rd .rdPodium{position:relative;background:linear-gradient(155deg,#102d50f7,#061634f5 65%);border:1px solid #59cde285;box-shadow:inset 0 2px #89eaff20,0 5px #010e28ab,0 10px 25px #030a252e;border-radius:10px}
+.rd :is(.rdAsk,.rdFoot,.rdPodium):before{content:'';position:absolute;inset:-1px 18% auto;height:2px;background:linear-gradient(90deg,transparent,#8ffffc,transparent);pointer-events:none}
+.rd .rdAsk small{display:inline-block;font:12px Silk,monospace;color:#ffcf84;letter-spacing:.01em}
+.rd .rdAsk h2{margin:9px auto;font:800 clamp(21px,5.5vw,28px)/1.13 Nunito,Arial,sans-serif;letter-spacing:-.03em}
+.rd .rdAsk p{color:#b6d9ef;font:600 14px/1.3 Nunito,Arial,sans-serif}
+.rd .rdTime{align-items:center;color:#c9f0ff;letter-spacing:0}
+.rd .rdLine{height:6px;border-radius:4px;background:#05112a;margin:8px auto 4px}
+.rd #bar{background:linear-gradient(90deg,#00a8e9,#52ffe0 87%,#f1ffeb);box-shadow:0 0 8px #4bded878;border-radius:4px}
+.rd .rdForm input{border:1px solid #4b90ae;border-radius:6px;background:#030e23;box-shadow:inset 0 2px 6px #02071a}
+.rd .rdForm input:focus{outline:2px solid #65ffe4;outline-offset:0}
+.rd .rdForm button[type=submit],.rd .rdCall #readyBtn{border-radius:6px;background:linear-gradient(#ffdf87,#ffa04d);border:1px solid #ffefa4;box-shadow:0 4px #ba4437,0 7px 18px #ff77222b}
+.rd .rdTiles button:enabled{background:linear-gradient(#e2fffe,#82eadf);box-shadow:0 3px #2e99a9,0 5px 6px #030c25}
+.rd .rdTiles button:last-child{background:linear-gradient(#ffdf99,#ff9961);box-shadow:0 3px #bd4836}
+.rd .rdTiles button:active,.rd .rdForm button:active{transform:translateY(3px);box-shadow:none}
+.rd .rdGrid>div{background:radial-gradient(ellipse at 50% 32%,#2c5d8a,#102545 78%);border-color:#3f7098}
+.rd .rdWord{border:1px solid #bdfaff4f;border-radius:7px;background:#07132bec;box-shadow:0 0 14px #03102c77;padding:5px 12px}
+.rd .rdBadge h2{text-shadow:0 3px #07122e,0 0 18px var(--tint);font-size:clamp(23px,6.6vw,42px)}
+.rd .rdBadge strong,.rd .rdPosition{border-radius:5px}
+.rd .rdPodium .rdRanks{max-height:108px;margin:6px 0}
+.rd .rdRanks>div:first-child{color:#ffe299}
+@media(max-height:710px){.rd .rdPodium .rdRanks{max-height:81px}.rd .rdPodium{padding:8px}.rd .rdAsk{margin-top:2%}}
+@media(prefers-reduced-motion:reduce){.rd *{animation:none!important;transition:none!important}}
+@media(max-height:610px){
+ .rd.rdIntro .rdCall{margin-bottom:1%;gap:4px;padding:4px}
+ .rd .rdCall p{font-size:12px;line-height:1.3}
+ .rd .rdTiles button{height:39px;width:35px}
+ .rd .rdTiles{gap:6px 4px;margin:8px auto 2px}
+ .rd .rdAsk h2{margin:5px auto;font-size:19px}
+ .rd .rdAsk p{font-size:13px}
+ .rd .rdPrize{margin-top:76px}
+}

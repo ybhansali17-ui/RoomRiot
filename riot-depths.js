@@ -125,7 +125,7 @@ function rdSubmit(){
  if(locked||!$('rdInput')||state.phase!=='play')return
  const v=$('rdInput').value,r=rdMatch(miniLocal.c.id,v,true),hint=$('rdHint')
  if(['word','tiles'].includes(rdPrompts[miniLocal.c.id].kind)&&RDwords.length!==4){hint.textContent='Word list unavailable. Reload to reconnect.';return}
- if(!r){hint.textContent=rdWrongPrompt(miniLocal.c.id,v);return}
+ if(!r){riotFx("miss");hint.textContent=rdWrongPrompt(miniLocal.c.id,v);return}
  if(r.confirm)rdOffer(hint,r,v)
  else miniSubmit(r.item.name)
 }
@@ -207,7 +207,7 @@ function rdOcean(s){
  const dur=reveal?750+10*(a.stageRows[0]?.points||0):550
  canvas.parentElement.style.setProperty('--rdtime',dur+'ms')
  canvas.parentElement.style.setProperty('--rdlag',-offset+'ms')
- if(reveal&&offset<400&&on){
+ if(reveal&&offset<400&&on&&!(typeof tideSound==='function'&&tideSound('dive',row.tier??-1,(dur-offset)/1000))){
   fxTone(470,54,dur/1000,.12,'sine')
   if(delta)[1,1.25,1.5,2].slice(0,2+Math.floor(row.tier/2)).forEach((k,j)=>fxTone(320*k,330*k,.4,.07,'triangle',dur/1000+j*.082))
  }
@@ -216,8 +216,6 @@ function rdOcean(s){
  canvas.width=w;canvas.height=h
  let prev=-100
  const box=(x,y,b,d,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),b,d)}
- const sub=['       oo         ','       bo         ','       b          ','     bbbbb        ','   bbooooobb      ','  booyyyyyoob   bb',' booyybbbbbyob bcb',' byyybccwwbyybbccb',' byyybwcctbyybbccb',' booyybtbtbyob bcb','  brooyyyyrob   bb','   bbrrrrrbb      ','     bbbbb        ']
- const palette={b:'#10213d',o:'#ff8a47',y:'#ffd373',r:'#ce4255',c:'#5df4ff',w:'#fffde4',t:'#0d89ae'}
  function draw(now){
   if(!canvas.isConnected)return
   if(now-prev<40){requestAnimationFrame(draw);return}
@@ -231,17 +229,26 @@ function rdOcean(s){
    if(reveal||!marks[i].style.top)marks[i].style.top=(50+(mark-depth)*.27/2.2)+'%'
   }
   const surface=intro?85:base===0?19:0,top=surface-travel*.48
-  const dark=Math.min(1,depth/1400)
+  const dark=Math.min(1,depth/1450),deep=depth>1100,midnight=Math.min(1,Math.max(0,(depth-1800)/1300))
   const g=ctx.createLinearGradient(0,Math.max(0,top),0,h)
-  g.addColorStop(0,'#0b94b2');g.addColorStop(.23,'#07557e');g.addColorStop(.6,'#082344');g.addColorStop(1,'#030d21')
+  g.addColorStop(0,'#12cfd1');g.addColorStop(.23,'#076a9a');g.addColorStop(.6,'#082344');g.addColorStop(1,'#030d21')
   box(0,0,w,h,g)
   ctx.globalAlpha=dark
   const abyss=ctx.createLinearGradient(0,0,0,h)
-  abyss.addColorStop(0,'#2c2261');abyss.addColorStop(.5,'#0b1032');abyss.addColorStop(1,'#02061b')
+  abyss.addColorStop(0,'#7041be');abyss.addColorStop(.5,'#221753');abyss.addColorStop(1,'#070622')
   box(0,0,w,h,abyss);ctx.globalAlpha=1
+  if(midnight){
+   ctx.globalAlpha=midnight
+   const trench=ctx.createLinearGradient(0,0,0,h)
+   trench.addColorStop(0,'#184a76');trench.addColorStop(.37,'#041531');trench.addColorStop(.85,'#211039');trench.addColorStop(1,'#5c1544')
+   box(0,0,w,h,trench);ctx.globalAlpha=1
+  }
   const sky=Math.max(0,top)
+  rdDistanceReef(box,w,h,sky,depth,deep)
+  if(!intro)rdWhale(ctx,box,w,(reveal?77:142)+Math.sin(depth*.005)*5,t,deep)
+  rdLight(ctx,w*.21,sky+15,72,deep?'#884dfd':'#13d7ee')
   // Shafts of surface light move independently of the deeper reef.
-  ctx.globalAlpha=(1-dark)*.085
+  ctx.globalAlpha=(1-dark*.69)*.16
   for(let i=0;i<7;i++){
    const x=i*w/6+Math.sin(i+t*.4)*6
    ctx.beginPath();ctx.moveTo(x,sky);ctx.lineTo(x+3+i%4,sky)
@@ -253,19 +260,20 @@ function rdOcean(s){
   ctx.globalAlpha=1
   if(top>0){
    const air=ctx.createLinearGradient(0,0,0,top)
-   air.addColorStop(0,'#489edc');air.addColorStop(.62,'#99e7ed');air.addColorStop(1,'#ffda9c')
+   air.addColorStop(0,'#151746');air.addColorStop(.41,'#7040a3');air.addColorStop(.74,'#ff7982');air.addColorStop(1,'#ffda86')
    box(0,0,w,top,air)
    if(intro){
+    rdStars(ctx,box,w,t)
     for(let j=-11;j<=11;j++){const r=Math.round(Math.sqrt(128-j*j));box(w*.79-r,top-19+j,r*2,1,'#fff6ad')}
     for(let i=0;i<6;i++){
      const x=((i*73+t*1.3)%(w+52))-46,y=top-14-(i*19)%58
-     box(x,y,36,2,'#fff7d7');box(x+4,y-2,27,2,'#fffce7');box(x+10,y-4,16,2,'#fffce7')
-     box(x+13,y-6,9,2,'#fffce7');box(x+7,y+2,19,1,'#f7ffffa0')
+     box(x,y,36,2,'#e67598');box(x+4,y-2,27,2,'#ffb395');box(x+10,y-4,16,2,'#ffb395')
+     box(x+13,y-6,9,2,'#ffb395');box(x+7,y+2,19,1,'#f7ffffa0')
     }
     for(let side=0;side<2;side++)for(let i=0;i<w*.32;i+=2){
      const height=Math.max(0,Math.round(13-i*.36+2*Math.sin(i*.48+side)))
-     box(side?w-2-i:i,top-height,2,height,'#528397')
-     if(i<18)box(side?w-2-i:i,top-8+Math.floor(i/3),2,9-Math.floor(i/3),'#153559')
+     box(side?w-2-i:i,top-height,2,height,'#663767')
+     if(i<18)box(side?w-2-i:i,top-8+Math.floor(i/3),2,9-Math.floor(i/3),'#251e4e')
     }
     const l=Math.floor(w*.09)
     box(l,top-22,5,17,'#ffe6b9');box(l,top-16,5,4,'#ed6655')
@@ -285,7 +293,7 @@ function rdOcean(s){
   }
   for(let i=0;i<74;i++){
    const x=(i*47+Math.sin(t+i)*3+w)%w,y=(i*71-t*(2+i%5)-travel*.55+11000)%h
-   if(y>top)box(x,y,1,1,i%4?'#b8e4ff50':'#6bf6f9c0')
+   if(y>top)box(x,y,1,1+Math.round(Math.sin(f*Math.PI)*(i%7)*delta/1000),i%4?'#b8e4ff50':'#6bf6f9c0')
   }
   for(let i=0;i<17;i++){
    const dir=i%2?1:-1
@@ -307,12 +315,13 @@ function rdOcean(s){
     }
     for(let k=0;k<3;k++){
      let x=edge(k*3+2),height=9+(i*7+k*9+side*4)%12
-     const c=k===1?'#ef6b85':'#25aead'
+     const c=k===1?(deep?'#ff52bb':'#fc647e'):(deep?'#915bf4':'#25cfad')
      for(let j=0;j<height;j++){
       if(j%4===2)x+=side?-1:1
       box(x,y+k*2-j,1,2,c)
       if(j%6===3){box(x-2,y+k*2-j,5,1,c);box(x-2,y+k*2-j-2,1,2,c);box(x+2,y+k*2-j-2,1,2,c)}
      }
+     rdLight(ctx,x,y+k*2-height,6,c)
      box(x,y+k*2-height,2,2,k===1?'#ffd28f':'#84fff5')
     }
    }
@@ -327,13 +336,28 @@ function rdOcean(s){
    box(x-4,y,9,2,c);box(x-3,y-2,7,2,c);box(x-2,y-3,5,1,'#daffff')
    for(let j=0;j<4;j++)for(let m=0;m<6+(j%2)*3;m++)box(x+j*2-3+Math.sin(m*.8+t*2),y+2+m,1,1,c+'a0')
   }
-  const X=intro?w*.5-18:w*.48-17+Math.sin(t)*4,Y=intro?top-10:reveal?22+f*3:99
+  const X=w*.5-19+Math.sin(t*.8)*5,Y=intro?top-7:reveal?22+f*3:103
   if(reveal&&delta){
    const cx=Math.round(w/2),cy=34+Math.round(2*Math.sin(2*t)),color=rdColors[row.tier]
    const glow=ctx.createRadialGradient(cx,cy,1,cx,cy,28)
    glow.addColorStop(0,color+'88');glow.addColorStop(1,color+'00')
+   rdBurst(ctx,box,cx,cy,t-dur/1000,color,row.tier)
    ctx.globalAlpha=f;box(cx-28,cy-28,56,56,glow)
    const jewel=['    +++++++    ','   +wwwwwwc+   ','  +wwc+ccccb+  ',' +wc++w++ccbb+ ','+++++++++++++++',' +cc+wwwcc+bb+ ','  +cb+wwc+bb+  ','   +b+wwc+b+   ','    +b+w+b+    ','     ++c++     ','      +c+      ','       +       ']
+   if(row.tier>=3){
+    const glint=Math.sin(t*3.7)
+    for(const sign of [-1,1]){
+     for(let i=0;i<6;i++){
+      box(cx+sign*(9+i),cy+1-i,1,4-(i>>1),color)
+      box(cx+sign*(9+i),cy+5-i,1,2,color+'ab')
+     }
+     if(row.tier>=4){
+      const sy=cy-8+Math.round(glint*sign)
+      box(cx+sign*11,sy-2,1,5,'#fff8c4')
+      box(cx+sign*11-2,sy,5,1,'#fff8c4')
+     }
+    }
+   }
    const inks={'+':color,w:'#fffde3',c:color+'cc',b:'#211844'}
    for(let j=0;j<jewel.length;j++)for(let i=0;i<15;i++){
     const ink=inks[jewel[j][i]]
@@ -345,8 +369,7 @@ function rdOcean(s){
    }
    ctx.globalAlpha=1
   }else{
-  for(let j=0;j<sub.length;j++)for(let i=0;i<sub[j].length;i++){const color=palette[sub[j][i]];if(color)box(X+i*2,Y+j*2+Math.sin(t*2)*2,2,2,color)}
-  for(let i=0;i<5;i++)box(X+36+(t*11+i*4)%21,Y+13-((t*11+i*4)%21)*.6,2,2,'#b6faff')
+   rdPilot(ctx,box,X,Y,t)
   }
   if(!intro){
    const origin=110,anchor=Math.max(20,origin-depth*.27)

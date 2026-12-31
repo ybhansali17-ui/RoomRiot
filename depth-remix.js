@@ -51,6 +51,7 @@ function rdTap(tile){
  const input=$('rdInput')
  if(!input||locked||tile?.disabled)return
  input.value=tile?input.value+tile.textContent:input.value.slice(0,-1)
+ if(typeof tideSound==='function')tideSound(tile?'tile':'undo',tile?Math.min(7,input.value.length-1):0)
  rdHint(input)
 }
 function rdTileHint(p,v){
