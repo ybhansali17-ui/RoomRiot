@@ -126,7 +126,8 @@ function miniValid(c,v){
  if(isStoryEntry(c))return storyValue(c,v)
  if(['tap','number','mango'].includes(t))return Number.isInteger(v)&&v>=0&&v<=100
  if(['reaction','target','near'].includes(t))return Number.isInteger(v)&&v>=0&&v<=99999999
- if(['echo','count'].includes(t))return typeof v==='string'&&/^[A-Z0-9]{1,14}$/i.test(v)
+ if(t==='count')return typeof v==='string'&&/^[0-9]{1,8}$/.test(v)
+ if(t==='echo')return typeof v==='string'&&/^[A-Z0-9]{1,14}$/i.test(v)
  if(t==='odd')return Number.isInteger(v)&&v>=0&&v<c.options.length
  if(t==='meter')return Number.isInteger(v)&&v>=0&&v<=c.max
  if(t==='pattern')return Array.isArray(v)&&v.length<=c.display.length&&v.every(x=>c.options.includes(x))
@@ -185,7 +186,7 @@ function miniStageScores(c,people=players,ans=answers){
    else if(t==='scene'){attempt=c.questions.length;correct=c.key.filter((x,j)=>x===v[j]).length;pts=Math.round(100*correct/attempt);label=correct+'/'+attempt+' details'}
    else if(t==='timeline'){attempt=c.key.length;correct=c.key.filter((x,j)=>x===v[j]).length;pts=Math.round(100*correct/attempt);label=correct+'/'+attempt+' in position'}
    else if(t==='double'){attempt=2;correct=v.filter(x=>c.key.includes(x)).length;pts=correct===2?speed():0;label=correct===2?'Same person found!':'Different people selected'}
-   else {correct=String(v).toUpperCase()===String(c.key).toUpperCase()?1:0;pts=correct?(t==='buzzer'?100:speed()):0;label=t==='odd'?(correct?'Found it!':'Miss') : String(v)}
+   else {correct=Number(t==='count'?Number(v)===Number(c.key):String(v).toUpperCase()===String(c.key).toUpperCase());pts=correct?(t==='buzzer'?100:speed()):0;label=t==='odd'?(correct?'Found it!':'Miss') : String(v)}
   }let detail=label;if(entry&&t==='tap'&&entry.meta)detail=(entry.meta.hits||0)+' hits · best combo '+(entry.meta.combo||0);if(entry&&t==='mango'&&entry.meta)detail=(entry.meta.hits||0)+' mangoes · '+(entry.meta.raw||0)+' raw points';if(entry&&t==='number'&&entry.meta)detail=Math.min(c.size,Math.max(0,(entry.meta.step||1)-1))+'/'+c.size+' correct taps';if(t==='near'&&entry)detail=entry.v+' · error '+Math.abs(entry.v-c.key);if(t==='echo'&&entry){let position=String(c.key).split('').filter((x,j)=>x.toUpperCase()===String(entry.v[j]||'').toUpperCase()).length;detail=position+'/'+String(c.key).length+' positions · '+entry.v} if(t==='duel'&&entry){let others=mine(q,p.name)?.members.filter(x=>x!==p.name&&people.some(y=>y.name===x))||[],w=0,l=0,d=0;for(let name of others){let v=ans.get(name)?.v;if(v===undefined){w++;continue}let result=[50,100,0][(c.options.indexOf(entry.v)-c.options.indexOf(v)+3)%3];if(result===100)w++;else if(result===50)d++;else l++}detail=entry.v+' · '+w+'W / '+l+'L / '+d+'D'}if(t==='buzzer'&&entry)detail=label+' · '+Math.round(entry.ms)+' ms from start';return {name:p.name,points:Math.max(0,Math.min(100,pts)),label,detail,correct,attempt,reaction,...(c.freeThought?{thought:entry?.v}:{})}
  }).sort((a,b)=>b.points-a.points)}
 }
