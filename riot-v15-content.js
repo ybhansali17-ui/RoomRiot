@@ -62,7 +62,7 @@ const RIOT_ESTIMATES=[
  ['How many friends would you need to finish a 1 kg bag of snacks in one evening?','people',40,8]
 ];
 function roomMedianQuestion(){
- const [prompt,unit,max,typical,art]=uniquePrompt('room-median',RIOT_ESTIMATES);
+ const [prompt,unit,max,typical,art]=uniquePrompt('room-median',[...roomEstimates32,...RIOT_ESTIMATES]);
  return {type:'meter',prompt,unit,max,typical,art,sec:18}
 }
 function roomMedian(values){let sorted=values.slice().sort((a,b)=>a-b);return sorted.length?(sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.ceil((sorted.length-1)/2)])/2:null}
@@ -238,3 +238,26 @@ function panic28(level){
  const letter=pick(key.split(''))
  return quiz('Contains '+letter+'?',key,shuffle(bank.filter(w=>!w.includes(letter))).slice(0,3),letter+' in '+key)
 }
+
+const roomEstimates32=[
+ ['How many people does it take to pick a restaurant for eight cousins?','people',8,4],
+ ['How many days before Diwali does the first box of sweets get opened at home?','days',60,5],
+ ['A friend says “small wedding”. How many guests are you expecting?','guests',2000,150],
+ ['How many extra kilometres would you travel for really good street food?','km',200,8],
+ ['How many songs before someone asks the DJ for a Punjabi track?','songs',100,4],
+ ['How many WhatsApp polls before a Goa trip gets booked?','polls',100,7],
+ ['How many seconds do you wait before pressing a lift button again?','seconds',180,8],
+ ['How many people could finish a family pack of ice cream after dinner?','people',40,5],
+ ['What’s a fair price for a paper plate of six pani puris near you?','₹',500,40],
+ ['Aunty says “take a little for the road”. How many theplas is that?','theplas',100,10],
+ ['How many photos would you take before posting one picture of your outfit?','photos',500,15],
+ ['How many minutes early does Dad want to reach the railway station?','minutes',360,45],
+ ['How long can a cousin borrow your charger before it becomes theirs?','days',365,10],
+ ['How many minutes into a wedding before you check what’s for dinner?','minutes',300,12],
+ ['How many minutes would you queue for a famous vada pav?','minutes',240,15],
+ ['How many friends would you trust to cut your hair during a power cut?','people',50,1],
+ ['How many mangoes should a family of four buy for a weekend?','mangoes',100,12],
+ ['How many people does it take to find one parked car after a wedding?','people',40,3],
+ ['How many rounds of “no, you pay next time” before the bill is settled?','rounds',50,3],
+ ['The cousins promise to sleep early. How many minutes past midnight is lights out?','minutes',480,90]
+]

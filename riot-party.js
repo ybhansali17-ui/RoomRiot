@@ -16,10 +16,10 @@ function presetGames(v=pack){return (riotPresets[v]||arcade).filter(isPlayableGa
 function setupGamePool(v=pack){return presetGames(v).filter(i=>riotSettings.playerCountHint!=='2'||gameSupportsPlayers(i,2))}
 function duelReplacements(ids,preferred=presetGames(),seed=code,already=[]){
  const original=new Set(ids.filter(i=>gameSupportsPlayers(i,2))),used=new Set([...original,...already])
- const order=pool=>[...new Set(pool)].filter(i=>gameSupportsPlayers(i,2)&&!used.has(i)).sort((a,b)=>Number(partyFavourites.has(b))-Number(partyFavourites.has(a))||hash(a)-hash(b)||a-b)
+ const order=pool=>[...new Set(pool)].filter(i=>gameSupportsPlayers(i,2)&&!used.has(i)).sort((a,b)=>replayTier(a)-replayTier(b)||Number(partyFavourites.has(b))-Number(partyFavourites.has(a))||hash(a)-hash(b)||a-b)
  function hash(i){let v=2166136261;for(let c of String(seed)+':'+i)v=Math.imul(v^c.charCodeAt(0),16777619);return v>>>0}
  const options=[...new Set([...order(preferred),...order(arcade)])],out=[]
- for(let id of ids){if(gameSupportsPlayers(id,2)){out.push(id);continue}let replacement=options.find(i=>!used.has(i));if(replacement!==undefined){used.add(replacement);out.push(replacement)}}
+ for(let id of ids){if(gameSupportsPlayers(id,2)){out.push(id);continue}let replacement=options.find(i=>!used.has(i)&&!similarRound(i,[...used])&&replayTier(i)===0)??options.find(i=>!used.has(i));if(replacement!==undefined){used.add(replacement);out.push(replacement)}}
  return out
 }
 function effectivePartyLineup(count=activePartyCount(),sourceMode=partySourceMode||mode,source=lineup){
@@ -51,16 +51,24 @@ function riotForget(){try{sessionStorage.removeItem('roomriot-v10')}catch{}}
 function resumeButton(){let x=riotStored();return x?'<button class=quiet onclick="resumeRiot()">↻ Resume room '+safeText(x.code)+'</button>':''}
 function partySetup(m){
  wash();mode=m;partySourceMode=m;pack='all';participate=true;riotSettings={...riotDefaults,durations:{}};ping();prepareInterlude();prepareRiotFx()
- app.innerHTML='<div class="setup riot-setup"><section class="panel stack"><h2>Your room</h2><div class=pair><button class=hot id=both onclick="seat(true)">🎮 Host & play</button><button id=screen onclick="seat(false)">📺 Host only</button></div><div class=host-identity><div id=hostNamePreview>'+riotBuddy('Host')+'</div><input oninput="previewBuddy(this)" id=hostName placeholder="Your nickname" maxlength=14 aria-label="Your nickname"></div><p id=tip>Play on this device and control rounds. Friends join on their phones.</p>'+(m==='mix'?'<label class=setting>Expected players <select id=partyPlayerCount onchange="setExpectedPlayers(this.value)"><option value=auto>Auto · 2–20</option><option value=2>2 players</option><option value=group>3–20 players</option></select></label>':'<p class=party-count-note>Rare Dare works best with 3 or more players.</p>')+'<details class=rr-advanced><summary>Game rules, difficulty & teams</summary><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.liveSketch=this.checked;partyRenderLineup()"> Sketch Battle · live drawing and guessing</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.personalised=this.checked"> Punchline Club · use player names</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.adaptive=this.checked"> Adapt difficulty between skill games</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.doubleFinal=this.checked"> Double points for the final game</label><label class=setting>Difficulty <select id=partyDifficulty onchange="riotSettings.difficulty=this.value;partyRenderLineup()"><option value=easy>Chill</option><option value=normal selected>Party</option><option value=hard>Chaos</option></select></label><label class=setting>Question vibe <select id=partyVibe onchange="setPartyVibe(this.value)"><option value=mixed>Everyone</option><option value=friends>Friends</option><option value=family>Family</option><option value=cousins>Cousins</option></select></label><label class=setting>Play style <select onchange="riotSettings.teamCount=Number(this.value)"><option value=0>Everyone solo</option><option value=2>2 teams</option><option value=3>3 teams</option><option value=4>4 teams</option></select></label><label class=setting>Round pace <select id=partyPace onchange="riotSettings.pace=this.value;partyRenderLineup()"><option value=quick>Quick</option><option value=normal selected>Standard</option><option value=extended>Extended</option></select></label></details><details class=rr-advanced><summary>Sound & game rules</summary><label class=toggle-setting><input id=chaosSetting type=checkbox onchange="riotSettings.chaos=this.checked"> ⚡ Chaos Mode · optional power-ups</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.readyCheck=this.checked"> Ready-up before games</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.suddenDeath=this.checked"> Sudden death if champions tie</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.autoAdvance=this.checked"> Auto-next after results</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.music=this.checked"> Host party soundtrack</label><label class=setting>😂 Meme reactions <select onchange="riotSettings.memes=this.value;riotSettings.memeModeChosen=true"><option value=all selected>Everyone’s phones</option><option value=host>Host only (same-room option)</option><option value=off>Off</option></select></label><p class=meme-mode-note>Memes play on every player’s phone, including remote players. Each person can mute their own sound.</p></details><button class=hot id=openRiot onclick="host()">Open lobby →</button><button class=link onclick="landing()">← Back</button></section><section class="stack preview"><h2>Your lineup</h2>'+ (m==='mix'?'<div class=preset-strip>'+[['all','All games'],['party','🎉 Party Laughs'],['desi','🇮🇳 Desi'],['social','Social'],['family','Family'],['quick','Quick'],['brain','Brain'],['reflex','Reflex'],['chairs','💃 Chairs'],['custom','Custom']].map(([v,label])=>'<button id="preset-'+v+'" class=quiet onclick="partyChoosePack(\''+v+'\')">'+label+'</button>').join('')+'</div>':'<p>Try to choose the least popular answer.</p>')+'<div class=setting><label for=num>Rounds</label><select id=num onchange="partyRoll()"></select><button class=quiet id=shuffleRiot onclick="partyRoll()">↻ Shuffle</button></div><p id=partyEstimate></p><div id=setActions></div><div id=list></div><div id=partyPicker></div></section></div>'
+ app.innerHTML='<div class="setup riot-setup"><section class="panel stack"><h2>Your room</h2><div class=pair><button class=hot id=both onclick="seat(true)">🎮 Host & play</button><button id=screen onclick="seat(false)">📺 Host only</button></div><div class=host-identity><div id=hostNamePreview>'+riotBuddy('Host')+'</div><input oninput="previewBuddy(this)" id=hostName placeholder="Your nickname" maxlength=14 aria-label="Your nickname"></div><p id=tip>Play on this device and control rounds. Friends join on their phones.</p>'+(m==='mix'?'<label class=setting>Expected players <select id=partyPlayerCount onchange="setExpectedPlayers(this.value)"><option value=auto>Auto · 2–20</option><option value=2>2 players</option><option value=group>3–20 players</option></select></label>':'<p class=party-count-note>Rare Dare works best with 3 or more players.</p>')+'<details class=rr-advanced><summary>Game rules, difficulty & teams</summary><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.liveSketch=this.checked;partyRenderLineup()"> Sketch Battle · live drawing and guessing</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.personalised=this.checked"> Punchline Club · use player names</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.adaptive=this.checked"> Adapt difficulty between skill games</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.doubleFinal=this.checked"> Double points for the final game</label><label class=setting>Difficulty <select id=partyDifficulty onchange="riotSettings.difficulty=this.value;partyRenderLineup()"><option value=easy>Chill</option><option value=normal selected>Party</option><option value=hard>Chaos</option></select></label><label class=setting>Question vibe <select id=partyVibe onchange="setPartyVibe(this.value)"><option value=mixed>Everyone</option><option value=friends>Friends</option><option value=family>Family</option><option value=cousins>Cousins</option></select></label><label class=setting>Play style <select onchange="riotSettings.teamCount=Number(this.value)"><option value=0>Everyone solo</option><option value=2>2 teams</option><option value=3>3 teams</option><option value=4>4 teams</option></select></label><label class=setting>Round pace <select id=partyPace onchange="riotSettings.pace=this.value;partyRenderLineup()"><option value=quick>Quick</option><option value=normal selected>Standard</option><option value=extended>Extended</option></select></label></details><details class=rr-advanced><summary>Sound & game rules</summary><label class=toggle-setting><input id=chaosSetting type=checkbox onchange="riotSettings.chaos=this.checked"> ⚡ Chaos Mode · optional power-ups</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.readyCheck=this.checked"> Ready-up before games</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.suddenDeath=this.checked"> Sudden death if champions tie</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.autoAdvance=this.checked"> Auto-next after results</label><label class=toggle-setting><input type=checkbox checked onchange="riotSettings.music=this.checked"> Host party soundtrack</label><label class=setting>😂 Meme reactions <select onchange="riotSettings.memes=this.value;riotSettings.memeModeChosen=true"><option value=all selected>Everyone’s phones</option><option value=host>Host only (same-room option)</option><option value=off>Off</option></select></label><p class=meme-mode-note>Memes play on every player’s phone, including remote players. Each person can mute their own sound.</p></details><button class=hot id=openRiot onclick="host()">Open lobby →</button><button class=link onclick="landing()">← Back</button></section><section class="stack preview"><h2>Your lineup</h2>'+ (m==='mix'?'<div class=preset-strip>'+[['all','All games'],['party','🎉 Party Laughs'],['desi','🇮🇳 Desi'],['social','Social'],['family','Family'],['quick','Quick'],['brain','Brain'],['reflex','Reflex'],['chairs','💃 Chairs'],['custom','Custom']].map(([v,label])=>'<button id="preset-'+v+'" class=quiet onclick="partyChoosePack(\''+v+'\')">'+label+'</button>').join('')+'</div>':'<p>Try to choose the least popular answer.</p>')+'<div class=setting><label for=num>Rounds</label><select id=num onchange="partyRoll()"></select><button class=quiet id=shuffleRiot onclick="partyRoll()">↻ Shuffle</button></div><p id=partyEstimate></p><small id=shuffleNote></small><div id=setActions></div><div id=list></div><div id=partyPicker></div></section></div>'
  partyChoosePack('all')
 }
 function setPartyVibe(v){if(!FUN_VIBES.includes(v))return;riotSettings.vibe=v;if(mode==='rare')partyChoosePack('all')}
 function partyPool(){return mode==='rare'?funPool('rare',[...rare,...riotRare]):setupGamePool(pack)}
 function partyChoosePack(v){pack=v;let num=$('num'),old=Number(num.value)||5,pool=partyPool();if(v==='custom'){lineup=[...lineup];partyRenderLineup();return}num.disabled=false;num.innerHTML=[1,3,5,7,10,15,20,25,30,35,pool.length].filter((x,i,a)=>x<=pool.length&&a.indexOf(x)===i).sort((a,b)=>a-b).map(x=>'<option>'+x+'</option>').join('');num.value=[...num.options].some(o=>+o.value===old)?old:pool.length<5?pool.length:5;partyRoll()}
+// Group by the action at the table, independent of the library categories.
 const shuffleFamilies=[
- [0,1,3,9,17,18,51],[19,24,31],[2,4,5,21,26,27,32,33],
- [10,16,25,29,40,43,45,46],[22,23,41,44,47,49],
- [6,20,28,30,35,36,37,42,48,50],[7,8,12,34,38,39]]
+ [0,1,3,17,18,51],[19,24,31],[2,4,5,21,26,27,32,33],
+ [10,16,43,46],[23,47],[9,40,6,42,48],[22,44],[25,41,49],[29,45],
+ [20,28,30,35,36,37,50],[7,8,12,34,38,39]]
+const roomLed=new Set([10,16,19,22,23,24,25,29,40,41,43,44,45,46,47,49])
+const generatedPlay=new Set([0,1,2,3,4,5,9,17,18,21,26,27,32,33,51])
+// Generated numerical puzzles can fill long sets before any memorisable quiz.
+const changingPuzzles=new Set([6,20,30,34,35,36,42,48,50])
+const replayTier=i=>roomLed.has(i)||generatedPlay.has(i)?0:changingPuzzles.has(i)?1:2
+const overlaps=[[10,16,43],[23,47],[29,45],[41,49],[32,33],[22,44],[6,42,48],[0,51]]
+function similarRound(i,ids){return overlaps.some(group=>group.includes(i)&&ids.some(other=>group.includes(other)))}
 function shuffleFamily(i){return shuffleFamilies.findIndex(group=>group.includes(i))}
 // Favourites stay inside the host's pack. Only Tap Sprint is universal.
 const partyFavourites=new Set([2,3,9,12,16,18,19,22,24,25,26,27,31,43,44,46,50])
@@ -77,41 +85,46 @@ function rememberGame(i){
 }
 function sprintShuffle(pool,count){
  const recent=recentGames()
- const freshness=i=>{const j=recent.indexOf(i);return j<0?0:j-16}
- const freshPick=ids=>shuffle(ids).sort((a,b)=>freshness(b)-freshness(a))[0]
  const remaining=new Set(pool.filter(isPlayableGame))
  remaining.add(51)
  const length=Math.min(remaining.size,Math.max(1,count))
- const result=[],featured=[51]
- if(length>=3&&remaining.has(23))featured.push(23)
- if(length>=5&&remaining.has(24))featured.push(24)
- // Pick a different style for each slot in a cycle, then randomise play order.
- while(result.length<length){
-  const cycle=result.length?[]:[...featured]
-  const used=new Set(cycle.map(shuffleFamily))
-  const take=i=>{cycle.push(i);used.add(shuffleFamily(i))}
-  const room=()=>result.length+cycle.length<length
-  if(!result.length&&room()){
-   const social=[16,25,43,46].filter(i=>remaining.has(i))
-   if(length>=5&&social.length)take(freshPick(social))
-   else{
-    const favourites=[...remaining].filter(i=>partyFavourites.has(i)&&!used.has(shuffleFamily(i)))
-    if(favourites.length)take(freshPick(favourites))
-   }
-  }
-  const candidates=shuffle([...remaining])
-  // Boost crowd favourites while leaving discovery slots for the wider library.
-  const priority=i=>i===47&&pool.includes(23)&&result.length<10?-1:
-   partyFavourites.has(i)&&Math.random()<.65?1:0
-  const weights=new Map(candidates.map(i=>[i,priority(i)]))
-  candidates.sort((a,b)=>freshness(b)-freshness(a)||weights.get(b)-weights.get(a))
-  for(const i of candidates){
-   if(!room())break
-   if(!used.has(shuffleFamily(i)))take(i)
-  }
-  const order=shuffle(cycle)
-  if(result.length&&order.length>1&&shuffleFamily(order[0])===shuffleFamily(result.at(-1)))order.push(order.shift())
-  for(const i of order){remaining.delete(i);result.push(i)}
+ const selected=[],turns=new Map()
+ function add(i){
+  remaining.delete(i);selected.push(i)
+  const family=shuffleFamily(i)
+  turns.set(family,(turns.get(family)||0)+1)
+ }
+ add(51)
+ if(length>=3&&remaining.has(23))add(23)
+ if(length>=5&&remaining.has(24))add(24)
+ function choose(options,preferRoom){
+  // Score once per candidate. A new prompt cannot make a repeated mechanic feel different.
+  const scores=options.map(i=>{
+   const played=recent.indexOf(i),visits=turns.get(shuffleFamily(i))||0
+   const cost=replayTier(i)*1000+(similarRound(i,selected)?300:0)+visits*80+
+    (played<0?0:22-played)+(preferRoom&&!roomLed.has(i)?40:0)+
+    (partyFavourites.has(i)?0:2)+Math.random()*7
+   return {i,cost}
+  })
+  return scores.sort((a,b)=>a.cost-b.cost)[0].i
+ }
+ const social=[16,25,43,46].filter(i=>remaining.has(i))
+ if(length>=5&&selected.length<length&&social.length)add(choose(social,true))
+ while(selected.length<length){
+  const roomCount=selected.filter(i=>roomLed.has(i)).length
+  add(choose([...remaining],roomCount<Math.ceil((selected.length+1)*.60)))
+ }
+ // Spread typing, drawing and voting out. Keep one of the fast or social
+ // rounds for the finale, even in a long set that needs the quiz library.
+ const finalePool=selected.filter(i=>[51,24,19,25,27,2,9,18,45,43,46,16,22,44].includes(i))
+ const end=pick(finalePool)
+ const rest=shuffle(selected.filter(i=>i!==end)),result=[end]
+ const long=i=>[22,23,41,44,47,49].includes(i)
+ while(rest.length){
+  const penalty=i=>(long(i)&&long(result[0])?8:0)+(shuffleFamily(i)===shuffleFamily(result[0])?4:0)+
+    (similarRound(i,result.slice(0,3))?3:0)+(roomLed.has(i)===roomLed.has(result[0])?1:0)
+  rest.sort((a,b)=>penalty(a)-penalty(b))
+  result.unshift(rest.shift())
  }
  return result
 }
@@ -128,6 +141,8 @@ function partyAdd(i){if(!isPlayableGame(i))return;if(riotSettings.playerCountHin
 function partyRenderLineup(){
  if(!$('list'))return
  const roll=$('shuffleRiot')
+ const note=$('shuffleNote')
+ if(note)note.textContent=mode==='mix'&&pack==='all'?'Shuffle favours live challenges and questions your group decides.':''
  if(roll){roll.hidden=mode==='mix'&&pack==='chairs';roll.textContent=mode==='rare'?'↻ Shuffle prompts':'↻ Shuffle'}
  if(mode==='mix')lineup=lineup.filter(isPlayableGame)
  document.querySelectorAll('[id^=preset-]').forEach(b=>b.className=b.id==='preset-'+pack?'hot':'quiet')
@@ -505,3 +520,48 @@ function replyReceipt(create=false){
  }
 }
 function isOwnReply(e){return e.name===me||!!e.receipt&&e.receipt===replyReceipt()}
+
+personalisedLines.push(...funText(`
+NAME takes over the Mumbai local announcements. What’s the first warning?
+NAME enters a wedding without an invitation. What’s the cover story?
+NAME has invented a flavour of chips. What got it banned?
+NAME is writing a guide to arriving late. Give it a title.
+NAME has to impress the whole family with one WhatsApp status. Write it.
+NAME opens a five-star dhaba. Name the ₹2,000 starter.
+NAME walks into a fancy hotel carrying a pressure cooker. Explain.
+NAME’s phone gains the ability to talk. What does it complain about first?
+NAME gets a wild card entry into a dance show. Describe the signature step.
+NAME starts a podcast with the building watchman. Title the first episode.
+NAME has to advertise a broken umbrella during the monsoon. Write the ad.
+NAME wins a reality show where the only judge is Nani. What was the talent?
+NAME is allowed one new rule for gully cricket. What causes the walkout?
+NAME writes a note for the delivery guy. Why does it go viral?
+NAME becomes the official family photographer. What’s the new pose?
+NAME is handed the aux cable at 6 am on a road trip. What happens next?
+`))
+relayWords.push(...funText(`
+wedding horse|ghodi|ghodi wala
+cricket stadium|stadium
+pencil sharpener|sharpener
+rickshaw meter|auto meter
+school uniform|uniform
+paper boat|kagaz ki kashti
+train ticket|railway ticket
+water tank|paani ki tanki
+frying pan|pan|tawa
+sugarcane juice|ganne ka juice
+broom|jhadu|jhaadu
+flower garland|mala|varmala
+dandiya sticks|dandiya
+lemon soda|nimbu soda
+milk packet|milk pouch
+diya|oil lamp
+rangoli
+cricket helmet|helmet
+mosquito racket|mosquito bat
+water gun|pichkari
+street dog|stray dog
+suitcase|luggage
+merry go round|carousel
+tandoor
+`))

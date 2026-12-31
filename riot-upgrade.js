@@ -4,7 +4,7 @@ const RIOT_NEW_GAMES=[
  ['Kitne Ka Hai?','Estimate the total from a fictional Indian menu or price board.',12,'#f6d56a','💸'],
  ['Majority vs Minority','Each challenge tells you whether to join the majority or stand alone.',13,'#bc94ff','⚖️'],
  ['Wrong Answers Only','Give the funniest intentionally wrong answer, then vote anonymously.',25,'#ff80bc','🤪'],
- ['Telepathy','Match your partner’s answer without talking.',14,'#8ce5ff','🔮'],
+ ['Telepathy','Type the same word as your partner. No choices, no talking.',18,'#8ce5ff','🔮'],
  ['Blame Game','Vote for the player who best fits a playful scenario. No right answer!',14,'#ffadce','👉'],
  ['Blind Drawing','Draw without seeing the ink. Reveal the pictures only when voting starts.',35,'#64f3cf','🙈'],
  ['Closest Wins','Split bills and spot deals. Enter your best guess in rupees.',12,'#ffd454','🎯'],
@@ -17,7 +17,7 @@ const RIOT_NEW_GUIDES=[
  ['Work out the fictional bill.','Read the displayed menu and quantities.','Enter the total rupees, excluding any unstated charges.','Closest estimate wins; exact is best.','Closest earns 100 in a group. Solo scores depend on accuracy.','2 chai at ₹20 and a samosa at ₹30 = ₹70.'],
  ['Follow the crowd—or escape it.','Check the rule at the top: MAJORITY or MINORITY.','Pick one of the choices without discussing.','See what the room chose.','Majority: most popular scores 100. Minority: unique answer scores 100.','Two people pick Chai during MINORITY → 50 each.'],
  ['Invent the funniest wrong answer.','Read the question.','Type a clearly silly, deliberately wrong answer.','Vote anonymously for the funniest entry, not your own.','The top vote count earns 100; others scale by votes.','What is a cloud made of? → Rejected cotton candy.'],
- ['Think like your partner.','You are assigned a pair or a trio.','Choose the option your partner is likely to select.','Reveal the match after both lock in.','Matching earns 100; trios average both matches.','Both select midnight Maggi → 100.'],
+ ['Type the same answer.','Read the prompt and check your partner.','Type a short answer without talking. Spaces, case and common variants like chai and tea are accepted.','Answers appear together when the timer ends or everyone locks in.','Matches earn 75–100 based on speed. Trios average both matches. A miss earns zero.','Vada pav + wadapav → Match'], 
  ['Choose who fits the situation.','Read the friendly scenario.','Pick a real participant, including yourself if appropriate.','Reveal the anonymous room vote.','Matching the most popular nomination earns 100; others earn proportionally.','Who would pack for Goa two weeks early?'],
  ['Draw without seeing your ink.','Read your drawing prompt.','Draw on a covered canvas; your strokes are saved but hidden.','Vote for your favourite revealed drawing.','Votes determine points; the top vote count earns 100.','Draw a dancing mango… then see the masterpiece!'],
  ['Find the real cost.','Check the discount, extras or split.','Estimate or calculate the number.','Enter your best whole-number guess.','Closest earns 100 in a group. Solo scores depend on accuracy.','₹360 split three ways, ₹50 already paid → ₹70 due.'],
@@ -72,11 +72,11 @@ const RIOT_PRICE_MENUS=[
  [['Mango lassi',85],['Pav bhaji',130],['Gulab jamun',40],['Bhel',55]]
 ]
 function newMini(i,stage,diff){
- if(i===41||i===49)return {type:i===41?'liar-entry':'confess',prompt:uniquePrompt('story'+i,RIOT_STORIES),sec:20}
+ if(i===41||i===49)return {type:i===41?'liar-entry':'confess',prompt:uniquePrompt('room-story',RIOT_STORIES),sec:20}
  if(i===42){let level=Math.min(2,diff+Math.floor((stage-1)/2)),menu=shuffle(uniquePrompt("counter",RIOT_PRICE_MENUS)).slice(0,level===2?3:2).map(([name,price])=>({name,price,qty:1+Math.floor(Math.random()*(level===0?3:5))})),key=menu.reduce((n,x)=>n+x.qty*x.price,0);return {type:'near',prompt:'Fictional café: '+menu.map(x=>x.qty+' × '+x.name+' at ₹'+x.price+' each').join(', ')+'. What is the total in rupees?',menu,key,explain:menu.map(x=>x.qty+' × ₹'+x.price).join(' + ')+' = ₹'+key,sec:level===2?18:14}}
 
  if(i===43){let minority=stage%2===0,row=minority?funPrompt('twistRare','rare',[...rare,...riotRare]):funPrompt('twistCrowd','vote',riotBank(16));return {type:minority?'rare':'crowd',prompt:(minority?'MINORITY · ':'MAJORITY · ')+row[0],options:shuffle(row.slice(1)),sec:14}}
- if(i===45){let row=funPrompt('telepathy','mind',riotSocial);return {type:'mind',prompt:row[0],options:shuffle(row.slice(1)),sec:14}}
+ if(i===45)return {type:'mind',freeThought:true,prompt:uniquePrompt('thought',firstThought)[0],sec:18}
  if(i===46){let vibe=selectedFunVibe(),pool=[...RIOT_NAMES_PROMPTS.common,...(vibe==='mixed'?Object.keys(RIOT_NAMES_PROMPTS).filter(k=>k!=='common').flatMap(k=>RIOT_NAMES_PROMPTS[k]):RIOT_NAMES_PROMPTS[vibe]||[])];return {type:'crowd',prompt:uniquePrompt('blame',pool),options:shuffle(players.filter(p=>p.online!==false).map(p=>p.name)),sec:15}}
  if(i===48)return addaNumber(i,Math.min(2,diff+Math.floor((stage-1)/2)))
 
@@ -290,3 +290,136 @@ function spotlightAt(index,count){
  const regular=Math.max(0,count-3)
  return Math.min(index,regular)*170+Math.max(0,index-regular)*620
 }
+
+// Only practice bots sample these examples. Players supply their own answers.
+const firstThought=lines(`
+Rain starts during a road trip. Name the first snack you want.|Pakora|Bhutta|Maggi
+One thing Mum saves in an empty ice cream tub?|Dhaniya|Dal|Peas
+The train is leaving. What are you running back to buy?|Water|Chai|Chips
+You see a queue outside a chaat stall. Name the dish.|Pani puri|Bhel|Sev puri
+Name the first sweet to disappear from a Diwali box.|Kaju katli|Ladoo|Barfi
+You get one extra topping on a dosa. What is it?|Cheese|Butter|Paneer
+Name a food that tastes better on a hill station holiday.|Maggi|Corn|Momos
+A cousin has the wedding mic. Name a dance move.|Bhangra|Garba|Naagin
+One thing a Mumbai auto driver might say before you sit down?|Nahi|Kidhar|Baitho
+Name something that always gets lost between the sofa cushions.|Remote|Coins|Phone
+Your family starts a WhatsApp group. What word is in the title?|Family|Parivar|Rockstars
+Name a fruit that starts a fight over the last piece.|Mango|Litchi|Strawberry
+Someone brought a steel flask on a picnic. What’s inside?|Chai|Coffee|Water
+A late friend texts “almost there”. Where are they?|Home|Bed|Bathroom
+What’s the first item rescued from a rained-out picnic?|Food|Phone|Speaker
+Name one thing nobody remembers to bring to the turf.|Ball|Water|Shoes
+One game you can play on a long train journey?|Antakshari|Cards|Uno
+Name something you would borrow from a neighbour at 9 pm.|Sugar|Milk|Curd
+Name a snack sold at a traffic signal.|Peanuts|Chana|Popcorn
+There’s a power cut. Name the first thing you switch on.|Torch|Phone|Inverter
+Name one thing always found on top of the fridge.|Dabba|Newspaper|Keys
+The family trip is finally booked. Which Indian city is on the ticket?|Jaipur|Udaipur|Manali
+You’re sneaking food into a cinema. What fits in your pocket?|Chocolate|Chips|Candy
+Name a common excuse for leaving a video call early.|Network|Battery|Dinner
+Name a dish that requires an extra napkin on a first date.|Pani puri|Burger|Dosa
+What colour is the suitcase you keep mistaking for yours?|Black|Blue|Red
+Name the first ingredient you add to make instant noodles fancy.|Cheese|Butter|Onion
+You find a single slipper outside the door. Name the suspect animal.|Dog|Monkey|Cat
+Name the first thing Dad checks before a long drive.|Petrol|Tyres|Route
+One word the wedding photographer keeps shouting?|Smile|Ready|Look
+A cousin returns from abroad. What did they bring for everyone?|Chocolate|Perfume|Gifts
+Name something a kid draws next to a mountain.|Sun|River|House
+Name a street food that comes wrapped in paper.|Vada pav|Roll|Samosa
+The lift opens on the wrong floor. What’s your first word?|Sorry|Oops|Arre
+One thing that mysteriously vanishes at every house party?|Charger|Glasses|Chips
+Name a dish that makes you ask for extra chutney.|Samosa|Dosa|Idli
+Name a brand people use as a word for instant noodles.|Maggi|Yippee|Top Ramen
+Your cab driver has one dashboard decoration. What is it?|Idol|Flowers|Flag
+Name the one piece of clothing everyone packs for Manali.|Jacket|Sweater|Gloves
+The entire family is watching a match. Name the loudest appeal.|Howzat|Out|LBW
+`)
+const thoughtAliases=new Map([
+ ['panipuri','golgappa','golgappe','puchka','phuchka','paanipuri'],['chai','tea','chaai'],
+ ['vadapav','wadapav','vadapao','wadapao'],['pakora','pakoda','pakode','pakore','bhajiya'],
+ ['ladoo','laddu','laddoo'],['mango','aam'],['dhaniya','dhania','coriander'],
+ ['mummy','mum','mom','maa','mumma'],['dad','papa','pappa'],['corn','bhutta'],
+ ['curd','dahi'],['water','pani','paani'],['bhel','bhelpuri'],['phone','mobile','cellphone'],
+ ['maggi','maggie'],['mithai','sweets'],['color','colour'],['momo','momos'],['idli','idly']
+].flatMap(group=>group.map(v=>[v,group[0]])))
+function thoughtKey(v){
+ const text=String(v??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu,'')
+ return thoughtAliases.get(text)||text
+}
+function validThought(v){return typeof v==='string'&&v.length<=32&&/^[\p{L}\p{M}\p{N} .’'!?-]+$/u.test(v)&&/[\p{L}\p{N}]/u.test(v)}
+function sendThought(v){
+ if(!validThought(v))return say('Enter a short word or phrase.')
+ miniSubmit(v.trim())
+}
+function thoughtPair(g,rows){
+ const team=mine(g,me)||g.groups?.[0]
+ const visible=team?rows.filter(r=>team.members.includes(r.name)):rows.slice(0,4)
+ return '<div class=thought-pair>'+visible.map(r=>'<div><small>'+safeText(r.name)+'</small><strong>'+safeText(r.thought||'No answer')+'</strong></div>').join('')+'</div>'
+}
+
+RIOT_NAMES_PROMPTS.common.push(...funText(`
+Who would say “don’t make a fuss” and then send a birthday countdown?
+Who would clap for the wrong couple at a wedding?
+Who would ask the pani puri guy for “one last sukha puri” three times?
+Who would spend ₹300 on petrol to save ₹50 on delivery?
+Who could turn a UPI payment note into a full comedy routine?
+Who would insist the hotel is walking distance while dragging two suitcases uphill?
+Who would pack a badminton racket for a one-night wedding trip?
+Who would befriend the DJ just to skip the song queue?
+Who would show up to a potluck with spoons and a great attitude?
+Who would negotiate at a fixed-price shop and somehow succeed?
+Who would wave at a stranger because they drive the same white car as Dad?
+Who would bring a power bank with exactly 1% charge?
+Who would come home from a walk carrying six samosas?
+Who would ask for a parcel before the starters arrive?
+Who could get a whole train compartment to play antakshari?
+Who would mute a group and then complain nobody told them the plan?
+Who would join a society committee purely to improve the snacks?
+Who would arrive early to help and immediately need supervising?
+Who would turn a casual game of carrom into a televised final?
+Who would save the good crockery for guests and serve the guests on paper plates?
+Who would remember the restaurant’s Wi-Fi password from three years ago?
+Who would ask to take a candid picture and then direct every pose?
+Who would spot a relative across six lanes of traffic?
+Who would open the fridge four times hoping new food appeared?
+`))
+RIOT_WRONG.push(...funText(`
+Why do Indian homes have a plastic bag full of other plastic bags?
+What secret training do pigeons receive before entering a Mumbai balcony?
+What does the third whistle of a pressure cooker mean?
+Why does every wedding photographer need a drone?
+What is the society watchman writing in that enormous register?
+Why do tailors always promise delivery on Thursday?
+What does the person holding the lift door actually want?
+Where do single socks go during the monsoon?
+Why is the best piece of paneer always on someone else’s plate?
+What makes the auto meter run faster after midnight?
+What is the backup plan if the baraat reaches on time?
+What does the DJ do when someone requests the same song for the sixth time?
+Who really decides the price of popcorn at the cinema?
+What is the official use of the tiny pocket in your jeans?
+What does “light snacks will be served” legally guarantee?
+What happens to the last ₹1 when you split a bill three ways?
+`))
+RIOT_STORIES.push(...funText(`
+An excuse I used to skip dance practice
+A snack I once tried to hide from everyone else
+Something I believed about adults when I was seven
+A ridiculous thing I packed for a short trip
+The weirdest rule we had during gully cricket
+Something I accidentally called my teacher
+The time I waved at completely the wrong person
+A silly word my family uses for an ordinary object
+Something I did to look busy during Diwali cleaning
+My most ambitious midnight cooking experiment
+A song I once performed with full confidence and the wrong lyrics
+A childhood punishment that secretly sounded fun
+A wedding moment that should have been caught on video
+Something I once ordered because I liked the name
+A game I invented during a power cut
+Something I was convinced would make me famous as a kid
+A small household repair I made considerably worse
+My most creative use for an empty mithai box
+A very strange place I found a missing object
+What I did when I realised I was on the wrong bus
+`))

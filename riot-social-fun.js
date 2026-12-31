@@ -315,9 +315,9 @@ function funPool(kind,classic=[],vibe=selectedFunVibe()){return [...themedFunRow
 function funPrompt(key,kind,classic=[]){
  const pool=themedFunRows(kind),recent=new Set(recentPrompts()),used=riotUsed.get(key)||new Set()
  const featured=addaSocial[kind]?.filter(row=>{const id=promptFingerprint(key,row);return !recent.has(id)&&!used.has(id)})
- if(featured?.length&&used.size%2===0)return uniquePrompt(key,featured)
- if(pool.some(row=>{const id=promptFingerprint(key,row);return !recent.has(id)&&!used.has(id)}))return uniquePrompt(key,pool)
- return uniquePrompt(key,funPool(kind,classic))
+ if(featured?.length&&used.size%2===0)return remixSocial(uniquePrompt(key,featured))
+ if(pool.some(row=>{const id=promptFingerprint(key,row);return !recent.has(id)&&!used.has(id)}))return remixSocial(uniquePrompt(key,pool))
+ return remixSocial(uniquePrompt(key,funPool(kind,classic)))
 }
 function funRareLineup(count,classic){
  const themed=themedFunRows('rare'),seen=new Set(recentPrompts()),known=new Set(themed.map(x=>promptFingerprint('rare',x))),allClassic=classic.filter(x=>!known.has(promptFingerprint('rare',x))),fresh=x=>!seen.has(promptFingerprint('rare',x))
@@ -545,3 +545,72 @@ A dabbawala balancing lunch boxes on a unicycle
 `)
 addaSocial.drawing.push(...sketchScenes)
 FUN_PROMPTS.common.drawing.push(...sketchScenes)
+
+// Each situation owns its alternatives. Draw a subset so the same question
+// can play differently next time without unrelated or duplicate options.
+const socialMenus=lines(`
+vote|You’re stuck at a shaadi with 2% battery. What deserves the last photo?|The bride’s entry|Papa on the dance floor|The dessert spread|The cousins finally together|The missing shoes|Nani taking a selfie|The horse in sunglasses|The groom crying
+vote|Your family is on a sleeper train. What turns it into a full picnic?|A stack of theplas|Six steel dabbas|A thermos of chai|A bag of oranges|Homemade achar|A bedsheet on the berth|A round of antakshari|A never-ending Uno game
+vote|The society lifts are down. Which delivery makes you climb 12 floors?|A hot pizza|A phone upgrade|The wedding outfit|Melting kulfi|A forgotten house key|An exam hall ticket|A box of mangoes|Your new shoes
+vote|Your cousin gets the remote for five minutes. What ruins the evening?|A karaoke video|A six-hour wedding film|A cricket replay|Holiday photos|A horror trailer|An old school dance|A fitness challenge|A stand-up clip nobody gets
+vote|A wedding invitation says “intimate gathering”. What gives the game away?|Three valet desks|A drone squad|Two dance floors|A buffet map|A shuttle bus|A backstage pass|Eight live counters|A sponsor wall
+vote|Which road-trip responsibility comes with the most power?|Holding the aux cable|Approving toilet stops|Choosing the dhaba|Controlling the AC|Guarding the snacks|Reading the map|Holding the toll money|Choosing the departure time
+vote|What gets the loudest cheer at a building cricket match?|A six into a balcony|A diving catch|The secretary getting out|A disputed no-ball|Free nimbu pani|The last-ball win|A parent joining the team|Finding the lost ball
+vote|The entire house is ready to leave. What causes a 20-minute delay?|A gas check|One more group photo|The wrong sandals|A parcel arriving|A neighbour in the lift|The missing car key|A last-minute outfit change|Someone making chai
+vote|What would you happily queue for again at a wedding buffet?|Live jalebi|Mini dosas|Pani puri|Kulfi falooda|Hot gulab jamun|Cheese pav bhaji|Chocolate fountain|Fresh roomali roti
+vote|The group chat has one new admin. What should be banned first?|Good morning GIFs|Unlabelled voice notes|Polls with 20 options|Spoilers|Forwarded offers|One-word replies|Screenshots of this chat|Calls at midnight
+vote|Which small victory deserves a national holiday?|All friends paid their share|Found parking outside|Auto agreed on first try|Got a lower berth|Lift opened immediately|No queue at security|Perfectly round roti|The trip actually happened
+vote|Which item would cause the most chaos if it disappeared during Diwali cleaning?|The box of extra wires|Old report cards|A favourite kurta|The remote|Grandma’s recipe book|Gift envelopes|The spare keys|A childhood photo album
+mind|Your table is ordering just one starter. What lands first?|Paneer tikka|Crispy corn|Masala papad|Veg Manchurian|Hara bhara kebab|French fries|Cheese balls|Spring rolls
+mind|The driver says “put on something everyone knows”. Which playlist?|Old Bollywood|Garba hits|Punjabi dance|Arijit favourites|90s remixes|Wedding songs|Indie pop|Retro disco
+mind|The hotel breakfast closes in two minutes. What do you grab?|Aloo paratha|Toast|Dosa|Poha|Coffee|Fruit|Idli|Croissant
+mind|One cousin says “meet at the usual spot”. Where do you go?|Terrace|Chai stall|Building gate|Parking lot|Playground|Sofa|Lobby|Corner shop
+mind|The restaurant says “medium spicy”. What do you order as backup?|Chaas|Curd rice|Sweet lassi|Extra bread|Ice cream|Plain rice|Lime soda|Cold coffee
+mind|Someone says “school picnic”. What do you immediately picture?|Bus singing|Matching caps|Chips packets|Window-seat fights|The headcount|A water park|A class photo|A lost lunch box
+mind|Aunties are passing around an old photo. What gets discussed first?|Haircut|Height|Outfit|Family resemblance|Missing teeth|Glasses|Shoes|Pose
+mind|The monsoon starts mid-match. What happens next?|Play on|Run for chai|Hide in the lift|Film a reel|Fight over the score|Switch to carrom|Slide in puddles|Order bhajiyas
+rare|Pick a wedding counter where you won’t bump into anyone else.|Paan|Pasta|Kulfis|Chaat|Mocktails|Salad|Dosa|Momos|Soup|Jalebi
+rare|Claim a place to hide from the cousins’ dance rehearsal.|Terrace|Gift table|Parking lot|Makeup room|DJ booth|Kitchen|Lift lobby|Photo booth|Green room|Valet desk
+rare|Choose a snack for a road trip. Avoid bringing the same thing as anyone else.|Khakhra|Banana chips|Chikki|Thepla|Chakli|Makhana|Peanuts|Sev|Biscuits|Dhokla
+rare|Everyone has to bring one thing to a colony picnic. Choose something unique.|Mat|Speaker|Badminton set|Ice box|Cards|Tissues|Paper cups|Ball|Umbrella|Kite
+rare|Choose a school sports-day event nobody else will enter.|Lemon race|Sack race|Relay|Tug of war|Long jump|Frog race|Skipping|Discus|March past|High jump
+rare|Book a seat at the family dinner. Avoid sitting in someone else’s spot.|Under the fan|Near the door|At the head|By the window|Near dessert|Next to Nani|On the sofa|Near the TV|At the kids’ table|Near the kitchen
+rare|Everyone’s bringing a different mithai to Diwali. Pick yours.|Peda|Kaju katli|Rasgulla|Mysore pak|Jalebi|Soan papdi|Milk cake|Ladoo|Kalakand|Ghevar
+rare|You can take one souvenir from the wedding. Avoid matching another player.|Menu card|Flower garland|Photo strip|Name tag|Fancy napkin|Return gift|Table number|Room key sleeve|Scented candle|Dance prop
+`)
+const socialAlternatives=new Map()
+for(const [kind,prompt,...choices] of socialMenus){
+ const row=[prompt,...choices.slice(0,kind==='rare'?6:4)]
+ socialAlternatives.set(prompt,choices)
+ FUN_PROMPTS.common[kind].push(row)
+ addaSocial[kind].push(row)
+}
+function remixSocial(row){
+ const options=socialAlternatives.get(row?.[0])
+ return options?[row[0],...shuffle(options).slice(0,row.length-1)]:row
+}
+const spyPairs32=lines(`
+Garba night|Sangeet night
+Platform ticket|Movie ticket
+Chai tapri|Juice stall
+Vada pav|Dabeli
+Wedding buffet|Hotel breakfast
+School picnic|Office outing
+Local train|School bus
+Dhaba|Canteen
+Dhokla|Khandvi
+Carrom|Pool
+Tiffin box|Mithai box
+Water park|Amusement park
+Baraat|Ganpati procession
+Mehendi artist|Tattoo artist
+Society meeting|Parent-teacher meeting
+Tuition class|Dance class
+Pav bhaji|Misal pav
+Jalebi|Gulab jamun
+Rangoli|Mandala
+Hill station|Beach resort
+`)
+for(const pair of spyPairs32)if(!themedFunRows('spy','mixed').some(x=>x[0]===pair[0])){
+ FUN_PROMPTS.common.spy.push(pair);addaSocial.spy.push(pair)
+}

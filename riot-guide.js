@@ -204,7 +204,7 @@ const RIOT_GAME_STUDIO=[
  ['receipt','INDIAN CAFÉ','Work out the fictional bill', ['Menu','Chai ₹20 · Samosa ₹30'],['Order','2 chai + 1 samosa'],['Total','₹70']],
  ['social','ROOM TWIST','Check majority or minority first', ['Rule','MINORITY'],['Room','🥭 🥭 🍎'],['Unique','🍎 wins']],
  ['write','WRONG ANSWERS ONLY','Invent a silly wrong answer', ['Question','What are clouds?'],['Reply','Rejected cotton candy'],['Vote','Funniest wins']],
- ['duel','TELEPATHY','Match your partner without speaking', ['You','Maggi'],['Partner','Maggi'],['Match','100 pts']],
+ ['duel','TELEPATHY','Type a matching answer', ['You','Maggi'],['Partner','Maggi'],['Match','100 pts']],
  ['social','FRIENDLY NOMINATIONS','Vote for the player who fits', ['Prompt','Who packs first?'],['Pick','A friend'],['Reveal','Room favourite']],
  ['draw','BLIND ART STUDIO','Draw without seeing your ink', ['Prompt','Mango'],['Draw blind','✏️ • •'],['Reveal','🥭']],
  ['estimate','BILL SPLIT','Enter your answer in rupees', ['Fare','₹360 ÷ 3'],['Paid','₹50 each'],['Still due','₹70 each']],
@@ -262,6 +262,7 @@ function qualityReceipt(c){
 }
 function qualityBreakDuration(c){
  if(!c)return 1500
+ if(c.freeThought)return 2600
  if(['meter','rare','crowd','mind','duel','story-guess'].includes(c.type))return 2000
  if(['target','reaction','buzzer'].includes(c.type))return 1100
  return 1300
