@@ -156,6 +156,7 @@ function rdPosition(a,rows,r){
  return '<div class=rdPosition>'+ (rows.length>1?(tied?'Tied ':'')+'#'+place+' of '+rows.length+' · ':'')+after(r)+' m total'+(a.stage>1&&move?' · '+(move>0?'↑':'↓')+Math.abs(move):'')+'</div>'
 }
 function rdUnpicked(c,rows){
+ if(typeof diveRevealLink==='function')return diveRevealLink(c,rows)
  const p=rdPrompts[c?.id]
  if(!p||['word','tiles'].includes(p.kind))return ''
  const picks=new Set(rows.map(r=>r.word))

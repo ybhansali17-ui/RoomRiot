@@ -62,7 +62,8 @@ function roomHomeMarkup(){
    <button class="crew-play" onclick="homeAction(()=>openGameGuide(51,'practice'))"><i>${arcadeIcon('bolt')}</i> Try Tap Sprint</button>
   </div>
  </section>
- <section class="rr-how" id="how-to-play" tabindex="-1">
+ ${typeof diveLink==='function'?diveLink('Riot Depths · Answer book'):''}
+ <section class="rr-how"  id="how-to-play" tabindex="-1">
    <div class="rr-section-title"><h2>How to play</h2><span>No downloads. Just a browser.</span></div>
    <div class="rr-steps">
     <article><span class=step-glyph>${arcadeIcon('play')}</span><span class="rr-step-num">01</span><div><h3>Create a room</h3><p>Pick your games, rounds and difficulty. You can host and play too.</p></div></article>
