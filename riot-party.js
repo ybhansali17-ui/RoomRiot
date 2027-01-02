@@ -108,7 +108,14 @@ function sprintShuffle(pool,count){
   })
   return scores.sort((a,b)=>a.cost-b.cost)[0].i
  }
- const social=[16,25,43,46].filter(i=>remaining.has(i))
+ if(length>=8&&remaining.has(52))add(52)
+ if(length>=10){
+  for(const family of [[2,27],[9,40],[29,45]]){
+   const available=family.filter(i=>remaining.has(i))
+   if(available.length&&selected.length<length)add(choose(available,true))
+  }
+ }
+ const social=(length>=7?[10,16,25,43,46]:[16,25,43,46]).filter(i=>remaining.has(i))
  if(length>=5&&selected.length<length&&social.length)add(choose(social,true))
  while(selected.length<length){
   const roomCount=selected.filter(i=>roomLed.has(i)).length
@@ -117,7 +124,7 @@ function sprintShuffle(pool,count){
  // Spread typing, drawing and voting out. Keep one of the fast or social
  // rounds for the finale, even in a long set that needs the quiz library.
  const finalePool=selected.filter(i=>[51,24,19,25,27,2,9,18,45,43,46,16,22,44].includes(i))
- const end=pick(finalePool)
+ const end=pick(length>=7&&finalePool.length>1?finalePool.filter(i=>i!==51):finalePool)
  const rest=shuffle(selected.filter(i=>i!==end)),result=[end]
  const long=i=>[22,23,41,44,47,49].includes(i)
  while(rest.length){
@@ -125,6 +132,16 @@ function sprintShuffle(pool,count){
     (similarRound(i,result.slice(0,3))?3:0)+(roomLed.has(i)===roomLed.has(result[0])?1:0)
   rest.sort((a,b)=>penalty(a)-penalty(b))
   result.unshift(rest.shift())
+ }
+ if(length>=7&&end!==51&&result.includes(51)){result.splice(result.indexOf(51),1);result.unshift(51)}
+ // Resolve adjacent mechanics without changing either end or pack membership.
+ const clash=(a,b)=>shuffleFamily(a)===shuffleFamily(b)||similarRound(a,[b])
+ const cost=arr=>arr.reduce((v,x,j)=>v+Number(j>0&&clash(arr[j-1],x)),0)
+ let score=cost(result)
+ for(let i=1;score&&i<length-2;i++)for(let j=i+1;j<length-1;j++){
+  const alt=result.slice();[alt[i],alt[j]]=[alt[j],alt[i]]
+  const n=cost(alt)
+  if(n<score){score=n;result.splice(0,length,...alt)}
  }
  return result
 }
@@ -364,6 +381,7 @@ function relayInput(name,d){
  if(!r||phase!=='play'||r.reveal||d.id!==serial||ms>=q.sec*1000||!players.some(p=>p.name===name&&p.online!==false))return
  if(name===r.artist){
   if(d.type!=='ink'||ms-r.lastInk<120||!artwork(d.pic)||!Number.isSafeInteger(d.seq)||d.seq<=r.seq)return
+  if(typeof sketchFrame==='function')sketchFrame(serial,d.pic)
   r.lastInk=ms;r.art=d.pic;r.seq=d.seq
   if(role==='host')emit('ink',{id:serial,seq:r.seq,pic:r.art})
   if(me!==name)paintRelay(r.art)
@@ -392,6 +410,7 @@ function paintRelay(pic){
 function receiveInk(d){
  const r=state?.q?.relay
  if(state?.phase!=='play'||!r||r.reveal||d?.id!==state.id||!Number.isSafeInteger(d.seq)||d.seq<=r.seq||!artwork(d.pic))return
+ if(typeof sketchFrame==='function')sketchFrame(d.id,d.pic)
  r.seq=d.seq;r.art=d.pic;paintRelay(d.pic)
 }
 function relaySync(){
@@ -414,7 +433,8 @@ function renderRelay(s){
  const r=s.q.relay,el=$('play'),id=s.id,artist=me===r.artist
  const title='<small>TURN '+r.turn+' / '+r.order.length+' · '+safeText(r.artist)+' draws</small>'
  if(r.reveal){
-  el.innerHTML=title+'<h2>'+safeText(r.mask)+'</h2>'+(r.art?'<img class=relay-pic alt="Finished sketch" src="'+r.art+'">':'')+'<p>'+r.hits.length+' solved · '+(r.turn<r.order.length?'Up next · '+safeText(r.order[r.turn]):'Scores next')+'</p>'
+  el.innerHTML=title+'<h2>'+safeText(r.mask)+'</h2>'+(r.art?'<img id=replayPic class=relay-pic alt="Finished sketch" src="'+r.art+'">':'')+'<p>'+r.hits.length+' solved · '+(r.turn<r.order.length?'Up next · '+safeText(r.order[r.turn]):'Scores next')+'</p>'
+  if(typeof sketchReplay==='function')sketchReplay(s)
   riotFx('reveal')
  }else{
   if(artist){
@@ -444,7 +464,7 @@ function renderRelay(s){
   if(canvas?.changed&&t-lastPaint>=350){
    lastPaint=t;canvas.changed=false
    const pic=exportPic(canvas)
-   if(pic)relaySend({type:'ink',pic,seq:++seq})
+   if(pic){if(role==='player'&&typeof sketchFrame==='function')sketchFrame(id,pic);relaySend({type:'ink',pic,seq:++seq})}
   }
  }
  tick();beat=setInterval(tick,90)

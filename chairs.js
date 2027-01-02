@@ -3,7 +3,7 @@ const CHAIR_CLAIM_MS=3800
 let chairBufferPromise,chairMusicSource,chairMusicEpoch=0,chairPending=-1,chairFxDone=false
 function prepareChairMusic(){
  if(!audioCtx)return Promise.resolve(null)
- if(!chairBufferPromise)chairBufferPromise=fetch('chair-party.mp3?v=1').then(r=>{if(!r.ok)throw Error('Track unavailable');return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(()=>{chairBufferPromise=null;return null})
+ if(!chairBufferPromise)chairBufferPromise=fetch('riot-assets/baraat-beat.mp3?v=41').then(r=>{if(!r.ok)throw Error();return r}).catch(()=>fetch('chair-party.mp3?v=1')).then(r=>{if(!r.ok)throw Error('Track unavailable');return r.arrayBuffer()}).then(b=>audioCtx.decodeAudioData(b)).catch(()=>{chairBufferPromise=null;return null})
  return chairBufferPromise
 }
 function stopChairMusic(){
@@ -23,7 +23,7 @@ async function startChairMusic(g){
   const src=audioCtx.createBufferSource(),gain=audioCtx.createGain()
   const rate=chairTempo(g.chair)
   src.buffer=buffer;src.loop=true;src.playbackRate.value=rate
-  gain.gain.value=.79
+  gain.gain.value=.58
   if(audioCtx.createBiquadFilter){
    const bass=audioCtx.createBiquadFilter()
    bass.type='lowshelf';bass.frequency.value=155;bass.gain.value=g.chair.active.length===2?2.4:1.5
@@ -47,8 +47,8 @@ function startChairStage(names,retry=0){
  c.active=active
  if(!retry)c.stage++
  c.retry=retry;c.claims=Array(active.length-1).fill(null);c.outcomes=[];c.nextActive=[]
- c.musicOffset=Math.random()*18;c.angle=Math.random()*360;c.direction=Math.random()<.5?-1:1
- q.wait=5200+Math.floor(Math.random()*4900);if(typeof paceTime==='function'){let centre=paceTime(24,7.65,4,45)*1000;q.wait=Math.round(Math.max(3000,centre*(.70+Math.random()*.60)))}q.sec=(q.wait+CHAIR_CLAIM_MS)/1000
+ c.musicOffset=Math.floor(Math.random()*8)*240/126;c.angle=Math.random()*360;c.direction=Math.random()<.5?-1:1
+ q.wait=5200+Math.floor(Math.random()*4900);if(typeof paceTime==='function'){let centre=paceTime(24,7.65,4,45)*1000;q.wait=Math.round(Math.max(3000,centre*(.58+Math.random()*.84)))}q.sec=(q.wait+CHAIR_CLAIM_MS)/1000
  serial++;answers.clear();phase='play';startAt=Date.now();broadcast()
  const id=serial
  timer=setTimeout(()=>{if(serial===id&&phase==='play')finishChairStage()},q.sec*1000+150)
@@ -148,7 +148,7 @@ function chairStageIntro(g){
 function renderChairs(g,host){
  const c=g.chair,n=c.claims.length,canPlay=!host&&c.active.includes(me)
  chairPending=-1;locked=!canPlay;chairFxDone=false
- $('play').innerHTML=(n===1?'<div class="last-seat"><small>FINAL SHOWDOWN</small><strong>'+safeText(c.active.join(' vs '))+'</strong></div>':'')+'<div class="chair-meta"><span>🪑 '+n+' '+(n===1?'chair':'chairs')+'</span><span>👥 '+c.active.length+' still in</span></div><div id="chairArena" class="chair-arena" data-cue="dance"><div class="chair-lights"></div><div id="chairRing" class="chair-ring">'+c.claims.map((owner,j)=>{
+ $('play').innerHTML=(n===1?'<div class="last-seat"><small>ONE SEAT · FINAL SHOWDOWN</small><strong>'+safeText(c.active.join(' vs '))+'</strong></div>':'')+'<div class="chair-meta"><span>🪑 '+n+' '+(n===1?'chair':'chairs')+'</span><span>👥 '+c.active.length+' still in</span></div><div id="chairArena" class="chair-arena" data-cue="dance"><div class="chair-lights"></div><div id="chairRing" class="chair-ring">'+c.claims.map((owner,j)=>{
   const a=j*2*Math.PI/n
   return '<button class="chair-seat" id="seat'+j+'" type="button" aria-label="Chair '+(j+1)+'" '+(!canPlay?'disabled':'')+' style="left:'+(50+39.5*Math.sin(a))+'%;top:'+(50-39.5*Math.cos(a))+'%;--seat-size:'+Math.min(19,224/n)+'cqi" onpointerdown="if(event.isPrimary&amp;&amp;event.button===0)chairTap('+j+')" onclick="chairTap('+j+')"><span class="chair-emoji">'+photoArt('🪑',{prop:true})+'</span><small>'+(j+1)+'</small></button>'
  }).join('')+'</div><div class="chair-center"><div class="chair-dancer">'+photoArt('💃',{prop:true})+'</div><strong id="chairCue">DANCE</strong><small id="chairCueSub">Music is playing</small></div></div><div id="chairMessage" class="chair-message">'+(canPlay?'Wait for SIT! Then choose one chair.':'Watching the dance floor')+'</div><div class="chair-roster" id="chairRoster"></div>'

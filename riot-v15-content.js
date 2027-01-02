@@ -120,11 +120,16 @@ const RIOT_ODD_EXTRA=[['💩','🌛'],['🔥','🩸'],['🌛','😪'],['💩','�
 function oddVisualQuestion(level){
  level=Math.min(2,Math.max(0,Number(level)||0));
  // Never reuse the same pair within the pool until the entire pool is exhausted.
- const pair=uniquePrompt('odd-emoji-'+level,level<2?[...RIOT_ODD_CLOSE,...RIOT_ODD_EXTRA]:RIOT_ODD_CLOSE);
+ const pair=uniquePrompt('odd-emoji-'+level,level===0?[...RIOT_ODD_CLOSE,...RIOT_ODD_EXTRA]:level===1?RIOT_ODD_CLOSE:RIOT_ODD_CLOSE.filter((_,i)=>[0,1,2,3,6,7,8].includes(i)));
  const [base,odd]=Math.random()<.5?pair:[pair[1],pair[0]],cols=[6,7,8][level],size=cols*cols,key=Math.floor(Math.random()*size),options=Array(size).fill(base);options[key]=odd;
  return {type:'odd',prompt:'Find the one different emoji',options,key,emojiOnly:true,cols,sec:[11,12,13][level],explain:'Row '+(Math.floor(key/cols)+1)+', column '+(key%cols+1)+' was the odd one.'}
 }
-function doublePortraitQuestion(level){let size=[8,10,12][level],pool=shuffle(Array.from({length:12},(_,j)=>j)),duplicate=pool[0],display=shuffle([duplicate*2,duplicate*2+1,...pool.slice(1,size-1).map(id=>id*2+Math.floor(Math.random()*2))]),key=display.flatMap((id,j)=>Math.floor(id/2)===duplicate?[j]:[]);return {type:'double',prompt:'Find the same person in TWO different portraits',display,key,cols:4,sec:[13,15,17][level],explain:'The two images show the same person with different expressions or poses.'}}
+function doublePortraitQuestion(level){let size=[8,10,12][level],pool=shuffle(Array.from({length:12},(_,j)=>j)),duplicate=uniquePrompt('double-face',pool)
+ // Similar hair and facial features make better decoys than age alone.
+ const groups=[[0,3,10,11],[1,3,5,7,11],[2,6,10],[4,6,8,0],[9,3,7,11]]
+ const near=new Set(groups.filter(g=>g.includes(duplicate)).flat())
+ pool=[duplicate,...pool.filter(x=>x!==duplicate).sort((a,b)=>Number(near.has(b))-Number(near.has(a)))]
+ let display=shuffle([duplicate*2,duplicate*2+1,...pool.slice(1,size-1).map(id=>id*2+Math.floor(Math.random()*2))]),key=display.flatMap((id,j)=>Math.floor(id/2)===duplicate?[j]:[]);return {type:'double',prompt:'Find the same person in TWO different portraits',display,key,cols:4,sec:[13,15,17][level],explain:'The two images show the same person with different expressions or poses.'}}
 function spriteArt(kind,id,cols,rows,alt='',extra=''){
  if(!Number.isInteger(id)||id<0||id>=cols*rows)return '';
  let x=(id%cols)*100/Math.max(1,cols-1),y=Math.floor(id/cols)*100/Math.max(1,rows-1);

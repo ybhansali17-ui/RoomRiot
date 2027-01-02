@@ -77,6 +77,12 @@ function chooseMeme(s,m=riotMemeState,at=Date.now()){
  const snap=s.ledger?.find(x=>x.round===s.round),prev=s.ledger?.filter(x=>x.round<s.round&&!x.skipped).at(-1)
  const old=name=>prev?.scores.find(x=>x.name===name),now=name=>snap?.scores.find(x=>x.name===name)
  const standings=snap?.scores||[],tieLead=standings.filter(x=>x.rank===1&&active(x.name))
+ const streak=s.ledger?.filter(l=>!l.skipped).slice(-3)
+ if(s.round===s.n&&prev&&tieLead.length===1&&prev.scores.filter(x=>x.rank===1).length===1){
+  const lost=prev.scores.find(x=>x.rank===1)
+  if(lost.name!==tieLead[0].name&&active(lost.name))add('damage',lost.name,'Last-game plot twist',tieLead[0].name+' stole the lead in the finale!','tease')
+ }
+ if(rows.length>=4&&uniqueBottom&&streak?.length===3&&streak.every(l=>l.scores.length>=4&&l.scores.some(p=>p.name===bottom.name&&p.points<=35&&l.scores.every(o=>p===o||p.points<o.points))))add('laugh',bottom.name,'Just here for the vibes','Three last places. Still in the party!','tease')
  // Finale hype fits the results screen BEFORE the real countdown, not during it.
  if(s.n>=3&&s.round===s.n-1)add('abhi-maja',null,'One game left','The final game is coming up!','hype')
  if(s.round===s.n&&s.settings?.suddenDeath&&tieLead.length>1&&s.n>=2)add('abhi-maja',null,'Sudden death incoming',tieLead.map(p=>p.name).join(' vs '),'hype')

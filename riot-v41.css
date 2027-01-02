@@ -1,0 +1,95 @@
+/* Bright print colours with a high-contrast edge, independent of the system theme. */
+html:root{color-scheme:only light!important}
+body[data-phase]:not([data-game="52"]):not([data-phase=lobby]),body:has(.rr-home){
+ --sky:#5634fa;--base:#4322d6;--halo:#00cdff;--pop:#fa22da;
+ color-scheme:only light;
+ background-image:radial-gradient(#fff2 1.25px,transparent 1.4px),radial-gradient(ellipse at 110% 108%,var(--pop) 5%,transparent 55%),radial-gradient(ellipse at 0% -18%,var(--halo) 12%,transparent 60%),linear-gradient(135deg,var(--sky) 20%,var(--base) 88%)!important;
+ background-size:14px 14px,cover,cover,cover!important}
+body[data-phase][data-game-theme=social]:not([data-phase=lobby]){--halo:#ff278b;--sky:#a00afa;--base:#5422ff;--pop:#ff2fb2}
+body[data-phase][data-game-theme=memory]:not([data-phase=lobby]),body[data-phase][data-game-theme=tiles]:not([data-phase=lobby]){--halo:#03f7d6;--sky:#0067fe;--base:#4e29ee;--pop:#7e3cff}
+body[data-phase][data-game="51"]:not([data-phase=lobby]),body[data-phase][data-game-theme=arcade]:not([data-phase=lobby]){--halo:#ffbc00;--sky:#ff4a0e;--base:#ed046b;--pop:#ffb600}
+body[data-phase][data-game="24"]:not([data-phase=lobby]){--halo:#02efff;--sky:#6544ff;--base:#c200f0;--pop:#ff3a9a}
+body[data-phase][data-game="23"]:not([data-phase=lobby]){--halo:#00e3fe;--sky:#1263fe;--base:#3353fa;--pop:#00cb91}
+body[data-phase]:not([data-game="52"]) #app .game-identity strong,body[data-phase] #app .play-rule #liveRuleText,body #app .live-status,body .rr-home .rr-hero h1{text-shadow:0 2px #331071,0 1px 5px #27056a8c}
+body[data-phase] #app .game-hud,body[data-phase=play] #app #play:has(>.studio-options,>.digit-deck)>.mini-question,body[data-phase] #app .studio-ready,body #app .show-rank{
+ background:linear-gradient(112deg,#fff 65%,#fff6bc)!important;color-scheme:only light}
+body[data-phase] #app .game-hud{background:linear-gradient(100deg,#fff,#cbfbff)!important}
+body #app #play .studio-options:not(.odd-grid,.pattern-picks) button[data-choice]:nth-child(n){
+ --tile:#ff61b6;--lip:#ed2679;
+ background:linear-gradient(157deg,#ffffff60,transparent 34%),linear-gradient(var(--tile),var(--tile))!important;
+ box-shadow:inset 0 3px #ffffff91,inset 0 -5px var(--lip),0 4px #200948!important;
+ border-color:#210846!important;transition:transform .13s}
+body #app #play .studio-options:not(.odd-grid,.pattern-picks) button[data-choice]:nth-child(6n+2){--tile:#28eaff;--lip:#009cdd}
+body #app #play .studio-options:not(.odd-grid,.pattern-picks) button[data-choice]:nth-child(6n+3){--tile:#ffe100;--lip:#ff9e00}
+body #app #play .studio-options:not(.odd-grid,.pattern-picks) button[data-choice]:nth-child(6n+4){--tile:#35ffab;--lip:#00c088}
+body #app #play .studio-options:not(.odd-grid,.pattern-picks) button[data-choice]:nth-child(6n+5){--tile:#c497ff;--lip:#984aff}
+body #app #play .studio-options:not(.odd-grid,.pattern-picks) button[data-choice]:nth-child(6n){--tile:#ff9144;--lip:#ff5435}
+body #app #play .studio-binary.studio-options:not(.odd-grid) button[data-choice=true]:nth-child(n){--tile:#4eff9d;--lip:#00c678}
+body #app #play .studio-binary.studio-options:not(.odd-grid) button[data-choice=false]:nth-child(n){--tile:#ff737e;--lip:#ec214f}
+body #app #play[data-mechanic=ink] .studio-options:not(.odd-grid) button[data-choice]:nth-child(n){--tile:#fff;--lip:#c7c0ff}
+body #app #play .studio-options:not(.odd-grid,.pattern-picks) button[data-choice]:active:not(:disabled){transform:scale(.955);box-shadow:inset 0 3px var(--lip)!important}
+body #app .studio-ready .ready-header{background:linear-gradient(104deg,#ffed00,#ffb832)!important}
+body #app .studio-ready .ready-score{background:linear-gradient(105deg,#55f8de,#6fe7ff)}
+body #app .ready-card #readyBtn:enabled{background:linear-gradient(120deg,#ff77af,#ff55df)!important}
+body #app .studio-ready .demo-frame{background:#ff99d0}
+body #app .studio-ready .demo-frame:nth-child(2){background:#ffe645}
+body #app .studio-ready .demo-frame:last-child{background:#34ffc4}
+body #app .game-demo .demo-title :is(strong,span){color:var(--rr-ink)!important}
+body #app .show-rank.show-self{background:linear-gradient(120deg,#fff555,#ffc917)!important}
+body #app .rr-lead,body #app .last-seat{display:grid;gap:3px;text-align:center;color:#211039;background:linear-gradient(120deg,#ffef3a,#ffa82c);padding:10px;border-radius:16px;border:2px solid;box-shadow:0 4px #211039;font-weight:1000}
+body #app .last-seat :is(strong,small){color:inherit}
+body #app #play[data-mechanic=sprint]{gap:6px}
+body #app #play[data-mechanic=sprint] .sprint-rim{width:min(56vw,29svh,280px);margin:16px auto 19px}
+#sprintRace,.time-map,.rr-matches{display:grid;gap:6px;width:100%;font:900 14px/1.22 Nunito,system-ui,sans-serif;letter-spacing:0;color:#211039;text-shadow:none}
+#sprintRace>div,.time-map>div,.rr-matches>div{display:grid;grid-template-columns:minmax(65px,1fr) 1.45fr auto;gap:7px;align-items:center;text-align:left;border:1.5px solid;background:#fffcf1;padding:6px 8px;border-radius:10px;overflow-wrap:anywhere}
+#sprintRace span,.time-map span{background:#ebe2ff;height:11px;border-radius:12px;position:relative}
+#sprintRace i{display:block;height:100%;background:linear-gradient(90deg,#7224ff,#ff1a92);border-radius:12px;transition:width .2s}
+.time-map span{background:linear-gradient(90deg,#83d7ff,#57ffc5 48%,#221141 49% 51%,#58ffbf 52%,#ff799a)}
+.time-map span i{position:absolute;transform:translateX(-50%);width:6px;top:-4px;height:19px;background:#29153b;border-radius:4px}
+.time-map strong{font-variant-numeric:tabular-nums}
+.time-map,.rr-matches{max-height:32svh;overflow:auto;overscroll-behavior:contain}
+.rr-matches>div:nth-child(odd){background:#ffeb78}
+.rr-matches>div:nth-child(even){background:#68efff}
+.rr-matches strong{font-size:12px;white-space:nowrap}
+body #app .quality-reveal .rr-matches span{color:#481060}
+#play[data-rush] #sprintPad{background:radial-gradient(#ff7e09,#fa0043 71%);box-shadow:0 0 0 9px white,0 0 26px #ff2141}
+body #app #play[data-mechanic=target]{background:linear-gradient(125deg,#feef29,#ff9122);color:#25103d}
+body #app #play[data-mechanic=target] .target-instruction{color:#25103d;font-weight:1000}
+body #app #play .target-dial{background:radial-gradient(circle,#fff 59%,transparent 60%),repeating-conic-gradient(#1a1044 0 2deg,#54f9ff 2deg 6deg);color:#230a54;box-shadow:0 6px #231143;border:4px solid}
+body #app #play .target-dial *{color:#25103d;text-shadow:none}
+body #app #play[data-mechanic=double]{background:linear-gradient(145deg,#0070ff,#6833f9)}
+body #app .portrait-v15 button{background:#fff;color:#180835;border:2px solid #201344;box-shadow:0 3px #23143a}
+body #app .portrait-v15 .paired-face{filter:saturate(1.13) contrast(1.05);transform:scale(1.02);transform-origin:center 25%}
+body #app .portrait-v15.pair-hard .paired-face{transform:scale(1.14);clip-path:inset(0 5% 10%);border-radius:14%}
+body #app .portrait-v15 button.selected{background:#ffef00;outline:3px solid #4affab}
+body #app .portrait-v15 button span:last-child{color:#23103e;position:relative}
+body #app .pair-intro :is(small,span){color:#fff;font-weight:900}
+body #app .pair-intro{background:#5228c6}
+body #app #play .tools button[aria-pressed=true]{background:#14ffbd;color:#221039}
+body #app #play .tools{flex-wrap:wrap;gap:4px}
+body #app .chair-outcome:not(.safe){background:#ff6b92;color:#241245}
+body #app .chair-outcome.safe{background:#49ffc3;color:#201442}
+body #app .chair-outcome :is(strong,small,span){color:inherit}
+body #app .rr-find{margin:4px auto;width:fit-content;background:#0c2956;color:#98fff0;padding:4px 8px;border-radius:8px;font:800 13px system-ui}
+body #app .show-table-row{background:linear-gradient(110deg,#fffaf6,#e8f6ff);color:#251348;border:2px solid #231242}
+body #app .show-table-row.show-self{background:linear-gradient(110deg,#fff952,#ffab28)}
+body #app .show-table-row :is(strong,small,b,.last-points,.rank-number){color:#201342!important;text-shadow:none}
+body #app .show-table-row .rank-number{background:#ff95d8}
+body #app .show-table-row .rank-move.up{color:#035742!important}
+body #app .show-table-row .rank-move.down{color:#951433!important}
+@media(prefers-reduced-motion:no-preference){
+ .ready-game-art .deck-toy,.library-game .deck-toy,.count-game-art .deck-toy{animation:toyFloat 2s ease-in-out infinite alternate}
+ .show-podium .buddy,.champion .buddy,.show-self .buddy{animation:toyFloat 1.3s ease-in-out infinite alternate}
+ .buddy-eyes{transform-box:fill-box;transform-origin:center;animation:buddyBlink 5s 1.7s infinite}
+ .rr-matches>div,.time-map>div,.rr-lead,.last-seat,.rr-find,.chair-outcome{animation:pop41 .28s var(--delay,0ms) both}
+ .rr-find{animation-delay:var(--rdtime,1s)}
+ body[data-phase=play] #app .studio-options button[data-choice]{animation:pop41 .18s}
+ body #app .chair-arena:has(.chair-seat:only-child),body #app #play[data-rush] .sprint-rim{animation:finalBeat .5s infinite alternate}
+ body #app .target-dial{animation:pop41 .35s}
+ body #app .show-podium .medal-1 .podium-base{animation:shine41 2s infinite alternate}
+ @keyframes toyFloat{from{transform:translateY(2px) rotate(-3deg)}to{transform:translateY(-3px) rotate(4deg)}}
+ @keyframes buddyBlink{0%,93%,98%,100%{transform:scaleY(1)}96%{transform:scaleY(.09)}}
+ @keyframes pop41{from{opacity:.4;transform:translateY(6px) scale(.95)}to{opacity:1;transform:none}}
+ @keyframes finalBeat{to{box-shadow:0 0 0 8px #fff596,0 0 0 16px #fe356c,0 0 40px #fffb11}}
+ @keyframes shine41{to{filter:brightness(1.18) saturate(1.5);box-shadow:0 0 20px #ffef51}}
+}

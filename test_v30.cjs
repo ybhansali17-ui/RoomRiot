@@ -54,7 +54,7 @@ const mockInk={fillRect(){marks=0},getImageData(){return marks},putImageData(v){
 Object.assign($('paper'),{getContext:()=>mockInk,setPointerCapture(){},getBoundingClientRect:()=>({width:720,height:480,left:0,top:0})})
 document.createElement=()=>({style:{},setAttribute(){}})
 $('inks').append=()=>{}
-$('rub').setAttribute=$('ruler').setAttribute=()=>{}
+$('oval').setAttribute=$('rub').setAttribute=$('ruler').setAttribute=()=>{}
 draw({querySelectorAll:()=>[]},{i:23,groups:[{word:'Auto',members:['Nia']}]})
 const stylus={pointerId:1,clientX:10,clientY:10}
 const drag30=()=>{let canvas=$('paper');canvas.onpointerdown(stylus);canvas.onpointerup({...stylus,clientX:80});canvas.onlostpointercapture(stylus)}
