@@ -1,0 +1,81 @@
+/* Keep the game surface dark by design. Use gradients on key surfaces so
+   automatic darkening does not turn bright cards into low contrast patches. */
+html:root,body[data-phase]{color-scheme:dark only}
+body:is([data-phase=play],[data-phase=ready],[data-phase=mini-ready],[data-phase=intro],[data-phase=mini-break]){
+ background:radial-gradient(ellipse at 10% 0%,#302358 0%,transparent 52%),linear-gradient(155deg,#10102d,#090c22 70%);color:#fff}
+body #app .studio-ready,body #app .game-guide-dialog,body .game-guide-dialog{
+ background:linear-gradient(155deg,#231d48,#10152f 75%);border:1px solid #585782;color:#fff}
+body #app .ready-header,body[data-phase=intro] #app .studio-countdown,body[data-phase=mini-ready] #app .flash{
+ background:radial-gradient(ellipse at 100% 0,#6540b3,transparent 70%),linear-gradient(120deg,#342376,#242056);
+ color:white;border:1px solid #977bf1;box-shadow:0 4px #090822}
+body #app .ready-header :is(h2,small),body #app .studio-countdown :is(h2,p,small),body #app .ready-goal,
+body #app .ready-timer,body #app .ready-score span,body .rules-card :is(li,p,strong),body #app .demo-title :is(strong,span){
+ color:#fff!important;opacity:1;text-shadow:none}
+body #app .ready-goal{font-size:clamp(16px,4vw,21px);line-height:1.3}
+body #app .ready-score{background:linear-gradient(115deg,#153856,#19274d);border:1px solid #387b9e}
+body #app .ready-score span{font-size:14px;line-height:1.35}
+body #app :is(.ready-score strong,.ready-count,.ready-timer strong,.ready-timer b){color:#8df8ff!important;opacity:1}
+body #app .ready-score strong{font-size:14px}
+body .game-demo .demo-frame{animation:none!important;opacity:1!important;filter:none!important;transform:none;background:linear-gradient(145deg,#312953,#25224a);border-color:#605892}
+body .game-demo .demo-frame:last-child{background:linear-gradient(145deg,#11505a,#183552);border-color:#48dbcc}
+body .game-demo .demo-frame>span,body .game-demo .demo-frame .demo-value{color:#fff;opacity:1;font-weight:800}
+body .game-demo .demo-frame>span{font-size:12px}
+body .game-demo .demo-frame:last-child .demo-value{color:#9affec}
+body #app .ready-card #readyBtn,body #app .live-cue,body #app .digit-keys button[type=submit]:enabled{
+ background:linear-gradient(135deg,#167657,#075549)!important;color:#fff!important;border:1px solid #67f7b6;box-shadow:0 3px #04312e}
+body #app .ready-card #readyBtn{font-size:18px}
+body #app .game-hud{background:linear-gradient(115deg,#232249,#161a39);border:1px solid #555988}
+body #app :is(.game-hud-game,.game-hud-stage,.live-status,.mini-note,.play-rule #liveRuleText,.show-rank small,.mini-reveal small,.ready-roster span){
+ opacity:1!important;color:#eceeff!important}
+body #app .game-hud #clock{color:#74faff!important;opacity:1}
+body #app .game-hud #clock.urgent{color:#ff99a5!important}
+body #app .game-hud .game-clock-bar{background:linear-gradient(90deg,#ad8bff,#6bf3ff)}
+body #app .game-identity strong{color:#e2d6ff!important;font-size:18px}
+body #app .play-rule #liveRuleText{font-size:15px;line-height:1.3}
+body #app .play-rule button{background:#292948;border:1px solid #656895;color:#fff}
+body #app .game-identity-icon:has(.art-glyph){display:none}
+body[data-phase=play] #app #play:has(>.studio-options,>.digit-deck)>.mini-question{
+ background:linear-gradient(120deg,#29365e,#1c2447)!important;color:#fff!important;border:1px solid #6679ae;box-shadow:0 3px #090d22;
+ border-radius:16px;font:900 clamp(19px,5vw,28px)/1.24 Nunito,system-ui,sans-serif!important;letter-spacing:-.018em}
+body #app #play .ink-word{background:linear-gradient(#0d1026,#090e22);border:1px solid #5f6596;text-shadow:none}
+body #app #play .studio-options:not(.odd-grid,.pattern-picks) button[data-choice]{
+ --fill:#5936b0;--rim:#ac91ff;
+ background:linear-gradient(130deg,var(--fill),color-mix(in srgb,var(--fill) 64%,#10152c))!important;
+ border:1px solid var(--rim)!important;box-shadow:0 3px 0 #07091c,inset 0 1px #ffffff1c!important;
+ color:white!important;-webkit-text-fill-color:white;text-shadow:none!important;font-weight:850;min-height:58px;line-height:1.2;border-radius:14px}
+body #app #play .studio-options button[data-choice]:nth-child(6n+2){--fill:#065d8a;--rim:#53cfff}
+body #app #play .studio-options button[data-choice]:nth-child(6n+3){--fill:#a42556;--rim:#ff89a9}
+body #app #play .studio-options button[data-choice]:nth-child(6n+4){--fill:#924217;--rim:#ffac68}
+body #app #play .studio-options button[data-choice]:nth-child(6n+5),
+body #app #play .studio-binary button[data-choice=true]{--fill:#08665d;--rim:#4be6c9}
+body #app #play .studio-options button[data-choice]:nth-child(6n),
+body #app #play .studio-binary button[data-choice=false]{--fill:#a42d46;--rim:#ff8ca0}
+body #app #play .studio-options button[data-choice]:active:not(:disabled){filter:brightness(1.25);translate:0 2px}
+body #app #play .studio-binary button[data-choice]:before{-webkit-text-fill-color:#141327}
+body #app #play[data-mechanic=ink] .studio-options button[data-choice]:nth-child(n){--fill:#323964;--rim:#848ebc}
+body #app .digit-deck #miniInput,body #app .studio-answer-form input{background:#10152f;color:white;border:2px solid #979efc;caret-color:white}
+body #app .digit-keys button[type=button]{background:linear-gradient(145deg,#333b72,#212952);border:1px solid #737cb2;color:white}
+body #app .digit-deck #miniInput::placeholder{color:#c6caec}
+@media(max-height:800px) and (max-width:540px){
+ body[data-phase=play] #app>div>section:has(.digit-deck),body #app #play:has(>.digit-deck){gap:6px}
+ body[data-phase=play] #app #play:has(>.digit-deck)>.mini-question{font-size:17px!important;padding:9px 12px}
+ body #app .digit-keys button{min-height:44px;height:45px}
+ body #app .digit-deck{gap:5px}
+ body #app #play:has(.digit-deck) .live-cue{display:none}
+}
+body #app .game-identity strong{font:900 19px/1.2 Nunito,system-ui,sans-serif;color:#f1eaff!important}
+body #app #play .studio-binary.studio-options button[data-choice=true]:nth-child(n){--fill:#08665d;--rim:#4be6c9}
+body #app #play .studio-binary.studio-options button[data-choice=false]:nth-child(n){--fill:#a42d46;--rim:#ff8ca0}
+body #app .mini-ready-card{background:linear-gradient(145deg,#392870,#141d44);border:1px solid #a48aff}
+body #app .mini-ready-card :is(h2,p,small,.target-preview,#miniReadyCount),body .rules-card .rules-steps li>span{color:#fff!important;opacity:1}
+body #app .digit-keys button[type=submit]:disabled{color:#dddff8;opacity:1;background:#373454}
+body #app .menu-receipt{background:linear-gradient(110deg,#302444,#201f3d);color:#fff;border:1px solid #74658c}
+body #app .menu-receipt :is(.receipt-heading span,.receipt-cols,.receipt-total){color:#ffda97;border-color:#b69979}
+body #app .menu-receipt .receipt-heading{border-color:#b69979}
+body #app :is(.show-rank small,.ready-timer,.live-status){font-size:13px;line-height:1.35}
+body #app .ready-score .avg-rule{color:#95f6ff!important;font-size:13px}
+@media(max-width:540px) and (max-height:800px){
+ body #app .menu-receipt{padding:8px 12px}
+ body #app .receipt-heading{padding-bottom:6px}
+ body #app .receipt-total{padding-top:6px}
+}

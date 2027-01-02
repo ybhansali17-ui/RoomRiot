@@ -164,6 +164,7 @@ function miniStageScores(c,people=players,ans=answers){
  const meterBest=median!==null?Math.min(...vals.map(v=>Math.abs(v-median))):Infinity
  return {median,distribution:Object.entries(dist),rows:people.map(p=>{
   const entry=ans.get(p.name);let pts=0,label='No answer',correct=0,attempt=0,reaction=null
+  if(t==='meter'&&median===null)return {name:p.name,points:0,label:'Not enough answers (need 3)',detail:'Not scored · fewer than 3 estimates',correct:0,attempt:0,reaction:null,eligible:false}
   if(t==='story-guess'&&p.name===c.author)return {name:p.name,points:0,label:'Your story · not scored',detail:'Your story · not scored',correct:0,attempt:0,reaction:null,eligible:false};if(entry){const v=entry.v,ms=entry.ms;attempt=1;const speed=()=>Math.round(75+25*Math.max(0,1-Math.max(0,ms-(c.reveal||0))/Math.max(1500,c.sec*1000-(c.reveal||0))))
    if(t==='sprint'){
     const best=Math.max(0,...vals)
@@ -174,7 +175,7 @@ function miniStageScores(c,people=players,ans=answers){
    else if(t==='reaction'){reaction=v-c.wait;pts=reaction<0?0:Math.max(0,100-Math.round(reaction/13));label=reaction<0?'Too early':reaction+' ms';if(reaction<0)reaction=null;correct=pts>0?1:0}
    else if(t==='target'){pts=Math.max(0,100-Math.round(Math.abs(v-c.target)/18));label=(v/1000).toFixed(2)+'s';correct=pts>=70?1:0}
    else if(t==='near'){let error=Math.abs(v-c.key);pts=error===0||(people.length>1&&error===nearBest)?100:Math.max(0,Math.min(90,Math.round(100-100*error/Math.max(1,c.key))));label=String(v)+' · answer '+c.key;correct=error===0?1:0}
-   else if(t==='meter'){if(median===null){pts=0;label='Not enough answers (need 3)';attempt=0}else{let error=Math.abs(v-median);pts=medianPoints(v,median,meterBest,c.max);label=v+' '+c.unit+' · '+error+' from median';correct=error===meterBest?1:0}}
+   else if(t==='meter'){let error=Math.abs(v-median);pts=medianPoints(v,median,meterBest,c.max);label=v+' '+c.unit+' · '+error+' from median';correct=error===meterBest?1:0}
    else if(t==='pattern'){attempt=c.display.length;correct=c.key.filter((x,j)=>x===v[j]).length;pts=Math.round(100*correct/attempt);label=correct+'/'+attempt+' in position'}
    else if(t==='rare'){pts=Math.round(100/Math.max(1,dist[v]));label=v+' · '+dist[v]+' picked';correct=dist[v]===1?1:0}
    else if(t==='crowd'){pts=Math.round(100*dist[v]/Math.max(1,...Object.values(dist)));label=v+' · '+dist[v]+' picked';correct=pts===100?1:0}
@@ -203,11 +204,15 @@ function finishMiniStage(){
  phase='mini-break';a.breakMs=c.type==='depth'?5400:qualityBreakDuration(c);startAt=Date.now();broadcast();const id=serial;timer=setTimeout(()=>{if(serial===id&&phase==='mini-break')startMiniStage()},a.breakMs)
 }
 function finishMiniGame(){
+ if(phase==='results'||!q?.arc)return
  clearTimeout(timer);phase='results'
  const a=q.arc
+ if(a.history.length&&a.history.every(rows=>rows.every(r=>r.eligible===false))&&a.challenge?.type==='meter')q.skipped='No challenge received three estimates.'
  results=players.map(p=>{
-  const records=a.history.map(rows=>rows.find(r=>r.name===p.name)).filter(Boolean),pts=Math.round(records.reduce((n,r)=>n+r.points,0)/Math.max(1,records.filter(r=>r.eligible!==false).length)),correct=records.reduce((n,r)=>n+r.correct,0),attempt=records.reduce((n,r)=>n+r.attempt,0),react=records.map(r=>r.reaction).filter(v=>v!==null)
-  p.score+=pts;return {name:p.name,points:pts,label:q.i===51?records[0]?.label:records.map(r=>r.points).join(' · ')+' pts',correct,attempt,reaction:react.length?Math.min(...react):null}
+  const all=a.history.map(rows=>rows.find(r=>r.name===p.name)).filter(Boolean)
+  const records=all.filter(r=>r.eligible!==false)
+  const pts=Math.round(records.reduce((n,r)=>n+r.points,0)/Math.max(1,records.length)),correct=records.reduce((n,r)=>n+r.correct,0),attempt=records.reduce((n,r)=>n+r.attempt,0),react=records.map(r=>r.reaction).filter(v=>v!==null)
+  p.score+=pts;return {name:p.name,points:pts,label:q.i===51?records[0]?.label:q.skipped||(!records.length?'No eligible challenges':all.length===1?records[0].label:all.map(r=>r.eligible===false?'—':r.points).join(' · ')+' → Avg '+pts),correct,attempt,reaction:react.length?Math.min(...react):null}
  }).sort((a,b)=>b.points-a.points)
  broadcast()
 }
