@@ -25,7 +25,7 @@ body #app .ready-card #readyBtn,body #app .live-cue,body #app .digit-keys button
  background:linear-gradient(135deg,#167657,#075549)!important;color:#fff!important;border:1px solid #67f7b6;box-shadow:0 3px #04312e}
 body #app .ready-card #readyBtn{font-size:18px}
 body #app .game-hud{background:linear-gradient(115deg,#232249,#161a39);border:1px solid #555988}
-body #app :is(.game-hud-game,.game-hud-stage,.live-status,.mini-note,.play-rule #liveRuleText,.show-rank small,.mini-reveal small,.ready-roster span){
+body #app :is(.game-hud-game,.game-hud-stage,.live-status,.mini-note,.play-rule span,.show-rank small,.mini-reveal small,.ready-roster span){
  opacity:1!important;color:#eceeff!important}
 body #app .game-hud #clock{color:#74faff!important;opacity:1}
 body #app .game-hud #clock.urgent{color:#ff99a5!important}

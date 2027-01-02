@@ -273,7 +273,7 @@ function qualityBreakDuration(c){
 }
 function qualityBreakOutcome(own,c){
  if(!own)return {label:'Room results',tone:'neutral'}
- if(own.eligible===false)return {label:'Your story · not scored',tone:'neutral'}
+ if(own.eligible===false)return {label:c.type==='meter'?'Not enough estimates':'Your story · not scored',tone:'neutral'}
  if(!own.attempt)return {label:own.label.startsWith('No answer')?'Time expired':'Not scored',tone:'neutral'}
  if(c.type==='odd')return own.correct?{label:own.points>=90?'Eagle eyes!':'Spotted it!',tone:'win'}:{label:'The grid got you!',tone:'miss'}
  if(own.points===100)return {label:'Perfect!',tone:'win'}
