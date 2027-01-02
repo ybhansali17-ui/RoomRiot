@@ -144,6 +144,11 @@ function rdMixDraw(last){
  if(used.length===3&&!used.some(k=>['city','state','film','local','language'].includes(k)))prefer(['city','state','film','local','language'])
  if(used.length===1)prefer(['tiles','memory','food','film'])
  if(used.length===4&&!used.some(k=>['tiles','memory'].includes(k)))prefer(['tiles','memory'])
+ // Offer a fresh party theme early and again in a longer set. Preserve visual rounds.
+ if(typeof rdPartyKinds!=='undefined'&&[0,5].includes(used.length)){
+  const fresh=rdPartyKinds.filter(k=>!used.includes(k))
+  if(fresh.length)pool=fresh
+ }
  const kind=uniquePrompt('depth-theme',pool)
  const candidates=rdPrompts.filter(p=>p.kind===kind)
  const fresh=new Set(recentPrompts())
